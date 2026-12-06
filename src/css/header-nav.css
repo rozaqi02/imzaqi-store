@@ -44,14 +44,14 @@ html[data-theme] body .header .header-inner {
   border-radius: 18px !important;
   backdrop-filter: blur(20px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
-  /* Dark mode: matching the floating body and palette */
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  background: var(--brand-surface) !important;
+  /* Dark mode: elevated slate-charcoal floating surface (avoids pitch-black AMOLED blend) */
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  background: linear-gradient(180deg, rgba(40, 54, 49, 0.94) 0%, rgba(28, 39, 35, 0.95) 100%) !important;
   box-shadow:
-    0 20px 44px rgba(0, 0, 0, 0.6),
-    0 8px 20px rgba(0, 10, 28, 0.4),
-    inset 0 2px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -3.5px 0 rgba(0, 0, 0, 0.45) !important;
+    0 18px 38px rgba(0, 0, 0, 0.45),
+    0 6px 16px rgba(0, 10, 20, 0.32),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -2.5px 0 rgba(0, 0, 0, 0.32) !important;
   transition:
     background 240ms ease,
     border-color 240ms ease,
@@ -160,14 +160,14 @@ html[data-theme] body .header.is-shrunk .nav-active-pill {
   display: block !important;
   box-sizing: border-box !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(0, 230, 148, 0.22) !important;
+  border: 1px solid rgba(52, 211, 153, 0.34) !important;
   background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.36) 0%, rgba(255, 255, 255, 0.04) 100%),
-    #0e1512 !important;
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.12) 100%),
+    #2a3c35 !important;
   box-shadow:
-    inset 0 2px 5px rgba(0, 0, 0, 0.68),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-    0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
 html[data-theme="light"] body .header .nav-active-pill,
@@ -263,9 +263,9 @@ html[data-theme="light"] body .header .theme-toggle {
 }
 
 html[data-theme="dark"] body .header .theme-toggle {
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  background: rgba(0, 0, 0, 0.35) !important;
-  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.5) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.35) !important;
 }
 
 html[data-theme] body .header .theme-toggle .theme-toggleThumb,
@@ -319,15 +319,15 @@ html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
       inset 0 -3px 0 rgba(0, 120, 80, 0.1) !important;
   }
 
-  /* Dark mode mobile navbar: identical body, palette & bevel to ProductDetail floating bar (pdx-mobileProductBar) */
+  /* Dark mode mobile navbar: elevated slate-charcoal surface for clear separation */
   html[data-theme="dark"] body .header .header-inner {
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    background: var(--brand-surface) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    background: linear-gradient(180deg, rgba(40, 54, 49, 0.96) 0%, rgba(28, 39, 35, 0.96) 100%) !important;
     box-shadow:
-      0 20px 44px rgba(0, 0, 0, 0.6),
-      0 8px 20px rgba(0, 10, 28, 0.4),
-      inset 0 2px 0 rgba(255, 255, 255, 0.25),
-      inset 0 -3.5px 0 rgba(0, 0, 0, 0.45) !important;
+      0 18px 38px rgba(0, 0, 0, 0.45),
+      0 6px 16px rgba(0, 10, 20, 0.32),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -2.5px 0 rgba(0, 0, 0, 0.32) !important;
   }
 
   /* Cart & Admin button in mobile navbar matching pdx-mobileBack button style */
