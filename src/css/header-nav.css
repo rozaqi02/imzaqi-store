@@ -35,7 +35,7 @@ html[data-theme] body .header .header-inner {
   width: min(1120px, calc(100% - 2 * max(var(--storefront-gutter, 24px), env(safe-area-inset-left, 0px)))) !important;
   max-width: 1120px !important;
   margin: 8px auto 0 !important;
-  padding: 8px 18px 8px 28px !important;
+  padding: 8px 18px !important;
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
   align-items: center !important;
@@ -70,12 +70,13 @@ html[data-theme="light"] body .header .header-inner {
     inset 0 -3px 0 rgba(0, 120, 80, 0.1) !important;
 }
 
-html[data-theme] body .header.is-shrunk .header-inner {
-  padding: 8px 18px 8px 28px !important;
-}
-
-/* Desktop: logo left, links center, actions right */
+/* Desktop: logo left (extra left inset), links center, actions right */
 @media (min-width: 1025px) {
+  html[data-theme] body .header .header-inner,
+  html[data-theme] body .header.is-shrunk .header-inner {
+    padding: 8px 18px 8px 28px !important;
+  }
+
   html[data-theme] body .header .header-mobile-left {
     display: none !important;
   }
@@ -294,7 +295,8 @@ html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
 
 /* Mobile / tablet: controls left, logo center, cart right (follows global container margin & gutter) */
 @media (max-width: 1024px) {
-  html[data-theme] body .header .header-inner {
+  html[data-theme] body .header .header-inner,
+  html[data-theme] body .header.is-shrunk .header-inner {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
     gap: 10px !important;
     width: min(1200px, calc(100% - 2 * max(var(--storefront-gutter, 20px), env(safe-area-inset-left, 0px)))) !important;
@@ -347,6 +349,7 @@ html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
     width: 60px !important;
     height: 36px !important;
     padding: 0 10.5px !important;
+    margin: 0 !important;
   }
 
   html[data-theme="dark"] body .header .header-cart,
@@ -419,19 +422,21 @@ html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
 }
 
 @media (max-width: 720px) {
-  html[data-theme] body .header .header-inner {
+  html[data-theme] body .header .header-inner,
+  html[data-theme] body .header.is-shrunk .header-inner {
     width: calc(100% - 2 * max(var(--storefront-gutter, 16px), env(safe-area-inset-left, 0px))) !important;
     max-width: 1200px !important;
     margin: 6px auto 0 !important;
-    padding: 7px 12px !important;
+    padding: 7px 10px !important;
   }
 }
 
 @media (max-width: 480px) {
-  html[data-theme] body .header .header-inner {
+  html[data-theme] body .header .header-inner,
+  html[data-theme] body .header.is-shrunk .header-inner {
     width: calc(100% - 2 * max(var(--storefront-gutter, 16px), env(safe-area-inset-left, 0px))) !important;
     max-width: 1200px !important;
-    padding: 6px 10px !important;
+    padding: 6px 8px !important;
   }
 
   html[data-theme] body .header .brand-img,

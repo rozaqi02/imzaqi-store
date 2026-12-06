@@ -3462,6 +3462,10 @@ export default function AdminDashboard() {
                         const thinCount = (p.product_variants || []).filter(
                           (v) => v?.is_active && isThinStock(v?.stock)
                         ).length;
+                        const soldTotal = (p.product_variants || []).reduce(
+                          (sum, v) => sum + Number(v?.sold_count || 0),
+                          0
+                        );
                         return (
                         <button
                           key={p.id}
@@ -3481,6 +3485,7 @@ export default function AdminDashboard() {
                               <div className="admin-product-name">{p.name}</div>
                               <div className="admin-product-sub">
                                 {prettyCategory(p.category)}
+                                {soldTotal > 0 ? ` · ${soldTotal} terjual` : ""}
                                 {thinCount > 0 ? ` · ${thinCount} varian tipis` : ""}
                               </div>
                             </div>
@@ -3540,6 +3545,9 @@ export default function AdminDashboard() {
                         <div className="admin-panel-head admin-panel-head--split admin-productsEditorHead">
                           <div className="admin-panel-headMain">
                             <div className="admin-panel-title">{selectedProduct.name || "Detail Produk"}</div>
+                            <div className="admin-panel-sub">
+                              Terjual <b>{selectedVariants.reduce((sum, v) => sum + Number(v?.sold_count || 0), 0)}</b>
+                            </div>
                           </div>
                           <div className="admin-head-actions admin-panel-headActions">
                             <a className="btn btn-ghost btn-sm" href={`/produk/${selectedProduct.slug}`} target="_blank" rel="noreferrer">
@@ -3685,7 +3693,7 @@ export default function AdminDashboard() {
                                 <div className="admin-variant-main">
                                   <div className="admin-variant-title">{v.name}</div>
                                   <div className="admin-variant-sub">
-                                    {v.duration_label} | <b>{formatIDR(v.price_idr)}</b> | stok <b>{v.stock}</b>
+                                    {v.duration_label} | <b>{formatIDR(v.price_idr)}</b> | stok <b>{v.stock}</b> | terjual <b>{Number(v.sold_count || 0)}</b>
                                     {!v.is_active ? " | (off)" : ""}
                                     {v.requires_buyer_email ? " | wajib email buyer" : ""}
                                   </div>
