@@ -14,6 +14,14 @@ function ProductLogo({ product }) {
   ) : <span aria-hidden="true">{String(product?.name || "P").slice(0, 1).toUpperCase()}</span>;
 }
 
+function formatCompactCountdown(units) {
+  const short = { hari: "h", jam: "j", menit: "m", detik: "d" };
+  return units
+    .slice(0, 3)
+    .map(u => `${u.value}${short[u.label] || u.label}`)
+    .join(" ");
+}
+
 export default function FlashSaleBanner({ products = [], compact = false }) {
   const titleId = useId();
   const offerId = useId();
@@ -77,18 +85,73 @@ export default function FlashSaleBanner({ products = [], compact = false }) {
   const chooseAdjacent = direction => setSelectedId(offers[(selectedIndex + direction + offers.length) % offers.length].id);
 
   if (compact) return (
-    <section className="flash-drop flash-drop--compact" aria-labelledby={titleId}>
-      <div className="fsd-backdrop" aria-hidden="true"><ProductLogo product={offer.product} /></div>
-      <div className="fsd-compactCopy">
-        <span className="fsd-eyebrow"><Zap size={13} aria-hidden="true" /> Flash sale · −{offer.discountPercent}%</span>
-        <h2 id={titleId}>{offer.product.name} · {offer.variant.duration_label}</h2>
-        <p>{offer.variant.name}</p>
-        <span className="fsd-compactExpiry">Berakhir {new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(offer.endsAt))}</span>
+    <section className="fss-strip" aria-labelledby={titleId}>
+      <div className="fss-main">
+        <div
+          className="fss-icon"
+          data-brand-icon={getProductIconTone(offer.product) || undefined}
+          key={`${offer.product.id}-${offer.product.icon_url}`}
+          aria-hidden="true"
+        >
+          <ProductLogo product={offer.product} />
+        </div>
+        <div className="fss-copy">
+          <div className="fss-meta">
+            <span className="fss-label">
+              <Zap size={12} fill="currentColor" aria-hidden="true" />
+              Flash Sale
+            </span>
+            <span className="fss-dot" aria-hidden="true">·</span>
+            <span className="fss-timer" role="timer" aria-live="off" aria-label={`Berakhir dalam ${units.map(u => `${u.value} ${u.label}`).join(" ")}`}>
+              <Clock3 size={12} aria-hidden="true" />
+              {formatCompactCountdown(units)}
+            </span>
+            {offer.stock != null && offer.stock > 0 ? (
+              <>
+                <span className="fss-dot" aria-hidden="true">·</span>
+                <span className="fss-stock">Sisa {offer.stock}</span>
+              </>
+            ) : null}
+          </div>
+          <div className="fss-titleRow">
+            <h2 id={titleId} className="fss-title">{offer.product.name}</h2>
+            {offer.variant.duration_label ? (
+              <span className="fss-duration">{offer.variant.duration_label}</span>
+            ) : null}
+          </div>
+          <p className="fss-variant" title={offer.variant.name}>{offer.variant.name}</p>
+        </div>
       </div>
-      <div className="fsd-compactAction">
-        <strong>{flashPrice(offer.discountedPrice)}</strong>
-        <Link className="btn btn-primary btn-sm fsd-cta" to={`/produk/${offer.product.slug}`}>Lihat paket <ArrowUpRight size={16} aria-hidden="true" /></Link>
-        {offers.length > 1 ? <button type="button" className="btn btn-ghost btn-sm fsd-compactNext" onClick={() => chooseAdjacent(1)}>Promo berikutnya <ChevronRight size={14} aria-hidden="true" /></button> : null}
+
+      <div className="fss-deal">
+        <div className="fss-priceBox">
+          <div className="fss-priceTop">
+            <del className="fss-priceOld">{flashPrice(offer.originalPrice)}</del>
+            <span className="fss-discount">−{offer.discountPercent}%</span>
+          </div>
+          <strong className="fss-priceNow">{flashPrice(offer.discountedPrice)}</strong>
+          <span className="fss-saving">Hemat {flashPrice(offer.saving)}</span>
+        </div>
+
+        <div className="fss-actions">
+          <Link
+            className="fss-cta"
+            to={`/produk/${offer.product.slug}`}
+            aria-label={`Lihat paket ${offer.product.name}, ${offer.variant.name}`}
+          >
+            Lihat paket <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+          {offers.length > 1 ? (
+            <button
+              type="button"
+              className="fss-next"
+              onClick={() => chooseAdjacent(1)}
+              aria-label="Promo flash sale berikutnya"
+            >
+              {selectedIndex + 1}/{offers.length} <ChevronRight size={13} aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
       </div>
     </section>
   );
