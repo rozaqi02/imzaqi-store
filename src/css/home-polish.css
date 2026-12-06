@@ -1320,3 +1320,72 @@ html[data-theme="dark"] body .catalog-page :is(
     justify-content: center;
   }
 }
+
+/* -- Hero beranda: lebih terang & jelas untuk mahasiswa --------------------- */
+html[data-theme] body .home-page .hx-hero .hx-hero-scrim {
+  background:
+    radial-gradient(
+      ellipse 78% 46% at 50% 46%,
+      rgba(11, 15, 13, 0.82) 0%,
+      rgba(11, 15, 13, 0.6) 52%,
+      rgba(11, 15, 13, 0) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(11, 15, 13, 0.55) 0%,
+      rgba(11, 15, 13, 0) 14%,
+      transparent 72%,
+      rgba(11, 15, 13, 0.7) 90%,
+      #0b0f0d 100%
+    ) !important;
+}
+html[data-theme] body .home-page .hx-hero .hx-offer {
+  margin: 14px auto 0;
+  max-width: 34ch;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(248, 250, 252, 0.88);
+}
+html[data-theme] body .home-page .hx-hero .hx-offer strong {
+  color: #34d399;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme] body .home-page .hx-hero .hx-offer-names {
+  color: rgba(248, 250, 252, 0.78);
+}
+html[data-theme] body .home-page .hx-hero .hx-trust-line {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 18px auto 0;
+  padding: 0 12px;
+  max-width: 100%;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(248, 250, 252, 0.82);
+  text-align: center;
+}
+html[data-theme] body .home-page .hx-hero .hx-trust-line strong {
+  color: #f8fafc;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme] body .home-page .hx-hero .hx-trust-sep {
+  opacity: 0.5;
+}
+html[data-theme] body .home-page .hx-hero .hx-hero-logo img {
+  width: auto;
+  height: 58px;
+}
+@media (max-width: 720px) {
+  html[data-theme] body .home-page .hx-heroZone,
+  html[data-theme] body .home-page .hx-hero {
+    min-height: 100svh !important;
+  }
+}

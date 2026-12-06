@@ -123,8 +123,8 @@ describe("Hero Component & Headline Entrance", () => {
     const catalogBtn = screen.getByRole("link", { name: /Lihat Katalog/i });
     expect(catalogBtn).toHaveAttribute("href", "/produk");
 
-    const statusBtn = screen.getByRole("link", { name: /Cek Pesananmu/i });
-    expect(statusBtn).toHaveAttribute("href", "/status");
+    // Hanya satu CTA utama; cek pesanan sudah ada di navbar dan bottom nav.
+    expect(screen.queryByRole("link", { name: /Cek Pesananmu/i })).toBeNull();
   });
 
   it("renders hero trust bar with verified store proof and guarantees", () => {
@@ -134,9 +134,27 @@ describe("Hero Component & Headline Entrance", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText(/Pesanan Sukses/i)).toBeInTheDocument();
-    expect(screen.getByText(/Produk Tersedia/i)).toBeInTheDocument();
-    expect(screen.getByText(/Garansi Penuh/i)).toBeInTheDocument();
+    expect(screen.getByText(/pesanan sukses/i)).toBeInTheDocument();
+    expect(screen.getByText(/Bayar QRIS/i)).toBeInTheDocument();
+    expect(screen.getByText(/Admin 08\.00/i)).toBeInTheDocument();
+  });
+
+  it("shows a price anchor (floored at Rp5.000) and best-selling names from real product data", () => {
+    const products = [
+      { id: "a", name: "Netflix Premium", is_active: true, product_variants: [{ id: "v1", is_active: true, price_idr: 6000, sold_count: 40 }] },
+      { id: "b", name: "Canva Pro", is_active: true, product_variants: [{ id: "v2", is_active: true, price_idr: 5000, sold_count: 30 }] },
+      { id: "c", name: "Cek AI ZeroGPT", is_active: true, product_variants: [{ id: "v3", is_active: true, price_idr: 1000, sold_count: 2 }] },
+    ];
+    const { container } = render(
+      <MemoryRouter>
+        <Hero products={products} />
+      </MemoryRouter>
+    );
+    const offer = container.querySelector(".hx-offer");
+    expect(offer).not.toBeNull();
+    expect(offer.textContent).toContain("Rp5.000");
+    expect(offer.textContent).not.toContain("Rp1.000");
+    expect(offer.textContent).toContain("Netflix Premium, Canva Pro");
   });
 
   it("assigns index-based stagger css variable --w to all headline words", () => {

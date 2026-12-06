@@ -1,77 +1,56 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  PackageCheck,
-  ShieldCheck,
-  ShoppingBag,
-} from "lucide-react";
+import { ArrowUpRight, ShoppingBag } from "lucide-react";
 import { useLiveStats } from "../hooks/useLiveStats";
 import NumberCounter from "./NumberCounter";
 import { useDeviceCapability } from "../hooks/useIsMobile";
 import HeroCatalogBackdrop from "./HeroCatalogBackdrop";
+import { formatIDR } from "../lib/format";
 
-/* Trust Bar (Replaces generic 4-box dashboard cards with bespoke e-commerce proof) */
-function HeroTrustBar({ activeProductCount, isProductsLoading = false }) {
+/* Satu baris bukti sosial (menggantikan tiga chip kecil) */
+function HeroTrustBar() {
   const { totalOrders, loading } = useLiveStats({
     intervalMs: 60000,
   });
 
   const orderCount = totalOrders != null ? Number(totalOrders) : null;
-  const productCount = activeProductCount != null ? Number(activeProductCount) : null;
 
   return (
-    <div className="hx-trust-bar" role="region" aria-label="Jaminan & Bukti Toko">
-      <div className="hx-trust-item">
-        <span className="hx-trust-badge" aria-hidden="true">
-          <ShieldCheck size={15} className="hx-trust-icon" />
-        </span>
-        <span className="hx-trust-copy">
-          <strong>
-            {loading || orderCount == null ? (
-              <span className="hx-trust-skeleton" aria-label="Memuat jumlah pesanan" />
-            ) : (
-              <>
-                <NumberCounter value={orderCount} />+
-              </>
-            )}
-          </strong>
-          <span className="hx-trust-label">Pesanan Sukses</span>
-        </span>
-      </div>
-
-      <div className="hx-trust-item">
-        <span className="hx-trust-badge" aria-hidden="true">
-          <PackageCheck size={15} className="hx-trust-icon" />
-        </span>
-        <span className="hx-trust-copy">
-          <strong>
-            {isProductsLoading || productCount == null ? (
-              <span className="hx-trust-skeleton" aria-label="Memuat jumlah produk" />
-            ) : (
-              <>
-                <NumberCounter value={productCount} />+
-              </>
-            )}
-          </strong>
-          <span className="hx-trust-label">Produk Tersedia</span>
-        </span>
-      </div>
-
-      <div className="hx-trust-item hx-trust-item--wide">
-        <span className="hx-trust-badge" aria-hidden="true">
-          <CheckCircle2 size={15} className="hx-trust-icon" />
-        </span>
-        <span className="hx-trust-copy">
-          <strong>Garansi Penuh</strong>
-          <span className="hx-trust-label">&amp; Proses Cepat</span>
-        </span>
-      </div>
-    </div>
+    <p className="hx-trust-line" role="region" aria-label="Bukti toko">
+      {loading || orderCount == null ? (
+        <span className="hx-trust-skeleton" aria-label="Memuat jumlah pesanan" />
+      ) : (
+        <strong>
+          <NumberCounter value={orderCount} />+
+        </strong>
+      )}
+      <span> pesanan sukses</span>
+      <span className="hx-trust-sep" aria-hidden="true">·</span>
+      <span>Bayar QRIS</span>
+      <span className="hx-trust-sep" aria-hidden="true">·</span>
+      <span>Admin 08.00–22.00 WIB</span>
+    </p>
   );
 }
 
+/* Patokan harga (minimal Rp5.000) + nama aplikasi terlaris, diambil dari data produk asli */
+function buildHeroOffer(products) {
+  const active = (products || []).filter(
+    (p) => p && p.is_active !== false && (p.product_variants || []).some((v) => v?.is_active !== false)
+  );
+  if (!active.length) return null;
+  const eligiblePrices = active
+    .flatMap((p) => (p.product_variants || []).filter((v) => v?.is_active !== false))
+    .map((v) => Number(v.price_idr))
+    .filter((n) => Number.isFinite(n) && n >= 5000);
+  const from = eligiblePrices.length ? Math.min(...eligiblePrices) : 5000;
+  const sold = (p) => (p.product_variants || []).reduce((sum, v) => sum + Number(v?.sold_count || 0), 0);
+  const names = [...active]
+    .sort((a, b) => sold(b) - sold(a))
+    .slice(0, 4)
+    .map((p) => p.name);
+  return { from, names, total: active.length };
+}
 /* Main Hero */
 const HEADLINE_LINES = [
   ["Langganan", "premium"],
@@ -146,13 +125,7 @@ export default function Hero({ products = [], loading = false }) {
   const heroRef = useRef(null);
   const entranceActive = useHeroVisibility(heroRef);
 
-  const activeProductCount = useMemo(
-    () =>
-      (products || []).filter((p) =>
-        p && p.is_active !== false && (p?.product_variants || []).some((v) => v?.is_active !== false)
-      ).length,
-    [products]
-  );
+  const offer = useMemo(() => buildHeroOffer(products), [products]);
 
   return (
     <section ref={heroRef} className="hx-hero hx-hero--choreographed" data-hero-active={entranceActive} data-hero-reduced={isMotionReduced} aria-label="Marketplace Hero">
@@ -166,23 +139,23 @@ export default function Hero({ products = [], loading = false }) {
           <div className="hx-main">
             <HeroHeadline active={entranceActive} reduced={isMotionReduced} />
 
+            {offer ? (
+              <p className="hx-offer">
+                Mulai <strong>{formatIDR(offer.from)}</strong>
+                <span className="hx-offer-names"> · {offer.names.join(", ")} & {Math.max(0, offer.total - offer.names.length)}+ lainnya</span>
+              </p>
+            ) : null}
+
             <div className="hx-ctas-row">
               <Link className="hx-btn-primary" to="/produk">
                 <ShoppingBag size={16} aria-hidden="true" />
                 <span>Lihat Katalog</span>
                 <ArrowUpRight size={16} aria-hidden="true" className="hx-btn-arrow" />
               </Link>
-              <Link className="hx-btn-secondary" to="/status">
-                <PackageCheck size={16} aria-hidden="true" />
-                <span>Cek Pesananmu</span>
-              </Link>
             </div>
           </div>
 
-          <HeroTrustBar
-            activeProductCount={activeProductCount}
-            isProductsLoading={loading || (!products || products.length === 0)}
-          />
+          <HeroTrustBar />
         </div>
       </div>
     </section>
