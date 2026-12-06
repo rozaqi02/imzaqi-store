@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ChevronDown, Images, Search, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Images, QrCode, Search, ShieldCheck, ShoppingBag, X } from "lucide-react";
 
 import Hero from "../components/Hero";
 
@@ -106,22 +106,14 @@ function HomeFaqItem({ item, open, onToggle }) {
   );
 }
 
-function HomeProductSkeleton() {
+function HomeProductSkeleton({ rank = 3 }) {
   return (
-    <div className="home-tileSkeleton" role="listitem" aria-hidden="true">
+    <div className={`home-tileSkeleton home-rankSkeleton home-rankItem--${rank}`} role="listitem" aria-hidden="true">
       <div className="home-tileSkeleton-top">
         <div className="home-tileSkeleton-icon" />
         <div className="home-tileSkeleton-textGroup">
           <div className="home-tileSkeleton-line w-72" />
           <div className="home-tileSkeleton-line w-50" />
-        </div>
-        <div className="home-tileSkeleton-arrow" />
-      </div>
-      <div className="home-tileSkeleton-bottom">
-        <div className="home-tileSkeleton-pills">
-          <div className="home-tileSkeleton-pill" />
-          <div className="home-tileSkeleton-pill" />
-          <div className="home-tileSkeleton-pill" />
         </div>
         <div className="home-tileSkeleton-price" />
       </div>
@@ -232,7 +224,7 @@ export default function Home() {
 
       return (a.sort_order ?? 0) - (b.sort_order ?? 0);
     });
-    return sorted.slice(0, 4);
+    return sorted.slice(0, 5);
   }, [products, topIds, salesMap]);
 
   /** All active academic / jasa akademik products for home section */
@@ -286,57 +278,57 @@ export default function Home() {
           <div className="container home-sectionInner">
             <div className="reveal" style={{ transitionDelay: "60ms" }}>
               <HomeSectionHead
-                kicker="Paling dicari"
                 title="Terlaris"
-                sub="Empat produk yang paling sering dibeli pelajar minggu ini."
+                sub="Lima produk yang paling sering dibeli pelajar minggu ini."
               />
             </div>
 
             <div
-              className="product-grid-container home-popularList list-mode"
+              className="product-grid-container home-popularList home-rankList list-mode"
               role="list"
               aria-label="Produk favorit"
             >
               {loading ? (
                 <>
-                  <HomeProductSkeleton />
-                  <HomeProductSkeleton />
-                  <HomeProductSkeleton />
-                  <HomeProductSkeleton />
+                  <HomeProductSkeleton rank={1} />
+                  <HomeProductSkeleton rank={2} />
+                  <HomeProductSkeleton rank={3} />
+                  <HomeProductSkeleton rank={4} />
+                  <HomeProductSkeleton rank={5} />
                 </>
               ) : error ? (
-                <div className="card pad" style={{ gridColumn: "1 / -1" }}>
+                <div className="card pad">
                   <EmptyState icon="!" title="Gagal memuat" description={error} />
                 </div>
               ) : popularProducts.length === 0 ? (
-                <div className="card pad" style={{ gridColumn: "1 / -1" }}>
+                <div className="card pad">
                   <EmptyState icon="-" title="Belum ada produk aktif" />
                 </div>
               ) : (
                 popularProducts.map((p, idx) => (
-                  <div key={p.id}>
-                    <ProductTile
-                      product={p}
-                      rank={idx + 1}
-                      layout="list"
-                      disableTilt={true}
-                      disableFlip={true}
-                      overrideSold={Math.max(
-                        Number(salesMap[p.id] || 0),
-                        (p.product_variants || []).reduce((sum, v) => sum + Number(v?.sold_count || 0), 0)
-                      )}
-                      flashSaleMap={flashSaleMap}
-                      eager={true}
-                    />
-                  </div>
+                  <ProductTile
+                    key={p.id}
+                    product={p}
+                    rank={idx + 1}
+                    ranked={true}
+                    layout="list"
+                    disableTilt={true}
+                    disableFlip={true}
+                    overrideSold={Math.max(
+                      Number(salesMap[p.id] || 0),
+                      (p.product_variants || []).reduce((sum, v) => sum + Number(v?.sold_count || 0), 0)
+                    )}
+                    flashSaleMap={flashSaleMap}
+                    eager={true}
+                  />
                 ))
               )}
             </div>
 
             <div className="home-sectionCta reveal" style={{ transitionDelay: `${80 + popularProducts.length * 70}ms` }}>
               <Link className="btn" to="/produk">
-                {!loading && totalActiveProducts > 4
-                  ? `Intip ${totalActiveProducts - 4} produk lainnya`
+                {!loading && totalActiveProducts > 5
+                  ? `Intip ${totalActiveProducts - 5} produk lainnya`
                   : "Lihat semua produk"}
               </Link>
             </div>
@@ -349,7 +341,6 @@ export default function Home() {
             <div className="container home-sectionInner">
               <div className="reveal" style={{ transitionDelay: "50ms" }}>
                 <HomeSectionHead
-                  kicker="Bantuan tugas"
                   title="Jasa Akademik"
                   sub="Paraphrase, cek plagiasi, dan tools akademik dengan proses cepat."
                 />
@@ -395,7 +386,6 @@ export default function Home() {
             <div className="container home-sectionInner">
               <div className="reveal" style={{ transitionDelay: "60ms" }}>
                 <HomeSectionHead
-                  kicker="Hemat"
                   title="Promo"
                   sub="Copy kodenya, tempel saat checkout. Kuota terbatas."
                 />
@@ -437,10 +427,20 @@ export default function Home() {
           className="home-section home-howSection"
           aria-label="Cara kerja"
         >
+          <div className="home-howBg" aria-hidden="true">
+            <span className="home-howBgBadge home-howBgBadge--bag">
+              <ShoppingBag size={36} strokeWidth={1.75} />
+            </span>
+            <span className="home-howBgBadge home-howBgBadge--qr">
+              <QrCode size={36} strokeWidth={1.75} />
+            </span>
+            <span className="home-howBgBadge home-howBgBadge--shield">
+              <ShieldCheck size={34} strokeWidth={1.75} />
+            </span>
+          </div>
           <div className="container home-sectionInner">
             <div className="reveal reveal-left" style={{ transitionDelay: "60ms" }}>
               <HomeSectionHead
-                kicker="Panduan"
                 title="Cara beli"
                 sub="Dari pilih produk sampai akun aktif, semuanya transparan."
               />
@@ -488,7 +488,6 @@ export default function Home() {
           <div className="container home-sectionInner">
             <div className="reveal" style={{ transitionDelay: "60ms" }}>
               <HomeSectionHead
-                kicker="Kata pembeli"
                 title="Testimoni"
                 sub="Bukti transaksi asli dari pembeli di Imzaqi Store."
               />
@@ -512,7 +511,6 @@ export default function Home() {
           <div className="container home-sectionInner">
             <div className="reveal" style={{ transitionDelay: "60ms" }}>
               <HomeSectionHead
-                kicker="Pusat bantuan"
                 title="FAQ"
                 sub="Jawaban cepat soal pembayaran, order, dan kendala akun."
               />

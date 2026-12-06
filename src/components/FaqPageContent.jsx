@@ -2,15 +2,11 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ChevronDown,
-  CircleCheck,
   ClipboardList,
-  Clock,
-  CreditCard,
   MessageCircle,
   PackageSearch,
   Search,
   ShieldCheck,
-  ShoppingBag,
   ArrowUpRight,
   X,
 } from "lucide-react";
@@ -18,7 +14,6 @@ import { fetchSettings } from "../lib/api";
 import { toWhatsAppDigits } from "../lib/format";
 import { STORE_WHATSAPP } from "../lib/productCategories";
 import { usePageMeta } from "../hooks/usePageMeta";
-import EmptyState from "./EmptyState";
 
 const FAQ_ITEMS = [
   {
@@ -152,37 +147,6 @@ const FAQ_CATEGORIES = [
   { key: "support", label: "Bantuan" },
 ];
 
-const HOWTO_STEPS = [
-  {
-    num: "01",
-    icon: ShoppingBag,
-    title: "Cari & pilih",
-    desc: "Buka katalog, pilih produk & varian sesuai budget.",
-    to: "/produk",
-  },
-  {
-    num: "02",
-    icon: CreditCard,
-    title: "Bayar QRIS",
-    desc: "Scan via e-wallet atau m-banking. Nominal udah otomatis.",
-    to: "/bayar",
-  },
-  {
-    num: "03",
-    icon: ClipboardList,
-    title: "Simpan ID",
-    desc: "Setelah membayar, konfirmasikan pembayaran dan simpan ID pesanan yang muncul.",
-    to: "/status",
-  },
-  {
-    num: "04",
-    icon: CircleCheck,
-    title: "Pantau pesanan",
-    desc: "Masukkan ID di halaman Status untuk melihat verifikasi dan proses pesanan.",
-    to: "/status",
-  },
-];
-
 const CATEGORY_LABELS = Object.fromEntries(
   FAQ_CATEGORIES.filter((item) => item.key !== "all").map((item) => [item.key, item.label])
 );
@@ -197,7 +161,6 @@ function faqMatches(item, query) {
 function FaqItem({ item, open, onToggle, idPrefix = "faq" }) {
   const questionId = `${idPrefix}-question-${item.id}`;
   const answerId = `${idPrefix}-answer-${item.id}`;
-  const categoryLabel = CATEGORY_LABELS[item.category] || "FAQ";
 
   return (
     <article className={`help-item${open ? " open" : ""}`}>
@@ -210,7 +173,6 @@ function FaqItem({ item, open, onToggle, idPrefix = "faq" }) {
         onClick={() => onToggle(item.id)}
       >
         <span className="help-itemQuestion">
-          <span className="help-itemCategory">{categoryLabel}</span>
           <span className="help-itemTitle">{item.question}</span>
         </span>
         <span className="help-itemChevron" aria-hidden="true">
@@ -358,44 +320,10 @@ export default function FaqPageContent() {
               })}
             </div>
           </div>
-
-          <div className="help-heroAsidePanel" aria-label="Ringkasan layanan">
-            <div className="help-asideBadge">
-              <Clock size={13} aria-hidden="true" />
-              <span>Layanan 08.00–22.00 WIB</span>
-            </div>
-            <ul className="help-asideHighlights">
-              <li>
-                <span className="help-asideIcon" aria-hidden="true">
-                  <CreditCard size={16} />
-                </span>
-                <div>
-                  <strong>Proses 5–30 menit</strong>
-                  <small>Pesanan diverifikasi segera setelah konfirmasi QRIS.</small>
-                </div>
-              </li>
-              <li>
-                <span className="help-asideIcon" aria-hidden="true">
-                  <ShieldCheck size={16} />
-                </span>
-                <div>
-                  <strong>Garansi sesuai paket</strong>
-                  <small>Sertakan ID order jika butuh pengecekan atau kendala akun.</small>
-                </div>
-              </li>
-            </ul>
-            <Link className="help-asideStatusBtn" to="/status">
-              <span>Buka halaman Cek Status</span>
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
         </header>
 
         <div className="help-workspace">
           <aside className="help-sidebar">
-            <div className="help-sidebarHeader">
-              <span className="help-eyebrow">JELAJAHI TOPIK</span>
-            </div>
             <div className="help-categories" role="group" aria-label="Filter kategori FAQ">
               {FAQ_CATEGORIES.map((category) => (
                 <button
@@ -469,63 +397,15 @@ export default function FaqPageContent() {
           </section>
         </div>
 
-        <details className="help-howto">
-          <summary className="help-howtoSummary">
-            <span className="help-howtoSummaryLeft">
-              <span className="help-howtoSummaryIcon" aria-hidden="true">
-                <ShoppingBag size={18} />
-              </span>
-              <span className="help-howtoSummaryCopy">
-                <strong>Pertama kali belanja?</strong>
-                <small>Lihat 4 langkah ringkas dari pilih paket sampai akun aktif.</small>
-              </span>
-            </span>
-            <span className="help-howtoChevron" aria-hidden="true">
-              <ChevronDown size={18} />
-            </span>
-          </summary>
-
-          <div className="help-howtoBody">
-            <div className="help-sectionHead">
-              <div>
-                <span className="help-eyebrow">BARU PERTAMA BELANJA?</span>
-                <h2 id="help-howto-title">Dari pilih sampai siap pakai.</h2>
-              </div>
-              <Link to="/produk" className="help-exploreLink">
-                <span>Jelajahi produk</span>
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="help-steps">
-              {HOWTO_STEPS.map((step) => {
-                const Icon = step.icon;
-                return (
-                  <div className="help-step" key={step.num}>
-                    <div className="help-stepTop">
-                      <span className="help-stepIconWrap" aria-hidden="true">
-                        <Icon size={20} />
-                      </span>
-                      <span className="help-stepNum">{step.num}</span>
-                    </div>
-                    <h3>{step.title}</h3>
-                    <p>{step.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </details>
-
         <section className="help-support" aria-labelledby="help-support-title">
           <div className="help-supportMain">
             <div className="help-supportIcon" aria-hidden="true">
               <ShieldCheck size={26} />
             </div>
             <div className="help-supportCopy">
-              <span className="help-eyebrow">KAMI BANTU SAMPAI JELAS</span>
-              <h2 id="help-support-title">Masih ada yang mengganjal?</h2>
+              <h2 id="help-support-title">Butuh bantuan lanjut?</h2>
               <p>
-                Kirim ID order dan ceritakan kendalamu. Jangan bagikan password atau kode OTP saat meminta bantuan.
+                Sertakan ID pesanan dan ceritakan kendalamu. Jangan bagikan password atau kode OTP.
               </p>
             </div>
           </div>

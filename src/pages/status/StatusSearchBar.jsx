@@ -16,15 +16,6 @@ export default function StatusSearchBar({
 }) {
   return (
     <section className={`st-search${compact ? " st-search--compact" : ""}`}>
-      {!compact ? (
-        <div className="st-searchHead">
-          <div>
-            <div className="st-kicker">ID order</div>
-            <h2 className="st-searchTitle">Masukkan ID pesanan</h2>
-          </div>
-        </div>
-      ) : null}
-
       <div className="st-searchRow">
         <div className="st-inputWrap">
           <Search size={16} aria-hidden="true" />
@@ -44,7 +35,7 @@ export default function StatusSearchBar({
             spellCheck={false}
             placeholder="IMZ-ABCD1234"
             aria-label="ID pesanan"
-            aria-describedby="status-search-hint"
+            aria-describedby={message ? "status-search-hint" : undefined}
             aria-invalid={Boolean(message) || undefined}
             value={input}
             onChange={(e) => onChange(sanitizeOrderInput(e.target.value))}
@@ -71,13 +62,13 @@ export default function StatusSearchBar({
         </button>
       </div>
 
-      {!compact || message ? (
+      {message ? (
         <div
           id="status-search-hint"
-          className={`st-searchHint${message ? " is-error" : ""}`}
+          className="st-searchHint is-error"
           role="status"
         >
-          {message || "Contoh: IMZ-ABCD1234 dari bukti konfirmasi pembayaran."}
+          {message}
         </div>
       ) : null}
 

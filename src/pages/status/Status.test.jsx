@@ -95,7 +95,7 @@ describe("Status page composition", () => {
     localStorage.clear();
   });
 
-  it("shows hero, checkout steps, and search card when no order is loaded", async () => {
+  it("shows concise hero, search input, and recent chips without checkout steps when no order is loaded", async () => {
     localStorage.setItem(
       "imzaqi_order_history_v1",
       JSON.stringify([
@@ -103,10 +103,11 @@ describe("Status page composition", () => {
       ])
     );
 
-    renderStatus("/status");
+    const { container } = renderStatus("/status");
 
-    await screen.findByText("Masukkan ID pesanan");
-    expect(screen.getByText(/Sudah pesan\?/i)).toBeTruthy();
+    await screen.findByLabelText("ID pesanan");
+    expect(screen.getByRole("heading", { name: /^Cek Status$/i })).toBeTruthy();
+    expect(container.querySelector(".st-checkoutSteps")).toBeNull();
     expect(screen.getByRole("button", { name: /IMZ-HIST0001/i })).toBeTruthy();
   });
 

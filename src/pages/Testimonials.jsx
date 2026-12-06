@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
 import {
-  ArrowUpRight, ChevronLeft, ChevronRight, Grid2x2, ImageOff,
-  Images, LayoutGrid, MessageSquareText, Search, Tag, X, ZoomIn,
+  ArrowUpRight, ChevronLeft, ChevronRight, ImageOff,
+  Images, MessageSquareText, Search, Tag, X, ZoomIn,
   BadgeCheck,
 } from "lucide-react";
 import { fetchTestimonials } from "../lib/api";
@@ -115,12 +115,10 @@ export default function Testimonials() {
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(() => initialProductParam);
   const [categoryFilter, setCategoryFilter] = useState(
     hasValidInitialCategory ? initialCategoryParam : "all"
   );
-  const [productFilter, setProductFilter] = useState(initialProductParam || "all");
-  const [view, setView] = useState("grid");
   const [limit, setLimit] = useState(9);
   const [activeIdx, setActiveIdx] = useState(-1);
   const dialogRef = useRef(null);
@@ -178,15 +176,6 @@ export default function Testimonials() {
     return tabs;
   }, [items]);
 
-  const products = useMemo(() => {
-    const pool = categoryFilter === "all"
-      ? items
-      : items.filter((item) => item.category_key === categoryFilter);
-    return Array.from(
-      new Set(pool.map((item) => String(item.product_name || "").trim()).filter(Boolean))
-    ).sort((a, b) => a.localeCompare(b, "id"));
-  }, [items, categoryFilter]);
-
   useEffect(() => {
     if (
       categoryFilter !== "all" &&
@@ -197,22 +186,15 @@ export default function Testimonials() {
     }
   }, [categoryTabs, categoryFilter]);
 
-  useEffect(() => {
-    if (productFilter !== "all" && !products.includes(productFilter)) {
-      setProductFilter("all");
-    }
-  }, [products, productFilter]);
-
   const filtered = useMemo(() => items.filter((item) => {
     if (categoryFilter !== "all" && item.category_key !== categoryFilter) return false;
-    if (productFilter !== "all" && String(item.product_name || "") !== productFilter) return false;
     const searchable = `${item.product_name || ""} ${item.category_label || ""} ${item.customer_name || ""} ${item.caption || ""}`.toLowerCase();
     return !q.trim() || searchable.includes(q.trim().toLowerCase());
-  }), [items, q, categoryFilter, productFilter]);
+  }), [items, q, categoryFilter]);
 
   const hasSearchableMeta = useMemo(
-    () => categoryTabs.length > 0 || products.length > 0 || insights.captionedTestimonialsCount > 0,
-    [categoryTabs.length, products.length, insights.captionedTestimonialsCount]
+    () => categoryTabs.length > 0 || insights.captionedTestimonialsCount > 0 || items.some((item) => Boolean(item.product_name)),
+    [categoryTabs.length, insights.captionedTestimonialsCount, items]
   );
 
   const verifiedStories = useMemo(
@@ -225,10 +207,9 @@ export default function Testimonials() {
   const resetFilters = () => {
     setQ("");
     setCategoryFilter("all");
-    setProductFilter("all");
   };
 
-  useEffect(() => { setLimit(9); setActiveIdx(-1); }, [categoryFilter, productFilter, q, view]);
+  useEffect(() => { setLimit(9); setActiveIdx(-1); }, [categoryFilter, q]);
   useDialogA11y({ open: Boolean(active), containerRef: dialogRef, onClose: closeViewer });
   useEffect(() => {
     if (!active) return undefined;
@@ -276,7 +257,7 @@ export default function Testimonials() {
                 {loading ? "Memuat galeri…" : error ? "Galeri belum tersedia" : `${filtered.length} testimoni`}
               </span>
             </div>
-            <p>Bukti transaksi dan pengalaman asli pembeli di Imzaqi Store, dikelompokkan berdasarkan kategori paket produk.</p>
+            <p>Bukti transaksi dan pengalaman asli pembeli di Imzaqi Store.</p>
           </div>
         </header>
 
@@ -342,39 +323,6 @@ export default function Testimonials() {
                 })}
               </div>
             )}
-
-            {products.length ? (
-              <label className="reviews-productFilter">
-                <span>Paket</span>
-                <select value={productFilter} onChange={(event) => setProductFilter(event.target.value)}>
-                  <option value="all">Semua paket</option>
-                  {products.map((productName) => (
-                    <option key={productName} value={productName}>{productName}</option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
-
-            <div className="reviews-view" role="group" aria-label="Tampilan galeri">
-              <button
-                className="btn btn-ghost btn-icon"
-                type="button"
-                aria-pressed={view === "grid"}
-                aria-label="Grid"
-                onClick={() => setView("grid")}
-              >
-                <Grid2x2 size={19} />
-              </button>
-              <button
-                className="btn btn-ghost btn-icon"
-                type="button"
-                aria-pressed={view === "masonry"}
-                aria-label="Masonry"
-                onClick={() => setView("masonry")}
-              >
-                <LayoutGrid size={19} />
-              </button>
-            </div>
           </div>
 
           {loading ? (
@@ -411,7 +359,7 @@ export default function Testimonials() {
             </div>
           ) : (
             <>
-              <div className={view === "grid" ? "reviews-grid" : "reviews-masonry"}>
+              <div className="reviews-grid">
                 {shown.map((item, idx) => {
                   const CategoryIcon = item.category_meta?.icon || null;
                   const cardTitle =
@@ -457,7 +405,7 @@ export default function Testimonials() {
                           <ArrowUpRight size={16} />
                         </span>
                         <strong>{cardTitle}</strong>
-                        <small>{subtitleParts.join(" · ") || "Ketuk untuk melihat lengkap"}</small>
+                        {subtitleParts.length ? <small>{subtitleParts.join(" · ")}</small> : null}
                       </span>
                     </button>
                   );

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
   PackageCheck,
   ShieldCheck,
-  Zap,
+  ShoppingBag,
 } from "lucide-react";
 import { useLiveStats } from "../hooks/useLiveStats";
 import NumberCounter from "./NumberCounter";
@@ -24,8 +24,10 @@ function HeroTrustBar({ activeProductCount, isProductsLoading = false }) {
   return (
     <div className="hx-trust-bar" role="region" aria-label="Jaminan & Bukti Toko">
       <div className="hx-trust-item">
-        <ShieldCheck size={14} className="hx-trust-icon" aria-hidden="true" />
-        <span className="hx-trust-text">
+        <span className="hx-trust-badge" aria-hidden="true">
+          <ShieldCheck size={15} className="hx-trust-icon" />
+        </span>
+        <span className="hx-trust-copy">
           <strong>
             {loading || orderCount == null ? (
               <span className="hx-trust-skeleton" aria-label="Memuat jumlah pesanan" />
@@ -34,16 +36,16 @@ function HeroTrustBar({ activeProductCount, isProductsLoading = false }) {
                 <NumberCounter value={orderCount} />+
               </>
             )}
-          </strong>{" "}
-          Pesanan Sukses
+          </strong>
+          <span className="hx-trust-label">Pesanan Sukses</span>
         </span>
       </div>
 
-      <span className="hx-trust-divider" aria-hidden="true" />
-
       <div className="hx-trust-item">
-        <PackageCheck size={14} className="hx-trust-icon" aria-hidden="true" />
-        <span className="hx-trust-text">
+        <span className="hx-trust-badge" aria-hidden="true">
+          <PackageCheck size={15} className="hx-trust-icon" />
+        </span>
+        <span className="hx-trust-copy">
           <strong>
             {isProductsLoading || productCount == null ? (
               <span className="hx-trust-skeleton" aria-label="Memuat jumlah produk" />
@@ -52,17 +54,18 @@ function HeroTrustBar({ activeProductCount, isProductsLoading = false }) {
                 <NumberCounter value={productCount} />+
               </>
             )}
-          </strong>{" "}
-          Layanan Aktif
+          </strong>
+          <span className="hx-trust-label">Layanan Aktif</span>
         </span>
       </div>
 
-      <span className="hx-trust-divider" aria-hidden="true" />
-
-      <div className="hx-trust-item">
-        <CheckCircle2 size={14} className="hx-trust-icon" aria-hidden="true" />
-        <span className="hx-trust-text">
-          <strong>Garansi Penuh</strong> &amp; Proses Cepat
+      <div className="hx-trust-item hx-trust-item--wide">
+        <span className="hx-trust-badge" aria-hidden="true">
+          <CheckCircle2 size={15} className="hx-trust-icon" />
+        </span>
+        <span className="hx-trust-copy">
+          <strong>Garansi Penuh</strong>
+          <span className="hx-trust-label">&amp; Proses Cepat</span>
         </span>
       </div>
     </div>
@@ -70,7 +73,11 @@ function HeroTrustBar({ activeProductCount, isProductsLoading = false }) {
 }
 
 /* Main Hero */
-const HEADLINE_WORDS = ["Akses", "Premium", "Budget", "Pelajar"];
+const HEADLINE_LINES = [
+  ["Langganan", "premium"],
+  ["gak", "harus", "mahal."],
+];
+const HEADLINE_ARIA_LABEL = HEADLINE_LINES.map((line) => line.join(" ")).join(" ");
 
 function useHeroVisibility() {
   const [active, setActive] = useState(() => {
@@ -97,33 +104,38 @@ function useHeroVisibility() {
 }
 
 function HeroHeadline({ active = true, reduced = false } = {}) {
-  // Line 1: "Akses Premium" (solid editorial tone)
-  // Line 2: "Budget Pelajar" (unified accent phrase, no alternating word-by-word colors)
-  const words = HEADLINE_WORDS.map((word, index) => {
-    const isAccent = index >= 2;
-    return (
-      <span className="hx-headline-mask" key={word}>
-        <span
-          className={`hx-headline-word hx-word-${index}${isAccent ? " hx-headline-gradient" : ""}`}
-          style={{ "--w": index }}
-        >
-          {word}
-        </span>
-      </span>
-    );
-  });
+  // Line 1: "Langganan premium" (solid editorial tone)
+  // Line 2: "gak harus mahal." (unified accent phrase, no alternating word-by-word colors)
+  let wordIndex = 0;
 
   return (
     <h1
       className={`hx-headline hx-headline--kinetic${reduced ? " hx-headline--static" : " hx-headline--enter"}`}
-      aria-label="Akses Premium Budget Pelajar"
+      aria-label={HEADLINE_ARIA_LABEL}
     >
-      <span className="hx-headline-line" aria-hidden="true">
-        {words[0]}{" "}{words[1]}
-      </span>
-      <span className="hx-headline-line" aria-hidden="true">
-        {words[2]}{" "}{words[3]}
-      </span>
+      {HEADLINE_LINES.map((lineWords, lineIndex) => {
+        const isAccent = lineIndex === 1;
+        return (
+          <span className="hx-headline-line" aria-hidden="true" key={lineIndex}>
+            {lineWords.map((word, pos) => {
+              const index = wordIndex++;
+              return (
+                <span key={`${index}-${word}`}>
+                  {pos > 0 ? " " : null}
+                  <span className="hx-headline-mask">
+                    <span
+                      className={`hx-headline-word hx-word-${index}${isAccent ? " hx-headline-gradient" : ""}`}
+                      style={{ "--w": index }}
+                    >
+                      {word}
+                    </span>
+                  </span>
+                </span>
+              );
+            })}
+          </span>
+        );
+      })}
     </h1>
   );
 }
@@ -154,14 +166,11 @@ export default function Hero({ products = [], loading = false }) {
           <div className="hx-main">
             <HeroHeadline active={entranceActive} reduced={isMotionReduced} />
 
-            <p className="hx-subtitle">
-              Pilih paket, bayar QRIS, lacak status order: proses cepat 5 hingga 30 menit.
-            </p>
-
             <div className="hx-ctas-row">
               <Link className="hx-btn-primary" to="/produk">
+                <ShoppingBag size={16} aria-hidden="true" />
                 <span>Lihat Katalog</span>
-                <ArrowRight size={16} aria-hidden="true" className="hx-btn-arrow" />
+                <ArrowUpRight size={16} aria-hidden="true" className="hx-btn-arrow" />
               </Link>
               <Link className="hx-btn-secondary" to="/status">
                 <PackageCheck size={16} aria-hidden="true" />

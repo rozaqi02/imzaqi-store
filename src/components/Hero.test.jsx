@@ -61,7 +61,7 @@ describe("Hero Component & Headline Entrance", () => {
     expect(heroSection).toBeInTheDocument();
 
     const headline = screen.getByRole("heading", { level: 1 });
-    expect(headline).toHaveAttribute("aria-label", "Akses Premium Budget Pelajar");
+    expect(headline).toHaveAttribute("aria-label", "Langganan premium gak harus mahal.");
     expect(headline).toHaveClass("hx-headline", "hx-headline--kinetic");
   });
 
@@ -73,33 +73,36 @@ describe("Hero Component & Headline Entrance", () => {
     );
 
     expect(container.querySelector(".hx-headline")).toBeInTheDocument();
-    expect(screen.getByText("Akses")).toBeInTheDocument();
-    expect(screen.getByText("Pelajar")).toBeInTheDocument();
+    expect(screen.getByText("Langganan")).toBeInTheDocument();
+    expect(screen.getByText("mahal.")).toBeInTheDocument();
   });
 
-  it("renders all 4 words with clean kinetic structure and no pen-nib or clip ink hacks", () => {
+  it("renders all 5 words across 2 lines with clean kinetic structure and no pen-nib or clip ink hacks", () => {
     const { container } = render(
       <MemoryRouter>
         <Hero products={[]} />
       </MemoryRouter>
     );
 
-    // Verify all 4 words are in DOM
+    // Verify all 5 words are in DOM
     const word0 = container.querySelector(".hx-word-0");
     const word1 = container.querySelector(".hx-word-1");
     const word2 = container.querySelector(".hx-word-2");
     const word3 = container.querySelector(".hx-word-3");
+    const word4 = container.querySelector(".hx-word-4");
 
-    expect(word0).toHaveTextContent("Akses");
-    expect(word1).toHaveTextContent("Premium");
-    expect(word2).toHaveTextContent("Budget");
-    expect(word3).toHaveTextContent("Pelajar");
+    expect(word0).toHaveTextContent("Langganan");
+    expect(word1).toHaveTextContent("premium");
+    expect(word2).toHaveTextContent("gak");
+    expect(word3).toHaveTextContent("harus");
+    expect(word4).toHaveTextContent("mahal.");
 
-    // Line 1 ("Akses Premium") is solid, Line 2 ("Budget Pelajar") is the unified accent phrase
+    // Line 1 ("Langganan premium") is solid, Line 2 ("gak harus mahal.") is the unified accent phrase
     expect(word0).not.toHaveClass("hx-headline-gradient");
     expect(word1).not.toHaveClass("hx-headline-gradient");
     expect(word2).toHaveClass("hx-headline-gradient");
     expect(word3).toHaveClass("hx-headline-gradient");
+    expect(word4).toHaveClass("hx-headline-gradient");
 
     // Old writing nib and measure hacks must NOT exist
     expect(container.querySelector(".hx-penNib")).toBeNull();
@@ -107,16 +110,15 @@ describe("Hero Component & Headline Entrance", () => {
     expect(container.querySelector(".hx-writeInk")).toBeNull();
   });
 
-  it("renders subtitle and call-to-action buttons", () => {
-    render(
+  it("renders call-to-action buttons without hero subtitle", () => {
+    const { container } = render(
       <MemoryRouter>
         <Hero products={[]} />
       </MemoryRouter>
     );
 
-    expect(
-      screen.getByText(/Pilih paket, bayar QRIS/i)
-    ).toBeInTheDocument();
+    expect(container.querySelector(".hx-subtitle")).toBeNull();
+    expect(screen.queryByText(/Pilih paket, bayar QRIS/i)).toBeNull();
 
     const catalogBtn = screen.getByRole("link", { name: /Lihat Katalog/i });
     expect(catalogBtn).toHaveAttribute("href", "/produk");
@@ -145,7 +147,7 @@ describe("Hero Component & Headline Entrance", () => {
     );
 
     const words = container.querySelectorAll(".hx-headline-word");
-    expect(words).toHaveLength(4);
+    expect(words).toHaveLength(5);
     words.forEach((word, index) => {
       expect(word.style.getPropertyValue("--w")).toBe(String(index));
     });
@@ -197,7 +199,7 @@ describe("Hero Animation CSS Guardrails", () => {
   it("coordinates snappy timings where headline words and downstream elements trigger without excessive delay", () => {
     // Word animations trigger within snappy timeframe
     expect(heroAnimCss).toMatch(/\.hx-word-0\s*\{\s*animation:[^;]*0\.10s/);
-    expect(heroAnimCss).toMatch(/\.hx-word-3\s*\{\s*animation:[^;]*0\.34s/);
+    expect(heroAnimCss).toMatch(/\.hx-word-4\s*\{\s*animation:[^;]*0\.34s/);
 
     // Subtitle and CTAs appear snappily (under 1s, not 2.5s+)
     expect(heroAnimCss).toMatch(/--hero-entry-delay:\s*0\.44s;/); // subtitle

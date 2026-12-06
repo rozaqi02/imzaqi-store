@@ -42,11 +42,8 @@
 @import "./components/HeroCatalogBackdrop.css";
 @import "./components/NewProductPopup.css";
 @import "./components/ProductTile.css";
-@import "./components/RecentlyViewed.css";
-@import "./components/SocialProofStrip.css";
 @import "./components/StorefrontHero.css";
 @import "./components/SwUpdateToast.css";
-@import "./components/TrustStrip.css";
 @import "./css/storefront-chrome.css";
 @import "./css/mobile-chrome.css";
 @import "./css/storefront-spacing.css";

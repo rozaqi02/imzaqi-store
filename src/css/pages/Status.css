@@ -356,20 +356,26 @@ html[data-theme="dark"] .st-searchHint.is-error {
 .st-searchSupport {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 14px 18px;
-  border-radius: 18px;
-  border: 1px solid var(--st-line);
-  background: var(--st-panel);
+  justify-content: center;
+  padding: 2px 0;
 }
 
-.st-searchSupport p {
-  margin: 0;
+.st-supportLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--st-muted);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 10px;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.st-supportLink:hover {
+  color: var(--st-accent);
+  background: var(--st-inset);
 }
 
 /* Active order layout: Hero Status -> 2-col Details -> Review Strip */
@@ -1423,11 +1429,6 @@ html[data-theme="dark"] .oh-statusPill.is-reported {
 
   .st-reviewFieldsRow {
     grid-template-columns: 1fr;
-  }
-
-  .st-searchSupport .btn {
-    width: 100%;
-    justify-content: center;
   }
 }
 

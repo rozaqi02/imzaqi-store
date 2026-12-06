@@ -29,13 +29,13 @@ html[data-theme] body .header .promo-tickerStack {
   pointer-events: auto;
 }
 
-/* Floating Navbar Pill (Geometry aligns with site-wide container rules; colors match old navbar with inverted gradient direction) */
+/* Floating Navbar Pill (Geometry aligns with storefront page inner max-width 1120px) */
 html[data-theme] body .header .header-inner {
   pointer-events: auto;
-  width: min(1200px, calc(100% - 2 * max(var(--storefront-gutter, 24px), env(safe-area-inset-left, 0px)))) !important;
-  max-width: 1200px !important;
+  width: min(1120px, calc(100% - 2 * max(var(--storefront-gutter, 24px), env(safe-area-inset-left, 0px)))) !important;
+  max-width: 1120px !important;
   margin: 8px auto 0 !important;
-  padding: 8px 18px !important;
+  padding: 8px 18px 8px 28px !important;
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
   align-items: center !important;
@@ -71,7 +71,7 @@ html[data-theme="light"] body .header .header-inner {
 }
 
 html[data-theme] body .header.is-shrunk .header-inner {
-  padding: 8px 18px !important;
+  padding: 8px 18px 8px 28px !important;
 }
 
 /* Desktop: logo left, links center, actions right */
@@ -249,26 +249,47 @@ html[data-theme="dark"] body .header .header-cart .pill {
 }
 
 html[data-theme] body .header .theme-toggle {
-  width: 48px !important;
-  height: 30px !important;
-  border-radius: 10px !important;
-  background: var(--skeu-inset-bg) !important;
-  border: 0 !important;
-  box-shadow: var(--skeu-inset-shadow) !important;
+  width: 64px !important;
+  height: 38px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
 }
 
-html[data-theme] body .header .theme-toggle .theme-toggleThumb {
+html[data-theme="light"] body .header .theme-toggle {
+  border: 1px solid rgba(0, 120, 80, 0.16) !important;
+  background: rgba(0, 158, 96, 0.08) !important;
+  box-shadow: inset 0 1.5px 3px rgba(15, 42, 32, 0.09) !important;
+}
+
+html[data-theme="dark"] body .header .theme-toggle {
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(0, 0, 0, 0.35) !important;
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme] body .header .theme-toggle .theme-toggleThumb,
+html[data-theme="dark"] body .header .theme-toggle .theme-toggleThumb {
   top: 3px !important;
   left: 3px !important;
-  width: 22px !important;
-  height: 22px !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(0, 120, 80, 0.14) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f8f7 100%) !important;
+  color: var(--pdx-text-1, #0f172a) !important;
   box-shadow:
-    0 2px 5px rgba(0, 0, 0, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+    0 2px 6px rgba(15, 42, 32, 0.14),
+    inset 0 1px 0 #ffffff !important;
+}
+
+html[data-theme] body .header .theme-toggle .theme-toggleThumb svg,
+html[data-theme="dark"] body .header .theme-toggle .theme-toggleThumb svg {
+  color: var(--pdx-text-1, #0f172a) !important;
+  stroke: var(--pdx-text-1, #0f172a) !important;
 }
 
 html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
-  transform: translateX(20px) !important;
+  transform: translateX(26px) !important;
 }
 
 /* Mobile / tablet: controls left, logo center, cart right (follows global container margin & gutter) */
@@ -322,13 +343,10 @@ html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
     background: #ffffff !important;
   }
 
-  html[data-theme="light"] body .header .theme-toggle {
-    width: 52px !important;
-    height: 32px !important;
-    border: 1px solid rgba(0, 120, 80, 0.16) !important;
-    border-radius: 999px !important;
-    background: rgba(0, 158, 96, 0.08) !important;
-    box-shadow: inset 0 1.5px 3px rgba(15, 42, 32, 0.09) !important;
+  html[data-theme] body .header .theme-toggle {
+    width: 60px !important;
+    height: 36px !important;
+    padding: 0 10.5px !important;
   }
 
   html[data-theme="dark"] body .header .header-cart,
@@ -345,25 +363,13 @@ html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
     background: rgba(255, 255, 255, 0.14) !important;
   }
 
-  html[data-theme="dark"] body .header .theme-toggle {
-    width: 52px !important;
-    height: 32px !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    border-radius: 999px !important;
-    background: rgba(0, 0, 0, 0.35) !important;
-    box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.5) !important;
-  }
-
   html[data-theme] body .header .theme-toggle .theme-toggleThumb {
-    top: 3px !important;
-    left: 3px !important;
-    width: 24px !important;
-    height: 24px !important;
-    border-radius: 999px !important;
+    width: 28px !important;
+    height: 28px !important;
   }
 
   html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
-    transform: translateX(20px) !important;
+    transform: translateX(24px) !important;
   }
 
   html[data-theme] body .header .header-actions {

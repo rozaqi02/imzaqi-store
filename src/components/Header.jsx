@@ -17,8 +17,8 @@ import PromoTicker from "./PromoTicker";
 import CartIcon from "./CartIcon";
 
 const HEADER_SHRINK_MS = 280;
-const HERO_HEADER_HIDE_AT = 35;
-const HERO_HEADER_REVEAL_AT = 70;
+const HERO_HEADER_REVEAL_RATIO = 0.72;
+const HERO_HEADER_HIDE_RATIO = 0.82;
 const NAV_LINKS = SITE_DESKTOP_NAV;
 
 function AdminHeaderLink({ to, isActive, title }) {
@@ -70,7 +70,14 @@ export default function Header() {
   const [canAccessAdmin, setCanAccessAdmin] = useState(false);
   const isOnAdminRoute = location.pathname.startsWith("/admin");
   const isHome = location.pathname === "/";
-  const [hideOverHero, setHideOverHero] = useState(false);
+  const [hideOverHero, setHideOverHero] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.location.pathname === "/" && window.scrollY < 160;
+  });
+  const [overDarkHero, setOverDarkHero] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.location.pathname === "/";
+  });
   const [pillStyle, setPillStyle] = useState({ left: 0, top: 0, width: 0, height: 0, opacity: 0 });
 
   const updatePill = useCallback(() => {
@@ -122,9 +129,51 @@ export default function Header() {
   }, [updatePill]);
 
   useEffect(() => {
-    // UX-02: Navbar sticky top-0 selalu terlihat sejak scroll 0px
-    setHideOverHero(false);
-  }, [location.pathname]);
+    if (!isHome) {
+      setHideOverHero(false);
+      setOverDarkHero(false);
+      return undefined;
+    }
+
+    if (typeof window === "undefined") return undefined;
+
+    const evaluateHeroHeader = () => {
+      const targetEl =
+        document.querySelector(".home-page .home-body") ||
+        document.querySelector('.home-page [aria-label="Produk favorit"]');
+
+      if (!targetEl) {
+        setHideOverHero(window.scrollY < 160);
+        setOverDarkHero(window.scrollY < 480);
+        return;
+      }
+
+      const rect = targetEl.getBoundingClientRect();
+      const vh = window.innerHeight || 720;
+      const revealAt = Math.round(vh * HERO_HEADER_REVEAL_RATIO);
+      const hideAt = Math.round(vh * HERO_HEADER_HIDE_RATIO);
+      const headerBottom = Math.round(headerRef.current?.getBoundingClientRect().bottom || 72);
+      const toLightAt = Math.max(48, headerBottom - 16);
+      const toDarkAt = Math.max(64, headerBottom + 8);
+
+      setHideOverHero((prev) => (prev ? rect.top > revealAt : rect.top > hideAt));
+      setOverDarkHero((prev) => (prev ? rect.top > toLightAt : rect.top > toDarkAt));
+    };
+
+    const syncHeroHeader = rafThrottle(evaluateHeroHeader);
+    evaluateHeroHeader();
+    const rafId = window.requestAnimationFrame(evaluateHeroHeader);
+
+    window.addEventListener("scroll", syncHeroHeader, { passive: true });
+    window.addEventListener("resize", syncHeroHeader, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      syncHeroHeader.cancel();
+      window.removeEventListener("scroll", syncHeroHeader);
+      window.removeEventListener("resize", syncHeroHeader);
+    };
+  }, [isHome]);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -160,7 +209,8 @@ export default function Header() {
     <>
       <header
         ref={headerRef}
-        className={`header is-shrunk${hideOverHero ? " is-heroHidden" : ""}`}
+        className={`header is-shrunk${hideOverHero ? " is-heroHidden" : ""}${overDarkHero ? " is-over-dark-hero" : ""}`}
+        aria-hidden={hideOverHero || undefined}
       >
         <PromoTicker />
         <div className="container header-inner">

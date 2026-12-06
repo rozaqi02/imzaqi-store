@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Activity, History, MessageCircle, PartyPopper } from "lucide-react";
 import { fireConfetti } from "../components/Confetti";
-import CheckoutSteps from "../components/CheckoutSteps";
 import { StatusHero } from "../components/StorefrontHero";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../context/ToastContext";
@@ -484,7 +483,7 @@ function TabCekStatus({ settings, onOrderLoadedChange }) {
             <section className="st-recent">
               <div className="st-recentHead">
                 <History size={14} aria-hidden="true" />
-                <span>Order terakhir di perangkat ini</span>
+                <span>Terakhir</span>
               </div>
               <div className="st-recentList">
                 {recentOrders.map((r) => (
@@ -507,10 +506,9 @@ function TabCekStatus({ settings, onOrderLoadedChange }) {
           ) : null}
 
           <section className="st-searchSupport">
-            <p>Kesulitan menemukan ID pesanan?</p>
-            <a className="btn btn-ghost btn-sm" href={waUrl} target="_blank" rel="noreferrer">
+            <a className="st-supportLink" href={waUrl} target="_blank" rel="noreferrer">
               <MessageCircle size={15} strokeWidth={2.2} aria-hidden="true" />
-              <span>Hubungi admin</span>
+              <span>Lupa ID pesanan? Hubungi admin</span>
             </a>
           </section>
         </div>
@@ -620,27 +618,13 @@ export default function Status() {
       <section className="section status-shell">
         <div className="container st-wrap">
           {!isFocusedOrderView ? (
-            <>
-              <StatusHero
-                history={activeTab === "riwayat"}
-                hasOrder={false}
-              />
-
-              {activeTab === "cek" ? (
-                <div className="st-checkoutSteps">
-                  <CheckoutSteps current="status" />
-                </div>
-              ) : null}
-            </>
+            <StatusHero
+              history={activeTab === "riwayat"}
+              hasOrder={false}
+            />
           ) : null}
 
           <div className={`st-topBar${isFocusedOrderView ? " is-focused" : ""}`}>
-            {isFocusedOrderView ? (
-              <div className="st-focusedHeading">
-                <span className="st-kicker">Pelacakan Pesanan</span>
-              </div>
-            ) : null}
-
             <div className="st-tabs" role="tablist" aria-label="Pilih tampilan">
               <button
                 id="tab-cek"

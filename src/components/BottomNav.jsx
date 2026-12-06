@@ -14,6 +14,7 @@ import { BOTTOM_NAV_MEDIA, PHONE_LAYOUT_MEDIA } from "../lib/breakpoints";
 import { isNavItemActive, SITE_BOTTOM_NAV } from "../lib/siteNav";
 import { prefetchRoute } from "../lib/routePrefetch";
 import { handleViewTransitionLinkClick } from "../lib/viewTransition";
+import { rafThrottle } from "../utils/throttle";
 
 const ICONS = {
   "/": House,
@@ -42,7 +43,12 @@ export default function BottomNav() {
   const showBottomNav = useIsMobile(BOTTOM_NAV_MEDIA);
   const isPhone = useIsMobile(PHONE_LAYOUT_MEDIA);
   const [shrunk, setShrunk] = useState(false);
+  const [overDarkHero, setOverDarkHero] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.location.pathname === "/" && window.scrollY < 80;
+  });
   const navRef = useRef(null);
+  const isHome = location.pathname === "/";
   const hidden = !showBottomNav || isBottomNavHidden(location.pathname);
   const activeIndex = useMemo(
     () => SITE_BOTTOM_NAV.findIndex((item) => isNavItemActive(location.pathname, item.to)),
@@ -99,10 +105,55 @@ export default function BottomNav() {
     };
   }, [hidden, location.pathname]);
 
+  useEffect(() => {
+    if (!isHome || hidden) {
+      setOverDarkHero(false);
+      return undefined;
+    }
+
+    if (typeof window === "undefined") return undefined;
+
+    const evaluateOverDarkHero = () => {
+      const bodyEl =
+        document.querySelector(".home-page .home-body") ||
+        document.querySelector('.home-page [aria-label="Produk favorit"]');
+
+      if (!bodyEl) {
+        setOverDarkHero(window.scrollY < 80);
+        return;
+      }
+
+      const rect = bodyEl.getBoundingClientRect();
+      const vh = window.innerHeight || 812;
+      const toLightAt = vh - 56;
+      const toDarkAt = vh - 24;
+
+      setOverDarkHero((prev) => (prev ? rect.top > toLightAt : rect.top > toDarkAt));
+    };
+
+    const syncOverDarkHero = rafThrottle(evaluateOverDarkHero);
+    evaluateOverDarkHero();
+    const rafId = window.requestAnimationFrame(evaluateOverDarkHero);
+
+    window.addEventListener("scroll", syncOverDarkHero, { passive: true });
+    window.addEventListener("resize", syncOverDarkHero, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      syncOverDarkHero.cancel();
+      window.removeEventListener("scroll", syncOverDarkHero);
+      window.removeEventListener("resize", syncOverDarkHero);
+    };
+  }, [hidden, isHome]);
+
   if (hidden || typeof document === "undefined") return null;
 
   return createPortal(
-    <nav ref={navRef} className={`bottom-nav bottom-nav--neumorphic${isPhone && shrunk ? " is-shrunk" : ""}`} aria-label="Navigasi utama">
+    <nav
+      ref={navRef}
+      className={`bottom-nav bottom-nav--neumorphic${isPhone && shrunk ? " is-shrunk" : ""}${overDarkHero ? " is-over-dark-hero" : ""}`}
+      aria-label="Navigasi utama"
+    >
       <ul
         className="bottom-nav-list"
         style={{

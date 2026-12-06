@@ -1053,13 +1053,7 @@ export default function Products() {
     <div className="page catalog-page">
       <section className="section catalog-hero">
         <div className="container">
-          <CatalogHero
-            products={products}
-            loading={loading}
-            error={error}
-            productCount={insights.productCount}
-            readyCount={insights.readyVariantsCount}
-          >
+          <CatalogHero>
             <div className="catalog-heroSearchRow">
               <div className="search-dropdown-anchor catalog-heroSearchWrap" ref={searchWrapRef}>
                 <div className="hero-search-shell catalog-heroSearch">
@@ -1266,9 +1260,7 @@ export default function Products() {
                 <span>produk</span>
                 {activeFiltersCount ? (
                   <em>{activeFiltersCount} filter aktif</em>
-                ) : (
-                  <em className="catalog-contentContext">Semua kategori siap dipilih</em>
-                )}
+                ) : null}
               </div>
 
               <div className="catalog-contentActions">

@@ -15,6 +15,7 @@ COMMIT_MSG.txt
 *.tmp
 *.mp4
 audit-out/
+anti-slop/
 *recovered*
 *restored*
 test-results/

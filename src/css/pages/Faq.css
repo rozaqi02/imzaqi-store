@@ -99,8 +99,8 @@ html[data-theme="light"] .help-page {
 .help-page .help-hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
-  gap: clamp(18px, 2.6vw, 28px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   align-items: center;
   padding: 20px 24px;
   border-radius: 20px;
@@ -141,7 +141,11 @@ html[data-theme="light"] .help-page {
 }
 
 .help-page .help-mobileMeta {
-  display: none;
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--help-accent);
 }
 
 .help-page .help-search {
