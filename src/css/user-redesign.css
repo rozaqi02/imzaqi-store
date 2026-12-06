@@ -1104,3 +1104,101 @@ details.site-footerGoCol:not([open]) > .site-footerGoList { display: none; }
     transition: none;
   }
 }
+
+/* Modal order berhasil: ID order + ikon salin kecil di kanan, dua tombol aksi */
+.pay-successCodeRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.pay-successCodeRow .pay-successCode { margin-top: 0; }
+.pay-successCopy {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.04);
+  color: var(--ux-muted, #64748b);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.pay-successCopy:hover {
+  background: rgba(0, 158, 96, 0.1);
+  border-color: rgba(0, 158, 96, 0.32);
+  color: #047857;
+}
+.pay-successCopy.is-copied {
+  background: rgba(0, 158, 96, 0.14);
+  border-color: rgba(0, 158, 96, 0.4);
+  color: #047857;
+}
+html[data-theme="dark"] .pay-successCopy {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+html[data-theme="dark"] .pay-successCopy:hover,
+html[data-theme="dark"] .pay-successCopy.is-copied {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.4);
+}
+.pay-successActions .pay-successBtnGhost { width: 100% !important; }
+
+/* Modal order berhasil: header satu baris, ID tanpa kotak bertingkat, tombol kedua lebih tegas */
+html[data-theme] body .pay-successModal .pay-successTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+html[data-theme] body .pay-successModal .pay-successTick {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(0, 158, 96, 0.12);
+  color: #059669;
+}
+html[data-theme="dark"] body .pay-successModal .pay-successTick {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+}
+html[data-theme] body .pay-successModal .pay-successHero {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 8px 0 4px !important;
+}
+html[data-theme] body .pay-successModal .pay-successKicker {
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+html[data-theme] body .pay-successModal .pay-successLead {
+  margin-top: 8px !important;
+  max-width: none !important;
+  font-size: 13px !important;
+}
+html[data-theme] body .pay-successModal .pay-successActions .pay-successBtnGhost {
+  background: transparent !important;
+  border: 1.5px solid rgba(0, 158, 96, 0.5) !important;
+  color: #047857 !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+html[data-theme] body .pay-successModal .pay-successActions .pay-successBtnGhost:hover {
+  background: rgba(0, 158, 96, 0.08) !important;
+}
+html[data-theme="dark"] body .pay-successModal .pay-successActions .pay-successBtnGhost {
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  color: #34d399 !important;
+}

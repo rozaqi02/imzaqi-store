@@ -1,15 +1,22 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { Check, CheckCircle2, MessageCircle, ShieldCheck, X } from "lucide-react";
+import { Check, CheckCircle2, Copy, PackageSearch, ShieldCheck, X } from "lucide-react";
 import { useDialogA11y } from "../../../hooks/useDialogA11y";
 import { copyToClipboard } from "../../../utils/clipboard";
 import { formatIDR } from "../../../lib/format";
 import { fireConfetti } from "../../../components/Confetti";
-import CheckoutSteps from "../../../components/CheckoutSteps";
 import { STORE_WHATSAPP } from "../../../lib/productCategories";
 
 const COPY_TIMEOUT_MS = 1800;
+
+function WhatsAppIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.5h-.01a9.47 9.47 0 0 1-4.83-1.32l-.35-.2-3.58.94.96-3.49-.23-.36a9.46 9.46 0 0 1-1.45-5.04c0-5.23 4.26-9.49 9.5-9.49a9.43 9.43 0 0 1 6.71 2.78 9.42 9.42 0 0 1 2.77 6.71c0 5.24-4.26 9.49-9.49 9.49zM20.06 3.93A11.34 11.34 0 0 0 12.05.5C5.8.5.72 5.58.72 11.83c0 2 .52 3.95 1.51 5.67L.62 23.5l6.1-1.6a11.32 11.32 0 0 0 5.32 1.35h.01c6.25 0 11.33-5.08 11.33-11.33 0-3.03-1.18-5.87-3.32-8.01z" />
+    </svg>
+  );
+}
 const QRIS_EXPIRY_MS = 30 * 60 * 1000; // 30 menit
 
 export function QRISSkeleton() {
@@ -140,17 +147,15 @@ export function OrderSuccessModal({ open, orderCode, statusUrl, adminWaUrl, onCl
         aria-label="Order berhasil"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="pay-celebrationParticles" aria-hidden="true">
-          {Array.from({ length: 18 }).map((_, i) => (
-            <span key={i} className={`pay-celebrationDot pay-celebrationDot--${i % 6}`} />
-          ))}
-        </div>
-
         <div className="modal-head pay-successHead">
-          <div>
-            <p className="pay-successLabel">Order Berhasil</p>
-            <div className="modal-title">Pembayaran dilaporkan</div>
-            <div className="modal-sub">Pesanan diproses dalam 5 sampai 30 menit.</div>
+          <div className="pay-successTitleRow">
+            <span className="pay-successTick" aria-hidden="true">
+              <CheckCircle2 size={22} strokeWidth={2.4} />
+            </span>
+            <div>
+              <div className="modal-title">Pembayaran terkirim</div>
+              <div className="modal-sub">Admin cek paling lama 30 menit (layanan 08.00–22.00 WIB).</div>
+            </div>
           </div>
           <button className="pay-successClose" type="button" onClick={onClose} aria-label="Tutup">
             <X size={16} strokeWidth={2.4} />
@@ -158,55 +163,38 @@ export function OrderSuccessModal({ open, orderCode, statusUrl, adminWaUrl, onCl
         </div>
 
         <div className="modal-body">
-          <div className="pay-successFunnelSteps" aria-label="Langkah checkout">
-            <CheckoutSteps current="status" readOnly={true} />
-          </div>
-
           <div className="pay-successHero">
-            <div className="pay-appleSuccessBadge" aria-hidden="true">
-              <CheckCircle2 size={36} strokeWidth={2.2} />
+            <div className="pay-successKicker">ID order kamu</div>
+            <div className="pay-successCodeRow">
+              <div className="pay-successCode" style={{ whiteSpace: "nowrap" }}>{orderCode}</div>
+              <button
+                className={`pay-successCopy${copied ? " is-copied" : ""}`}
+                type="button"
+                onClick={copyCode}
+                aria-label={copied ? "ID tersalin" : "Salin ID order"}
+                title={copied ? "ID tersalin" : "Salin ID order"}
+              >
+                {copied ? <Check size={16} strokeWidth={2.6} aria-hidden="true" /> : <Copy size={16} strokeWidth={2.2} aria-hidden="true" />}
+              </button>
             </div>
-            <div className="pay-successKicker">ID ORDER</div>
-            <div className="pay-successCode" style={{ whiteSpace: "nowrap" }}>{orderCode}</div>
-            <p className="pay-successLead">Simpan ID untuk lacak status pesanan.</p>
+            <p className="pay-successLead">Simpan ID ini buat lacak pesananmu.</p>
           </div>
 
-          {isAcademicOrder ? (
-            <div className="pay-successActions">
-              <a
-                className="btn btn-wide btn-primary pay-successBtnPrimary"
-                href={academicWaUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <MessageCircle size={18} strokeWidth={2.2} style={{ flexShrink: 0 }} aria-hidden="true" />
-                <span>Hubungi Admin WA</span>
-              </a>
-              <div className="pay-successSecondaryGrid">
-                <Link className="btn btn-ghost pay-successBtnGhost" to={statusUrl}>
-                  Cek Status Pesanan
-                </Link>
-                <button className="btn btn-ghost pay-successBtnGhost" type="button" onClick={copyCode}>
-                  {copied ? <><Check size={14} strokeWidth={2.6} aria-hidden="true" /> ID tersalin</> : "Salin ID"}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="pay-successActions">
-              <Link className="btn btn-wide btn-primary pay-successBtnPrimary" to={statusUrl}>
-                Cek Status Pesanan
-              </Link>
-              <div className="pay-successSecondaryGrid">
-                <button className="btn btn-ghost pay-successBtnGhost" type="button" onClick={copyCode}>
-                  {copied ? <><Check size={14} strokeWidth={2.6} aria-hidden="true" /> ID tersalin</> : "Salin ID"}
-                </button>
-                <a className="btn btn-ghost pay-successBtnGhost" href={adminWaUrl} target="_blank" rel="noreferrer">
-                  <MessageCircle size={16} strokeWidth={2.2} style={{ flexShrink: 0 }} aria-hidden="true" />
-                  <span>Hubungi Admin</span>
-                </a>
-              </div>
-            </div>
-          )}
+          <div className="pay-successActions">
+            <a
+              className="btn btn-wide btn-primary pay-successBtnPrimary"
+              href={isAcademicOrder ? academicWaUrl : adminWaUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <WhatsAppIcon size={18} />
+              <span>Hubungi Admin</span>
+            </a>
+            <Link className="btn btn-ghost pay-successBtnGhost" to={statusUrl}>
+              <PackageSearch size={16} strokeWidth={2.2} aria-hidden="true" style={{ flexShrink: 0 }} />
+              <span>Cek Status</span>
+            </Link>
+          </div>
         </div>
       </div>
     </div>,

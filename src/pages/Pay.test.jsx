@@ -101,7 +101,7 @@ describe("Pay page component", () => {
     });
   });
 
-  it("renders OrderSuccessModal steps cleanly without disabled state", () => {
+  it("renders OrderSuccessModal with order id, copy icon and exactly two actions", () => {
     render(
       <MemoryRouter>
         <OrderSuccessModal
@@ -114,15 +114,13 @@ describe("Pay page component", () => {
       </MemoryRouter>
     );
 
-    const stepsContainer = document.querySelector(".pay-successFunnelSteps .steps.steps--visual");
-    expect(stepsContainer).not.toBeNull();
-    const steps = Array.from(stepsContainer.querySelectorAll(".step"));
-    expect(steps).toHaveLength(3);
-    expect(steps[0]).toHaveClass("done");
-    expect(steps[1]).toHaveClass("done");
-    expect(steps[2]).toHaveClass("active");
-    expect(stepsContainer.querySelectorAll(".step:disabled")).toHaveLength(0);
-    expect(screen.getAllByText("Selesai")).toHaveLength(2);
-    expect(screen.getByText("ID order")).toBeInTheDocument();
+    expect(document.querySelector(".pay-successFunnelSteps")).toBeNull();
+    expect(screen.getByText("Pembayaran terkirim")).toBeInTheDocument();
+    expect(screen.getByText("IMZ-S3Z4XZV7")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Salin ID order/i })).toBeInTheDocument();
+    const admin = screen.getByRole("link", { name: /Hubungi Admin/i });
+    expect(admin).toHaveAttribute("href", "https://wa.me/6283136049987");
+    expect(screen.getByRole("link", { name: /Cek Status/i })).toHaveAttribute("href", "/status?code=IMZ-S3Z4XZV7");
+    expect(document.querySelectorAll(".pay-successActions .btn")).toHaveLength(2);
   });
 });
