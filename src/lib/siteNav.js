@@ -9,7 +9,7 @@ export const SITE_PRIMARY_NAV = [
 
 export const SITE_DESKTOP_NAV = [
   ...SITE_PRIMARY_NAV,
-  { to: "/status", label: "Cek Status", shortLabel: "Status" },
+  { to: "/status", label: "Cek Pesananmu", shortLabel: "Pesanan" },
 ];
 
 // Bottom nav menyertakan Testimoni dengan label ringkas agar tetap rapi di layar ponsel.

@@ -106,7 +106,7 @@ describe("Status page composition", () => {
     const { container } = renderStatus("/status");
 
     await screen.findByLabelText("ID pesanan");
-    expect(screen.getByRole("heading", { name: /^Cek Status$/i })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /^Cek Pesananmu$/i })).toBeTruthy();
     expect(container.querySelector(".st-checkoutSteps")).toBeNull();
     expect(screen.getByRole("button", { name: /IMZ-HIST0001/i })).toBeTruthy();
   });

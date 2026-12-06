@@ -55,7 +55,7 @@ function HeroTrustBar({ activeProductCount, isProductsLoading = false }) {
               </>
             )}
           </strong>
-          <span className="hx-trust-label">Layanan Aktif</span>
+          <span className="hx-trust-label">Produk Tersedia</span>
         </span>
       </div>
 
@@ -174,7 +174,7 @@ export default function Hero({ products = [], loading = false }) {
               </Link>
               <Link className="hx-btn-secondary" to="/status">
                 <PackageCheck size={16} aria-hidden="true" />
-                <span>Cek Status</span>
+                <span>Cek Pesananmu</span>
               </Link>
             </div>
           </div>

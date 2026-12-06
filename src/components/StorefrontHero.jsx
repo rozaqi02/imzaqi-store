@@ -27,7 +27,7 @@ export function StatusHero({ history = false, hasOrder = false }) {
   return (
     <header className={`store-hero store-hero--status${hasOrder ? " store-hero--hasOrder" : ""}`}>
       <div className="store-heroCopy">
-        <h1>{history ? "Riwayat Pesanan" : "Cek Status"}</h1>
+        <h1>{history ? "Riwayat Pesanan" : "Cek Pesananmu"}</h1>
       </div>
     </header>
   );

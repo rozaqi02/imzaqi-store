@@ -20,7 +20,7 @@ const footerColumns = [
     label: "Order",
     links: [
       { label: "Checkout", to: "/checkout", overlay: true },
-      { label: "Cek Status", to: "/status" },
+      { label: "Cek Pesananmu", to: "/status" },
       { label: "Riwayat Pesanan", to: "/status?tab=riwayat" },
     ],
   },

@@ -123,7 +123,7 @@ describe("Hero Component & Headline Entrance", () => {
     const catalogBtn = screen.getByRole("link", { name: /Lihat Katalog/i });
     expect(catalogBtn).toHaveAttribute("href", "/produk");
 
-    const statusBtn = screen.getByRole("link", { name: /Cek Status/i });
+    const statusBtn = screen.getByRole("link", { name: /Cek Pesananmu/i });
     expect(statusBtn).toHaveAttribute("href", "/status");
   });
 
@@ -135,7 +135,7 @@ describe("Hero Component & Headline Entrance", () => {
     );
 
     expect(screen.getByText(/Pesanan Sukses/i)).toBeInTheDocument();
-    expect(screen.getByText(/Layanan/i)).toBeInTheDocument();
+    expect(screen.getByText(/Produk Tersedia/i)).toBeInTheDocument();
     expect(screen.getByText(/Garansi Penuh/i)).toBeInTheDocument();
   });
 
