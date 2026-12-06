@@ -302,7 +302,7 @@ html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
     width: min(1200px, calc(100% - 2 * max(var(--storefront-gutter, 20px), env(safe-area-inset-left, 0px)))) !important;
     max-width: 1200px !important;
     margin: 6px auto 0 !important;
-    padding: 8px 12px !important;
+    padding: 8px 16px !important;
     border-radius: 18px !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -427,7 +427,7 @@ html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
     width: calc(100% - 2 * max(var(--storefront-gutter, 16px), env(safe-area-inset-left, 0px))) !important;
     max-width: 1200px !important;
     margin: 6px auto 0 !important;
-    padding: 7px 10px !important;
+    padding: 7px 14px !important;
   }
 }
 
@@ -436,7 +436,7 @@ html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
   html[data-theme] body .header.is-shrunk .header-inner {
     width: calc(100% - 2 * max(var(--storefront-gutter, 16px), env(safe-area-inset-left, 0px))) !important;
     max-width: 1200px !important;
-    padding: 6px 8px !important;
+    padding: 7px 14px !important;
   }
 
   html[data-theme] body .header .brand-img,
