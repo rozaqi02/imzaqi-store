@@ -1603,7 +1603,7 @@ export default function AdminDashboard() {
         category,
         description: String(newProduct.description || "").trim(),
         icon_url: iconUrl,
-        is_active: newProduct.is_active !== false,
+        is_active: true,
         sort_order: nextProductSortOrder,
       };
 
@@ -1643,7 +1643,7 @@ export default function AdminDashboard() {
       category,
       description: String(productForm.description || ""),
       icon_url: productForm.icon_url ? String(productForm.icon_url) : null,
-      is_active: !!productForm.is_active,
+      is_active: true,
       sort_order: Number.isFinite(Number(productForm.sort_order))
         ? Number(productForm.sort_order)
         : Number(selectedProduct?.sort_order || 100),
@@ -1866,7 +1866,7 @@ export default function AdminDashboard() {
       price_idr: Number(variantForm.price_idr || 0),
       guarantee_text: String(variantForm.guarantee_text || "All full garansi"),
       stock: Number(variantForm.stock || 0),
-      is_active: variantForm.is_active !== false,
+      is_active: true,
       requires_buyer_email: !!variantForm.requires_buyer_email,
       sort_order: Number.isFinite(activeVariantSort) ? activeVariantSort : fallbackSortOrder,
       updated_at: new Date().toISOString(),
@@ -3618,15 +3618,6 @@ export default function AdminDashboard() {
                             />
                           </label>
 
-                          <label className="admin-field admin-field-switch">
-                            <span>Aktif</span>
-                            <input
-                              type="checkbox"
-                              checked={productForm.is_active}
-                              onChange={(e) => setProductForm((p) => ({ ...p, is_active: e.target.checked }))}
-                            />
-                          </label>
-
                           <div className="admin-field admin-field-full">
                             <span>Ikon</span>
                             <div className="admin-icon-row">
@@ -4459,15 +4450,6 @@ export default function AdminDashboard() {
             />
           </label>
 
-          <label className="admin-field admin-field-switch admin-field-full">
-            <span>Langsung aktif di katalog</span>
-            <input
-              type="checkbox"
-              checked={newProduct.is_active !== false}
-              onChange={(e) => setNewProduct((p) => ({ ...p, is_active: e.target.checked }))}
-            />
-          </label>
-
           <p className="admin-formHint admin-field-full">
             Slug & urutan otomatis. Setelah simpan, tambah paket di Varian.
           </p>
@@ -4553,15 +4535,6 @@ export default function AdminDashboard() {
               value={variantForm.duration_label}
               onChange={(e) => setVariantForm((p) => ({ ...p, duration_label: e.target.value }))}
               placeholder="1 bulan"
-            />
-          </label>
-
-          <label className="admin-field admin-field-switch admin-field-full">
-            <span>Paket aktif</span>
-            <input
-              type="checkbox"
-              checked={variantForm.is_active !== false}
-              onChange={(e) => setVariantForm((p) => ({ ...p, is_active: e.target.checked }))}
             />
           </label>
 
