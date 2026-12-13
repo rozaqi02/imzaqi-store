@@ -1,12 +1,15 @@
 import { getCatalogPriceRange, isKnownOutOfStock, summarizeCatalogCopy } from "./format";
 import { isAcademicProduct } from "./productCategories";
+import { ORDER_PROCESSING_ESTIMATE } from "./storefrontService";
+
+const LEGACY_SERVICE_BANNER_TEXT = "Proses 5–30 menit · Garansi replace · Checkout QRIS";
 
 export const PROMOTION_DEFAULTS = {
   flash_sale_popup: { enabled: false },
   academic_popup: { enabled: false },
   new_product_popup: { enabled: false, product_id: "", title: "", description: "", badge: "PRODUK BARU", button_text: "Lihat produknya", link: "", show_on: "home" },
   new_product_banner: { enabled: false, type: "product", product_id: "", text: "", badge: "", color: "orange", banner_style: "minimal_border", link_style: "underline", icon: "none", graphic: "bell_megaphone", link: "" },
-  service_banner: { enabled: false, text: "Proses 5–30 menit · Garansi replace · Checkout QRIS", badge: "", color: "green", banner_style: "minimal_border", link_style: "underline", icon: "none", graphic: "shield_star", link: "/produk" },
+  service_banner: { enabled: false, text: `Estimasi ${ORDER_PROCESSING_ESTIMATE} · Garansi sesuai paket · Bayar QRIS`, badge: "", color: "green", banner_style: "minimal_border", link_style: "underline", icon: "none", graphic: "shield_star", link: "/produk" },
 };
 
 export const BANNER_TYPES = [
@@ -87,7 +90,7 @@ export function normalizePromotion(key, value = {}) {
     if (!value?.type && !result.product_id && result.text) result.type = "custom";
   }
   if (key === "service_banner") {
-    if (!result.text) result.text = "Proses 5–30 menit · Garansi replace · Checkout QRIS";
+    if (!result.text || result.text === LEGACY_SERVICE_BANNER_TEXT) result.text = defaults.text;
     if (!result.link) result.link = "/produk";
   }
   return result;
@@ -129,6 +132,10 @@ export function resolvePromotionCopy(config, product) {
   };
 }
 
+export function flashPackageLink(slug, variantId) {
+  return slug ? `/produk/${slug}?paket=${encodeURIComponent(variantId)}` : "/produk";
+}
+
 export function resolveBannerCopy(config, products = [], sales = [], now = Date.now()) {
   const type = config.type || "product";
   const product = products.find(item => String(item.id) === String(config.product_id) && item.is_active !== false);
@@ -141,7 +148,7 @@ export function resolveBannerCopy(config, products = [], sales = [], now = Date.
     return offer ? {
       available: true, badge: config.badge || "FLASH SALE",
       text: `Flash sale ${offer.item.name} · -${Number(offer.sale.discount_percent)}%`,
-      link: productPromotionCopy(offer.item).link,
+      link: flashPackageLink(offer.item.slug, offer.sale.variant_id),
     } : { available: false, badge: config.badge || "FLASH SALE", text: "Menunggu flash sale aktif", link: "/produk" };
   }
   if (type === "academic") {

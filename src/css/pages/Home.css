@@ -707,63 +707,8 @@ html[data-theme="dark"] .hx-headline-gradient,
   filter: drop-shadow(0 2px 10px rgba(0, 255, 179, 0.28));
 }
 
-/* Entrance without mask-clip (so "j" never gets cut) - one shot only */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-motion="full"] .hx-headline--enter .hx-headline-word {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.96);
-    filter: blur(5px);
-    transform-origin: 50% 80%;
-    animation: hxHeadlineWordIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    animation-delay: calc(0.1s + (var(--w, 0) * 0.08s));
-  }
-
-  html[data-motion="full"] .hx-headline--enter .hx-headline-word.hx-headline-gradient {
-    animation-duration: 0.52s;
-    animation-delay: calc(0.14s + (var(--w, 0) * 0.08s));
-  }
-
-  html[data-motion="lite"] .hx-headline--enter .hx-headline-word {
-    opacity: 0;
-    transform: translateY(8px);
-    filter: none;
-    animation: hxHeadlineWordInLite 0.38s ease-out forwards;
-    animation-delay: calc(0.06s + (var(--w, 0) * 0.06s));
-  }
-}
-
-@keyframes hxHeadlineWordIn {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.96);
-    filter: blur(5px);
-  }
-  65% {
-    opacity: 1;
-    filter: blur(0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: none;
-  }
-}
-
-@keyframes hxHeadlineWordInLite {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* Static / reduced motion / off - no entrance animation */
-.hx-headline--static .hx-headline-word,
-html[data-motion="off"] .hx-headline--enter .hx-headline-word,
-html[data-motion="off"] .hx-headline--kinetic .hx-headline-word {
+.hx-headline--static .hx-headline-word {
   opacity: 1 !important;
   transform: none !important;
   filter: none !important;
@@ -1172,7 +1117,7 @@ html[data-theme="dark"] .hx-trust-icon {
     padding-bottom: 0.12em !important;
     margin-bottom: -0.04em !important;
     overflow: visible !important;
-    will-change: transform, opacity;
+    will-change: auto;
   }
 
   .hx-subtitle {
@@ -1557,32 +1502,12 @@ html[data-theme="dark"] .home-sectionHead .home-kicker {
   position: relative;
 }
 
-@media (min-width: 901px) {
-  .home-howGrid::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 4%;
-    right: 4%;
-    height: 2px;
-    border-top: 2px dashed rgba(0, 214, 180, 0.18);
-    pointer-events: none;
-    z-index: 1;
-    transform: translateY(-50%);
-  }
-}
-
-html[data-theme="light"] .home-howGrid::before {
-  border-top-color: rgba(0, 158, 96, 0.22) !important;
-}
-
 .home-howCard {
   position: relative;
-  z-index: 2;
   width: 100%;
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
   padding: 16px 20px;
   border-radius: 20px;
@@ -1715,10 +1640,6 @@ html[data-theme="light"] .home-howCard:hover {
     display: grid;
     grid-template-columns: 1fr;
     gap: 10px;
-  }
-
-  .home-howGrid::before {
-    display: none !important;
   }
 
   .home-howCard {

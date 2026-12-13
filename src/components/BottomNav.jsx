@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -55,7 +55,7 @@ export default function BottomNav() {
     [location.pathname]
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setShrunk(false);
     if (hidden || !isPhone) return undefined;
     let lastY = Math.max(0, window.scrollY);
@@ -70,13 +70,13 @@ export default function BottomNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [hidden, isPhone, location.pathname]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (typeof document === "undefined") return undefined;
     document.body.classList.toggle("has-bottom-nav", !hidden);
     return () => document.body.classList.remove("has-bottom-nav");
   }, [hidden]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (hidden || typeof document === "undefined") return undefined;
 
     const root = document.documentElement;
@@ -103,9 +103,9 @@ export default function BottomNav() {
       window.removeEventListener("resize", syncOffset);
       root.style.setProperty("--site-bottom-nav-offset", "0px");
     };
-  }, [hidden, location.pathname]);
+  }, [hidden]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isHome || hidden) {
       setOverDarkHero(false);
       return undefined;
@@ -151,7 +151,7 @@ export default function BottomNav() {
   return createPortal(
     <nav
       ref={navRef}
-      className={`bottom-nav bottom-nav--neumorphic${isPhone && shrunk ? " is-shrunk" : ""}${overDarkHero ? " is-over-dark-hero" : ""}`}
+      className={`bottom-nav bottom-nav--neumorphic${isHome ? "" : " bottom-nav--store"}${isPhone && shrunk ? " is-shrunk" : ""}${overDarkHero ? " is-over-dark-hero" : ""}`}
       aria-label="Navigasi utama"
     >
       <ul

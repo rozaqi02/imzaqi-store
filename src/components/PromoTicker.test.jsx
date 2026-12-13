@@ -56,9 +56,9 @@ describe("PromoTicker", () => {
     sessionStorage.clear();
   });
 
-  async function renderTicker() {
+  async function renderTicker(path = "/") {
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <PromoTicker />
       </MemoryRouter>
     );
@@ -72,7 +72,7 @@ describe("PromoTicker", () => {
     await renderTicker();
 
     expect(screen.getByText(/Flash sale/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Gemini AI Pro · 30 Hari" })).toHaveAttribute("href", "/produk/gemini-ai-pro");
+    expect(screen.getByRole("link", { name: "Gemini AI Pro · 30 Hari" })).toHaveAttribute("href", "/produk/gemini-ai-pro?paket=v1");
     expect(screen.getByText(/-38%/)).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Kode promo" })).toBeNull();
 
@@ -105,7 +105,7 @@ describe("PromoTicker", () => {
       vi.advanceTimersByTime(6000);
     });
 
-    expect(screen.getByRole("link", { name: "Netflix Premium · 28 Hari" })).toHaveAttribute("href", "/produk/netflix-premium");
+    expect(screen.getByRole("link", { name: "Netflix Premium · 28 Hari" })).toHaveAttribute("href", "/produk/netflix-premium?paket=v2");
   });
   it("uses automatic product copy, destination, and selected color for a new-product banner", async () => {
     fetchSettings.mockResolvedValueOnce({ new_product_banner: { enabled: true, product_id: "p1", color: "yellow" } });
@@ -124,15 +124,26 @@ describe("PromoTicker", () => {
     fetchSettings.mockResolvedValueOnce({ new_product_banner: { enabled: true, type: "flash", color: "red" } });
     await renderTicker();
     expect(screen.getByRole("region", { name: "Flash sale pilihan" })).toHaveClass("promo-ticker--color-red");
-    expect(screen.getByRole("link", { name: "Flash sale Gemini AI Pro · -38%" })).toHaveAttribute("href", "/produk/gemini-ai-pro");
+    expect(screen.getByRole("link", { name: "Flash sale Gemini AI Pro · -38%" })).toHaveAttribute("href", "/produk/gemini-ai-pro?paket=v1");
     expect(screen.queryByRole("region", { name: "Flash sale" })).toBeNull();
+  });
+  it("leaves the catalog flash sale to the inline banner and keeps other notices", async () => {
+    fetchActiveFlashSales.mockResolvedValueOnce([{ variant_id: "v1", discount_percent: 38, starts_at: new Date(Date.now() - 60000).toISOString(), ends_at: new Date(Date.now() + 60000).toISOString() }]);
+    fetchSettings.mockResolvedValueOnce({
+      new_product_banner: { enabled: true, type: "flash" },
+      home_promos: { codes: ["HEMAT20"] },
+    });
+    await renderTicker("/produk?restock=1");
+
+    expect(screen.queryByRole("region", { name: /flash sale/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Kode promo" })).toBeInTheDocument();
   });
   it("shows service banner when enabled in admin settings and hides it when disabled", async () => {
     fetchActiveFlashSales.mockResolvedValueOnce([]);
     fetchSettings.mockResolvedValueOnce({ service_banner: { enabled: true, text: "Proses 5–30 menit · Garansi replace · Checkout QRIS", color: "green" } });
     await renderTicker();
     expect(screen.getByRole("region", { name: "Info layanan" })).toBeInTheDocument();
-    expect(screen.getByText("Proses 5–30 menit · Garansi replace · Checkout QRIS")).toBeInTheDocument();
+    expect(screen.getByText("Estimasi 5–30 menit · Garansi sesuai paket · Bayar QRIS")).toBeInTheDocument();
   });
   it("does not show service banner when disabled in settings", async () => {
     fetchActiveFlashSales.mockResolvedValueOnce([]);

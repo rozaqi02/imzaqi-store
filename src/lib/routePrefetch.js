@@ -20,7 +20,11 @@ const pagePromises = new Map();
 export function loadPage(key) {
   const factory = PAGE_FACTORIES[key];
   if (!factory) return Promise.reject(new Error(`Unknown page: ${key}`));
-  if (!pagePromises.has(key)) pagePromises.set(key, factory());
+  if (!pagePromises.has(key)) {
+    const request = factory();
+    pagePromises.set(key, request);
+    request.catch(() => pagePromises.delete(key));
+  }
   return pagePromises.get(key);
 }
 
@@ -45,7 +49,7 @@ export function prefetchRoute(path) {
   const clean = String(path).split(/[?#]/)[0];
   const key = clean.startsWith("/produk/") ? "productDetail" : PATH_TO_PAGE[clean];
   if (!key) return;
-  loadPage(key).catch(() => pagePromises.delete(key));
+  loadPage(key).catch(() => {});
 }
 
 export function prefetchPrimaryRoutes() {

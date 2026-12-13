@@ -5,7 +5,7 @@ describe("storefront promotion rules", () => {
   it("defaults to disabled and falls back for old invalid enum values", () => {
     expect(normalizePromotion("new_product_popup", { enabled: "true", show_on: "somewhere" })).toMatchObject({ enabled: false, show_on: "home" });
     expect(normalizePromotion("new_product_banner", { color: "invalid_color" }).color).toBe("green");
-    expect(normalizePromotion("service_banner", { color: "invalid" })).toMatchObject({ enabled: false, color: "green", text: "Proses 5–30 menit · Garansi replace · Checkout QRIS" });
+    expect(normalizePromotion("service_banner", { color: "invalid" })).toMatchObject({ enabled: false, color: "green", text: "Estimasi 5–30 menit · Garansi sesuai paket · Bayar QRIS" });
   });
   it("supports local paths and web links, rejects unsafe or ambiguous destinations", () => {
     for (const link of ["", "/produk/netflix", "https://imzaqi.store/produk", "http://localhost:3000/produk"]) expect(isPromotionLinkValid(link)).toBe(true);
@@ -31,7 +31,7 @@ describe("storefront promotion rules", () => {
       { id: "b", name: "Netflix", slug: "netflix", category: "streaming", product_variants: [{ id: "vb", stock: 2 }] },
     ];
     const sales = [{ variant_id: "vb", starts_at: "2026-09-29T11:00:00Z", ends_at: "2026-09-29T13:00:00Z", discount_percent: 25 }];
-    expect(resolveBannerCopy({ type: "flash", badge: "" }, products, sales, now)).toMatchObject({ available: true, text: "Flash sale Netflix · -25%", link: "/produk/netflix" });
+    expect(resolveBannerCopy({ type: "flash", badge: "" }, products, sales, now)).toMatchObject({ available: true, text: "Flash sale Netflix · -25%", link: "/produk/netflix?paket=vb" });
     expect(resolveBannerCopy({ type: "flash" }, products, sales, now + 3600001).available).toBe(false);
     expect(resolveBannerCopy({ type: "academic", badge: "" }, products)).toMatchObject({ available: true, link: "/produk/parafrase" });
     expect(validatePromotion("new_product_banner", { enabled: true, type: "custom", text: "" }, products)).toHaveProperty("text");

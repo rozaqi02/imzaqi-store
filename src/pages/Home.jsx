@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ChevronDown, Images, QrCode, Search, ShieldCheck, ShoppingBag, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Images, Search, X } from "lucide-react";
 
 import Hero from "../components/Hero";
 
 import SectionHead from "../components/SectionHead";
 import ProductTile from "../components/ProductTile";
-import { fetchProducts, fetchTopSellingData, fetchPromoCodes, fetchSettings, peekCachedProducts, fetchActiveFlashSales } from "../lib/api";
+import { fetchProducts, fetchStorefrontSalesSummary, fetchLegacyOrderCount, fetchTopSellingData, fetchPromoCodes, fetchSettings, peekCachedProducts, fetchActiveFlashSales } from "../lib/api";
 import EmptyState from "../components/EmptyState";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { isAcademicProduct } from "../lib/productCategories";
 import { isPromoExpired } from "../lib/format";
+import { ORDER_PROCESSING_NOTE } from "../lib/storefrontService";
 
 import { useToast } from "../context/ToastContext";
 import { copyToClipboard } from "../utils/clipboard";
@@ -71,7 +72,7 @@ const HOW_IT_WORKS = [
     step: "03",
     title: "Simpan & Pantau",
     desc: "Simpan ID pesanan untuk cek progres langsung di halaman status.",
-    details: "Diproses 5 sampai 30 menit pada jam operasional; varian invite email maksimal 2 jam.",
+    details: ORDER_PROCESSING_NOTE,
   },
 ];
 
@@ -129,8 +130,7 @@ export default function Home() {
   // Seed from sync cache so hero catalog backdrop paints on first frame
   const [products, setProducts] = useState(readSeededProducts);
   const [loading, setLoading] = useState(() => readSeededProducts().length === 0);
-  const [topIds, setTopIds] = useState([]);
-  const [salesMap, setSalesMap] = useState({});
+  const [salesSummary, setSalesSummary] = useState(null);
   const [promos, setPromos] = useState([]);
   const [settings, setSettings] = useState(null);
   const [flashSaleMap, setFlashSaleMap] = useState(() => new Map());
@@ -154,24 +154,47 @@ export default function Home() {
 
   usePageMeta({
     title: "Beranda",
-    description: "Langganan premium budget pelajar, cepet, gampang, anti ribet.",
+    description: "Pilih langganan aplikasi dan jasa akademik. Cek harga, stok, dan garansi sebelum membayar lewat QRIS.",
   });
 
   useEffect(() => {
     let alive = true;
+    let salesPending = false;
+
+    function refreshSalesSummary() {
+      if (salesPending || document.visibilityState === "hidden") return;
+      salesPending = true;
+      fetchStorefrontSalesSummary()
+        .catch(async () => {
+          const [legacy, totalOrderCount] = await Promise.all([
+            fetchTopSellingData(),
+            fetchLegacyOrderCount().catch(() => null),
+          ]);
+          return { legacy, totalOrderCount };
+        })
+        .then((summary) => {
+          if (alive) setSalesSummary(previous =>
+            summary.legacy && previous?.topProducts ? previous : summary
+          );
+        })
+        .catch(() => {})
+        .finally(() => { salesPending = false; });
+    }
+
+    refreshSalesSummary();
+    const salesTimer = window.setInterval(refreshSalesSummary, 60_000);
+    document.addEventListener("visibilitychange", refreshSalesSummary);
+
     (async () => {
       try {
         // Fetch all initial storefront home data in one unified pass to prevent multiple layout shifts
-        const [data, topData, promoData, settingsData, flashSales] = await Promise.all([
+        const [data, promoData, settingsData, flashSales] = await Promise.all([
           fetchProducts({ useCache: true, ttlMs: 60_000 }),
-          fetchTopSellingData().catch(() => ({ topIds: [], salesMap: {} })),
           fetchPromoCodes().catch(() => []),
           fetchSettings().catch(() => ({})),
           fetchActiveFlashSales({ useCache: true }).catch(() => []),
         ]);
         if (!alive) return;
-        setTopIds(topData?.topIds || []);
-        setSalesMap(topData?.salesMap || {});
         setSettings(settingsData || {});
         const nextFlash = new Map();
         (flashSales || []).forEach((sale) => {
@@ -202,30 +225,37 @@ export default function Home() {
     })();
     return () => {
       alive = false;
+      window.clearInterval(salesTimer);
+      document.removeEventListener("visibilitychange", refreshSalesSummary);
     };
   }, []);
 
-  const popularProducts = useMemo(() => {
-    if (products.length === 0) return [];
-    const activeProducts = products.filter((p) => p && p.is_active !== false && (p.product_variants || []).some((v) => v?.is_active !== false));
-    const sorted = [...activeProducts].sort((a, b) => {
-      const variantSoldA = (a.product_variants || []).reduce((sum, v) => sum + Number(v?.sold_count || 0), 0);
-      const variantSoldB = (b.product_variants || []).reduce((sum, v) => sum + Number(v?.sold_count || 0), 0);
-      const soldA = Math.max(Number(salesMap[a.id] || 0), variantSoldA);
-      const soldB = Math.max(Number(salesMap[b.id] || 0), variantSoldB);
+  const { popularProducts, hasSalesRanking } = useMemo(() => {
+    const eligible = products.filter((p) => p && p.is_active !== false && (p.product_variants || []).some((v) => v?.is_active !== false));
+    // Use the original product ranking on installations without migration 0012.
+    if (salesSummary?.legacy) {
+      const { salesMap, topIds } = salesSummary.legacy;
+      const order = new Map(topIds.map((id, index) => [id, index]));
+      const bestSellers = eligible.map(product => ({
+        product,
+        sold: Math.max(Number(salesMap[product.id] || 0),
+          product.product_variants.reduce((sum, v) => sum + Number(v?.sold_count || 0), 0)),
+      })).filter(item => item.sold > 0)
+        .sort((a, b) => b.sold - a.sold ||
+          (order.get(a.product.id) ?? topIds.length) - (order.get(b.product.id) ?? topIds.length) ||
+          (a.product.sort_order ?? 0) - (b.product.sort_order ?? 0))
+        .slice(0, 5);
+      if (bestSellers.length) return { popularProducts: bestSellers, hasSalesRanking: true };
+    }
+    const byId = new Map(eligible.map((product) => [product.id, product]));
+    const ranked = (salesSummary?.topProducts || [])
+      .filter(({ product_id, total_sold }) => byId.has(product_id) && Number(total_sold) > 0)
+      .map(({ product_id, total_sold }) => ({ product: byId.get(product_id), sold: Number(total_sold) }));
 
-      if (soldA !== soldB) return soldB - soldA;
-
-      const ra = topIds.indexOf(a.id);
-      const rb = topIds.indexOf(b.id);
-      if (ra !== -1 && rb === -1) return -1;
-      if (ra === -1 && rb !== -1) return 1;
-      if (ra !== -1 && rb !== -1) return ra - rb;
-
-      return (a.sort_order ?? 0) - (b.sort_order ?? 0);
-    });
-    return sorted.slice(0, 5);
-  }, [products, topIds, salesMap]);
+    return ranked.length
+      ? { popularProducts: ranked, hasSalesRanking: true }
+      : { popularProducts: eligible.slice(0, 5).map((product) => ({ product, sold: 0 })), hasSalesRanking: false };
+  }, [products, salesSummary]);
 
   /** All active academic / jasa akademik products for home section */
   const academicProducts = useMemo(() => {
@@ -266,21 +296,19 @@ export default function Home() {
   return (
     <div className="page home-page">
       <div className="hx-heroZone">
-        <Hero products={products} topIds={topIds} loading={loading} />
+        <Hero products={products} totalOrderCount={salesSummary?.totalOrderCount} />
       </div>
 
       <div className="home-body">
         {/* ── Produk Favorit ── */}
         <section
-          className="home-section"
+          className="home-section home-bestsellers"
           aria-label="Produk favorit"
         >
           <div className="container home-sectionInner">
             <div className="reveal" style={{ transitionDelay: "60ms" }}>
-              <HomeSectionHead
-                title="Terlaris"
-                sub="Lima produk yang paling sering dibeli pelajar minggu ini."
-              />
+              <HomeSectionHead title={hasSalesRanking ? "Terlaris" : "Produk Pilihan"}
+                sub={hasSalesRanking ? "Produk dengan jumlah penjualan tertinggi di Imzaqi Store." : undefined} />
             </div>
 
             <div
@@ -305,19 +333,16 @@ export default function Home() {
                   <EmptyState icon="-" title="Belum ada produk aktif" />
                 </div>
               ) : (
-                popularProducts.map((p, idx) => (
+                popularProducts.map(({ product, sold }, idx) => (
                   <ProductTile
-                    key={p.id}
-                    product={p}
-                    rank={idx + 1}
-                    ranked={true}
+                    key={product.id}
+                    product={product}
+                    rank={hasSalesRanking ? idx + 1 : undefined}
+                    ranked={hasSalesRanking}
                     layout="list"
                     disableTilt={true}
                     disableFlip={true}
-                    overrideSold={Math.max(
-                      Number(salesMap[p.id] || 0),
-                      (p.product_variants || []).reduce((sum, v) => sum + Number(v?.sold_count || 0), 0)
-                    )}
+                    overrideSold={sold}
                     flashSaleMap={flashSaleMap}
                     eager={true}
                   />
@@ -342,7 +367,7 @@ export default function Home() {
               <div className="reveal" style={{ transitionDelay: "50ms" }}>
                 <HomeSectionHead
                   title="Jasa Akademik"
-                  sub="Paraphrase, cek plagiasi, dan tools akademik dengan proses cepat."
+                  sub="Cek kemiripan, deteksi AI, parafrase manual, dan pengelolaan referensi."
                 />
               </div>
 
@@ -427,23 +452,9 @@ export default function Home() {
           className="home-section home-howSection"
           aria-label="Cara kerja"
         >
-          <div className="home-howBg" aria-hidden="true">
-            <span className="home-howBgBadge home-howBgBadge--bag">
-              <ShoppingBag size={36} strokeWidth={1.75} />
-            </span>
-            <span className="home-howBgBadge home-howBgBadge--qr">
-              <QrCode size={36} strokeWidth={1.75} />
-            </span>
-            <span className="home-howBgBadge home-howBgBadge--shield">
-              <ShieldCheck size={34} strokeWidth={1.75} />
-            </span>
-          </div>
           <div className="container home-sectionInner">
             <div className="reveal reveal-left" style={{ transitionDelay: "60ms" }}>
-              <HomeSectionHead
-                title="Cara beli"
-                sub="Dari pilih produk sampai akun aktif, semuanya transparan."
-              />
+              <HomeSectionHead title="Cara beli" />
             </div>
             <div className="home-howGrid">
               {HOW_IT_WORKS.map((step, i) => {

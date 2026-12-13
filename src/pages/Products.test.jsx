@@ -1,10 +1,11 @@
-import { act, render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Products from "./Products";
 import * as api from "../lib/api";
 
 vi.mock("../lib/api", () => ({
+  peekStorefrontCatalog: vi.fn(() => ({})),
   fetchProducts: vi.fn(),
   fetchActiveFlashSales: vi.fn(async () => []),
   peekCachedProducts: vi.fn(() => null),
@@ -62,5 +63,35 @@ describe("Products page", () => {
     expect(screen.getByText("Netflix Premium")).toBeInTheDocument();
     // Spotify (min price 15000, max price 15000) is below 20000, so it should be filtered out
     expect(screen.queryByText("Spotify Premium")).not.toBeInTheDocument();
+  });
+
+  it("shows recent replenishments instead of recent copy edits in the restock filter", async () => {
+    const recent = new Date().toISOString();
+    api.fetchProducts.mockResolvedValue([
+      {
+        id: "catalog-edit", name: "Baru diedit", slug: "baru-diedit",
+        product_variants: [{ id: "v1", stock: 10, price_idr: 15000, updated_at: recent }],
+      },
+      {
+        id: "restocked", name: "Baru diisi", slug: "baru-diisi",
+        product_variants: [{ id: "v2", stock: 10, price_idr: 15000, restocked_at: recent }],
+      },
+      {
+        id: "sold-out", name: "Stok sudah habis", slug: "sudah-habis",
+        product_variants: [{ id: "v3", stock: 0, price_idr: 15000, restocked_at: recent }],
+      },
+    ]);
+
+    render(
+      <MemoryRouter initialEntries={["/produk?restock=1"]}>
+        <Products />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("listitem", { name: "Buka detail Baru diisi" })).toBeInTheDocument();
+      expect(screen.queryByRole("listitem", { name: "Buka detail Baru diedit" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("listitem", { name: "Buka detail Stok sudah habis" })).not.toBeInTheDocument();
+    });
   });
 });

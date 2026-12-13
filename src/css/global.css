@@ -5126,10 +5126,15 @@ html[data-theme="light"] .input:focus-visible {
   50% { opacity: 0; }
 }
 
+.store-logo-text {
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .page-loader-logo {
-  width: 56px;
+  width: 76px;
   height: 56px;
-  border-radius: 18px;
   object-fit: contain;
   animation: loaderPulse 1.8s ease-in-out infinite;
   will-change: transform;

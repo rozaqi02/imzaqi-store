@@ -1,0 +1,445 @@
+/* Shared lighting comes from the upper left. The storefront layer takes
+   precedence over the older unlayered !important theme rules. */
+@layer storefront {
+  html {
+    --depth-face: linear-gradient(155deg, #fff 8%, #f7faf9 54%, #e7eeeb);
+    --depth-panel: linear-gradient(145deg, #fff 18%, #f7faf8 78%, #f0f5f2);
+    --depth-bed: linear-gradient(155deg, #e6edea, #f5f8f7 82%);
+    --depth-selected: linear-gradient(155deg, #cee4dc, #e8f4ee 78%);
+    --depth-ink: #19352e;
+    --depth-muted: #526761;
+    --depth-accent: #075f46;
+    --depth-edge: #cfded7;
+    --depth-focus: #00835e;
+    --depth-rim: #fff;
+    --depth-ambient: #27463921;
+    --depth-lift: inset 0 1px 0 white, inset 0 -2px 1px #18463412,
+      1px 3px 5px #1b463321, -1px -2px 4px #ffffffd9;
+    --depth-card: inset 0 1px 0 #fff, inset 0 -2px 1px #1846340a,
+      1px 4px 8px #193e3017, -2px -2px 6px #fffc;
+    --depth-inset: inset 2px 3px 5px #173d3026, inset -2px -2px 3px #ffffffed,
+      0 1px 0 #fff;
+    --depth-key: linear-gradient(155deg, #00835e, #007553 62%, #00694a);
+    --depth-key-shadow: inset 0 1px 0 #ffffff70, inset 0 -2px 1px #003d303d,
+      0 2px 0 #004f3b, 1px 5px 8px #0a473330;
+  }
+  html[data-theme="dark"] {
+    --depth-face: linear-gradient(150deg, #394440, #2a3431 64%, #252d2b);
+    --depth-panel: linear-gradient(145deg, #27312e, #202926 60%, #1c2422);
+    --depth-bed: linear-gradient(145deg, #111715, #1c2422);
+    --depth-selected: linear-gradient(145deg, #101916, #1d2b26);
+    --depth-ink: #f0f5f2;
+    --depth-muted: #c5d1cb;
+    --depth-accent: #b0ddc8;
+    --depth-edge: #ffffff14;
+    --depth-focus: #96d9ba;
+    --depth-rim: #ffffff25;
+    --depth-ambient: #0007;
+    --depth-lift: inset 0 1px 0 #ffffff26, inset 0 -2px 1px #0004,
+      2px 3px 5px #0008, -1px -2px 4px #ffffff0c;
+    --depth-card: inset 0 1px 0 #ffffff1c, inset 0 -2px 1px #0003,
+      2px 4px 8px #0007, -2px -2px 5px #ffffff09;
+    --depth-inset: inset 2px 3px 5px #000b, inset -1px -1px 2px #ffffff0d,
+      0 1px 0 #ffffff29;
+    --depth-key: linear-gradient(150deg, #138367, #007658 60%, #006e51);
+    --depth-key-shadow: inset 0 1px 0 #ffffff54, inset 0 -2px 1px #012b2340,
+      0 2px 0 #00392c, 1px 5px 8px #0007;
+  }
+
+  /* Dark navigation. The selected link sits inside a carved, neutral well. */
+  html[data-theme="dark"] :is(.header .header-inner, .bottom-nav--neumorphic),
+  .header.is-over-dark-hero .header-inner, .bottom-nav--neumorphic.is-over-dark-hero {
+    --depth-accent: #b0ddc8;
+    background: linear-gradient(170deg, #ffffff10, transparent 58%, #0002), #29322f !important;
+    border-color: #ffffff16 !important;
+    box-shadow: inset 0 1px 0 #ffffff38, inset 0 -2px 1px #0006,
+      0 3px 5px #0005, 0 10px 22px #0005 !important;
+  }
+  :is(html[data-theme="dark"], .is-over-dark-hero) :is(.nav-active-pill, .bottom-nav-activePill) {
+    background: linear-gradient(155deg, #101513, #1e2623 88%) !important;
+    border: 1px solid #111714 !important;
+    box-shadow: inset 2px 4px 6px #000c, inset -1px -1px 2px #ffffff0e,
+      0 1px 0 #ffffff42, -1px -1px 1px #0003 !important;
+  }
+  :is(html[data-theme="dark"], .is-over-dark-hero) :is(.nav a.active, .is-active .bottom-nav-label) {
+    color: #f0f6f3 !important;
+    text-shadow: none !important;
+  }
+  :is(html[data-theme="dark"] .bottom-nav, .bottom-nav.is-over-dark-hero) .is-active :is(.bottom-nav-icon, svg) {
+    color: var(--depth-accent) !important;
+    filter: none !important;
+  }
+
+  /* Recessed inputs and the two kinds of sort controls */
+  .catalog-page .catalog-heroSearch,
+  :is(.catalog-contentSortWrap,.catalog-sheetSort) .input,
+  :is(.checkout-page-full,.checkout-drawer) :is(.checkout-contactBlock,.checkout-promo-controls) .input,
+  .checkout-item-stepper .qty {
+    background: var(--depth-bed) !important;
+    color: var(--depth-ink) !important;
+    border: 1px solid var(--depth-edge) !important;
+    box-shadow: var(--depth-inset) !important;
+  }
+  .catalog-heroSearch .hero-search-input {
+    background: transparent !important;
+    color: var(--depth-ink) !important;
+  }
+  .catalog-page .catalog-heroSearch:focus-within,
+  :is(.checkout-contactBlock,.checkout-promo-controls,.checkout-item-stepper) input:focus,
+  :is(.catalog-contentSortWrap,.catalog-sheetSort) select:focus-visible {
+    outline: 2px solid var(--depth-focus) !important;
+    outline-offset: 2px !important;
+  }
+  .checkout-contactBlock .input[aria-invalid="true"] {
+    border-color: #d94d55 !important;
+    outline-color: #d94d55 !important;
+  }
+  :is(.checkout-contactBlock,.checkout-promo-controls) .input::placeholder {
+    color: var(--depth-muted) !important;
+    opacity: 1 !important;
+  }
+  /* A single focus ring on the field. Give the button its own row when
+     the promo example and the button can't fit together. */
+  .checkout-promo-card .checkout-promo-controls {
+    flex-wrap: wrap !important;
+    padding: 0 !important;
+    gap: 10px !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .checkout-promo-controls .input {
+    flex: 10 1 188px !important;
+    padding-inline: 12px !important;
+    border-radius: 12px !important;
+    font-size: 16px !important;
+  }
+  .checkout-promo-controls .btn { flex: 1 0 auto !important; width: auto !important; }
+  .catalog-sheetSort { position: relative; width: 100%; }
+  :is(.catalog-contentSortWrap,.catalog-sheetSort) select.input {
+    appearance: none !important;
+    padding-inline-end: 38px !important;
+  }
+  .catalog-sortArrow {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: var(--depth-face);
+    color: var(--depth-ink);
+    box-shadow: var(--depth-lift);
+    pointer-events: none;
+  }
+  @media (max-width: 360px) {
+    .catalog-contentSortWrap select.input { padding-inline-end: 29px !important; }
+    .catalog-contentSortWrap .catalog-sortArrow { right: 5px; width: 21px; height: 21px; }
+  }
+
+  /* Raised controls, with the same selected state throughout the store. */
+  .catalog-page .catalog-quickChip, .catalog-sheet .catalog-chip,
+  .pdx-controlGroup .pdx-filterChip, .pdx-packActions .pdx-addBtn,
+  .checkout-item-stepper .qty-btn {
+    background: var(--depth-face) !important;
+    color: var(--depth-ink) !important;
+    border: 1px solid var(--depth-edge) !important;
+    box-shadow: var(--depth-lift) !important;
+  }
+  :is(.catalog-quickChip,.catalog-chip,.pdx-filterChip)[aria-pressed="true"] {
+    background: var(--depth-selected) !important;
+    color: var(--depth-accent) !important;
+    box-shadow: var(--depth-inset) !important;
+    border-color: color-mix(in srgb, var(--depth-accent) 23%, transparent) !important;
+  }
+  .catalog-page .catalog-heroFilterBtn,
+  .pdx-packActions .pdx-buyNowBtn:enabled {
+    color: white !important;
+    background: var(--depth-key) !important;
+    border: 1px solid #004d3b80 !important;
+    box-shadow: var(--depth-key-shadow) !important;
+  }
+  .catalog-heroFilterBtn .catalog-filterBtnCount {
+    background: #f1faf7 !important;
+    color: #00533d !important;
+  }
+  .catalog-page .catalog-contentViewSwitch, .catalog-sheet .catalog-viewSwitch {
+    background: var(--depth-bed) !important;
+    border-color: var(--depth-edge) !important;
+    box-shadow: var(--depth-inset) !important;
+  }
+  :is(.catalog-page,.catalog-sheet) .catalog-viewPill {
+    background: var(--depth-face) !important;
+    border: 1px solid var(--depth-edge) !important;
+    box-shadow: var(--depth-lift) !important;
+  }
+  :is(.catalog-page,.catalog-sheet) .catalog-viewBtn {
+    color: var(--depth-muted) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  :is(.catalog-page,.catalog-sheet) .catalog-viewBtn.active {
+    color: var(--depth-accent) !important;
+  }
+
+  /* Product surfaces have gentler edges than buttons. */
+  .catalog-page .catalog-card {
+    background: var(--depth-panel) !important;
+    border: 1px solid var(--depth-edge) !important;
+    box-shadow: var(--depth-card) !important;
+  }
+  /* Package information reads top to bottom. Keep the price beside the
+     purchase controls whenever the available width permits it. */
+  .pdx-variantsSection .pdx-packCard:not(.pdx-skeletonPackCard) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 17px !important;
+    border-radius: 16px !important;
+    background: #fff !important;
+    border: 1px solid var(--depth-edge) !important;
+    box-shadow: 0 3px 7px #122a2110, inset 0 1px 0 var(--depth-rim) !important;
+  }
+  html[data-theme="dark"] .pdx-variantsSection .pdx-packCard:not(.pdx-skeletonPackCard) {
+    background: #1c2421 !important;
+  }
+  .pdx-packCard .pdx-packName {
+    margin: 0 !important;
+    font-size: 18px !important;
+    line-height: 1.3 !important;
+    color: var(--depth-ink) !important;
+    display: block !important;
+    overflow-wrap: anywhere;
+  }
+  .pdx-packCard .pdx-packFacts, .pdx-packCard .pdx-packCommerce {
+    display: flex !important;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  .pdx-packFacts > span, .pdx-packCommerce .pdx-packSignal {
+    color: var(--depth-muted) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    min-height: 0 !important;
+  }
+  .pdx-packCommerce .pdx-packSignal { font-size: 12px !important; gap: 0 !important; }
+  .pdx-packCommerce .pdx-packSold::before, .pdx-packFacts > span + span::before {
+    content: "·";
+    margin: 0 6px !important;
+  }
+  .pdx-packCommerce .pdx-packPick { margin-left: auto; color: var(--depth-accent); font-size: 12px; font-weight: 700; }
+  .pdx-packCard :is(.pdx-packDetails,.pdx-packHighlights) { margin: 0 !important; }
+  .pdx-packCard .pdx-packHighlightItem {
+    color: var(--depth-muted) !important;
+    font-size: 13px !important;
+    line-height: 1.55 !important;
+  }
+  .pdx-packFooter {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .pdx-packFooter .pdx-packPriceWrap {
+    max-width: 100% !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+  .pdx-packFooter .pdx-packPrice { color: var(--depth-ink) !important; font-size: 20px !important; }
+  .pdx-packFooter .pdx-pricePerMonth { color: var(--depth-muted); font-size: 12px; }
+  .pdx-packFooter .pdx-packActions {
+    width: auto !important;
+    margin: 0 !important;
+    gap: 8px !important;
+    flex: 0 0 auto;
+  }
+  .pdx-packFooter .pdx-packActions .btn {
+    height: 44px !important;
+    border-radius: 12px !important;
+    font-size: 13px !important;
+    font-weight: 650 !important;
+  }
+  .pdx-packFooter .pdx-addBtn { flex-basis: 44px !important; width: 44px !important; }
+  .pdx-packFooter .pdx-buyNowBtn { padding-inline: 15px !important; }
+  .pdx-packFooter .pdx-restockActions { flex-basis: 100%; }
+  @media (max-width: 360px) {
+    .pdx-packFooter .pdx-packActions { flex-basis: 100%; }
+  }
+  .catalog-page .catalog-cardIcon, .pdx-billboard .pdx-visualIcon:not(.pdx-skeletonVisualIcon) {
+    border-radius: 29% !important;
+    overflow: hidden !important;
+    box-shadow: 0 0 0 2px var(--depth-rim), 1px 4px 6px var(--depth-ambient),
+      0 1px 2px #0003 !important;
+  }
+  :is(.catalog-cardIcon,.pdx-visualIcon):not([data-brand-icon="youtube"]) > img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  .catalog-page .catalog-status::before {
+    content: "";
+    display: inline-block;
+    flex: 0 0 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 24%, #fffd, transparent 35%), var(--stock-light, #c04548);
+    box-shadow: inset 0 -1px 2px #0005, 0 0 0 1px var(--depth-ambient), 0 1px 0 var(--depth-rim);
+  }
+  .catalog-status.ok { --stock-light: #149768; }
+  .catalog-status.warn { --stock-light: #db931e; }
+
+  /* Filter sheet, switches and price range */
+  .catalog-sheet, .catalog-sheetFoot {
+    background: var(--depth-panel) !important;
+    border-color: var(--depth-edge) !important;
+  }
+  .catalog-sheet {
+    box-shadow: inset 0 2px 0 var(--depth-rim), 0 -4px 12px var(--depth-ambient),
+      0 -20px 50px #00160c29 !important;
+  }
+  .catalog-sheet .catalog-sheetHandle {
+    height: 7px;
+    background: var(--depth-bed) !important;
+    box-shadow: var(--depth-inset) !important;
+    border-color: var(--depth-edge) !important;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+  }
+  .catalog-sheetHandle::before { content: ""; display: block; height: 22px; margin-top: -7px; }
+  .catalog-filter .catalog-toggleUi, .catalog-filter .catalog-rangeTrack {
+    border-color: var(--depth-edge) !important;
+    box-shadow: var(--depth-inset) !important;
+  }
+  .catalog-filter .catalog-toggleUi { background: var(--depth-bed) !important; }
+  .catalog-filter input:checked + .catalog-toggleUi { background: #138361 !important; }
+  .catalog-filter .catalog-toggleUi::after {
+    background: linear-gradient(145deg, #fff 25%, #d1ded8) !important;
+    box-shadow: inset 0 1px 0 white, 1px 2px 3px #0005 !important;
+  }
+  .catalog-filter .catalog-rangeTrack {
+    --range-fill: #15815f !important;
+    --range-idle: var(--depth-edge) !important;
+    box-shadow: inset 1px 2px 3px #0004, 0 1px 0 var(--depth-rim) !important;
+  }
+  .catalog-filter .catalog-rangeInput::-webkit-slider-thumb {
+    background: var(--depth-key) !important;
+    border: 2px solid #e4f1eb !important;
+    box-shadow: var(--depth-lift) !important;
+  }
+  .catalog-filter .catalog-rangeInput::-moz-range-thumb {
+    background: var(--depth-key) !important;
+    border: 2px solid #e4f1eb !important;
+    box-shadow: var(--depth-lift) !important;
+  }
+
+  /* Detail toolbar, floating brand mark and checkout */
+  .pdx-billboard .pdx-visual:not(.pdx-skeletonVisual) {
+    background:
+      radial-gradient(ellipse at 52% 102%, var(--product-glow), transparent 76%),
+      linear-gradient(128deg, #103d35, #12634e 55%, #083e36) !important;
+  }
+  @media (min-width: 721px) {
+    .pdx-billboard { overflow: hidden !important; }
+  }
+  .pdx-billboard :is(.pdx-iconBtn,.pdx-backLink), .pdx-mobileProductBar .pdx-mobileBack {
+    background: var(--depth-face) !important;
+    color: var(--depth-ink) !important;
+    box-shadow: var(--depth-lift) !important;
+    border: 1px solid var(--depth-edge) !important;
+  }
+  @media (max-width: 720px) {
+    .pdx-billboard :is(.pdx-iconBtn,.pdx-backLink) {
+      background: linear-gradient(150deg,#275249,#112f28) !important;
+      color: white !important;
+      border-color: #0003 !important;
+      box-shadow: inset 0 1px 1px #ffffff57, inset 0 -2px 1px #0004,
+        1px 3px 5px #001b1680, -1px -1px 2px #ffffff1f !important;
+    }
+  }
+
+  .checkout-item-controls .checkout-item-stepper {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    gap: 5px !important;
+  }
+  .checkout-item-stepper .qty { border-radius: 10px !important; }
+  .checkout-item-stepper .qty-btn:disabled {
+    opacity: .55 !important;
+    box-shadow: var(--depth-inset) !important;
+  }
+  @media (max-width: 720px) {
+    .checkout-item-controls .checkout-item-stepper .qty-btn {
+      width: 44px !important;
+      height: 44px !important;
+      font-size: 18px !important;
+    }
+    .checkout-item-stepper .qty { width: 38px !important; height: 42px !important; font-size: 16px !important; }
+    .checkout-item-card .checkout-item-controls { flex-wrap: wrap !important; }
+  }
+
+  /* Move one inset indicator between equal-width tabs. */
+  .st-topBar .st-tabs {
+    --tab-gap: 4px;
+    display: inline-grid !important;
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    gap: var(--tab-gap) !important;
+    padding: 4px !important;
+    position: relative;
+    isolation: isolate;
+    background: var(--depth-panel) !important;
+    box-shadow: var(--depth-card) !important;
+    border-color: var(--depth-edge) !important;
+  }
+  .st-tabs[data-tab]::before {
+    content: "";
+    position: absolute;
+    inset: 4px auto 4px 4px;
+    width: calc(50% - 6px);
+    border-radius: 10px;
+    background: var(--depth-selected);
+    box-shadow: var(--depth-inset);
+    pointer-events: none;
+  }
+  .st-tabs[data-tab="riwayat"]::before { transform: translateX(calc(100% + var(--tab-gap))); }
+  .st-tabs[data-tab] .st-tab {
+    position: relative;
+    justify-content: center;
+    z-index: 1;
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--depth-muted) !important;
+    box-shadow: none !important;
+  }
+  .st-tabs[data-tab] .st-tab.is-active { color: var(--depth-accent) !important; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"]) .st-tabs[data-tab]::before {
+      transition: transform 280ms cubic-bezier(.22,1,.36,1);
+    }
+    html:not([data-motion="off"]) :is(.catalog-heroFilterBtn,.pdx-addBtn,.pdx-buyNowBtn,
+      .pdx-backLink,.pdx-iconBtn,.pdx-mobileBack,.checkout-item-stepper .qty-btn):enabled:active {
+      translate: 0 2px;
+      box-shadow: inset 1px 3px 5px #0005, 0 1px 0 var(--depth-rim) !important;
+    }
+  }
+  @media (forced-colors: active) {
+    .st-tabs .st-tab.is-active, .bottom-nav-item.is-active, .header .nav a.active,
+    .catalog-viewBtn.active, .pdx-filterChip.is-active, .catalog-quickChip.active {
+      outline: 2px solid Highlight !important;
+      outline-offset: -3px;
+    }
+  }
+}

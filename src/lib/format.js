@@ -222,6 +222,29 @@ export function summarizeCatalogCopy(text) {
   return formatted.length > 58 ? `${formatted.slice(0, 55).trimEnd()}...` : formatted;
 }
 
+export function formatCatalogPlanSummary(variants) {
+  const active = asVariantList(variants).filter((variant) => variant && variant.is_active !== false);
+  const types = detectAccountTypes(active)
+    .map(({ label }) => label)
+    .filter((label) => ["Private", "Sharing", "Family"].includes(label));
+  const labels = [...new Set(active.map((variant) => String(variant.duration_label || "").trim().toLowerCase()))]
+    .filter((label) => label && label !== "-");
+
+  if (types.length && labels.length !== 1) return types.join(" / ");
+
+  const durations = new Map();
+  for (const label of labels) {
+    const match = label.match(/^(\d+) (hari|bulan|tahun)$/);
+    const key = match ? match[2] : label;
+    if (!durations.has(key)) durations.set(key, []);
+    if (match) durations.get(key).push(Number(match[1]));
+  }
+  const timing = [...durations.entries()].map(([unit, values]) => (
+    values.length ? `${values.sort((a, b) => a - b).join(", ")} ${unit}` : unit
+  ));
+  return [types.join(" / "), ...timing.slice(0, 2)].filter(Boolean).join(" · ");
+}
+
 // Promo
 export function mapPromoResult(rpcValue) {
   const v = Number(rpcValue);

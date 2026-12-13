@@ -32,6 +32,7 @@ import WhatsAppInput from "../components/WhatsAppInput";
 import { loadBuyerDetails, saveBuyerDetails, variantNeedsBuyerEmail } from "../lib/buyerDetails";
 import { trackFunnelEvent } from "../lib/funnelAnalytics";
 import CartIcon from "../components/CartIcon";
+import { ORDER_PROCESSING_ESTIMATE } from "../lib/storefrontService";
 
 function calcTotal(subtotal, percent) {
   const discount = Math.round((subtotal * (percent || 0)) / 100);
@@ -335,13 +336,6 @@ export default function Checkout() {
   function renderBuyerContact() {
     return (
       <div className="checkout-contactBlock">
-        <div className="checkout-contactHead">
-          <div>
-            <div className="checkout-main-kicker">Kontak pengiriman</div>
-            <h3>Tujuan pesanan</h3>
-          </div>
-           <span>Untuk pengiriman</span>
-        </div>
         <WhatsAppInput
           value={customerWhatsApp}
           onChange={setCustomerWhatsApp}
@@ -349,8 +343,8 @@ export default function Checkout() {
           forceError={showWaError}
           compact
           rememberLast
-          label="WhatsApp"
-          helperText="Untuk kirim akun & lacak status order."
+          label="WhatsApp penerima"
+          helperText="Untuk menerima pesanan dan melacak statusnya."
         />
         {requiresBuyerEmail ? (
           <div className="checkout-emailField">
@@ -462,7 +456,7 @@ export default function Checkout() {
     return (
       <div className={`checkout-trustSignals${compact ? " is-compact" : ""}`} aria-label="Jaminan checkout">
         <span><ShieldCheck size={15} aria-hidden="true" />QRIS aman</span>
-        <span><Clock3 size={15} aria-hidden="true" />Proses 5–30 menit</span>
+        <span><Clock3 size={15} aria-hidden="true" />Estimasi {ORDER_PROCESSING_ESTIMATE}</span>
         <span><RefreshCw size={15} aria-hidden="true" />Garansi sesuai paket</span>
       </div>
     );
@@ -589,7 +583,6 @@ export default function Checkout() {
             <section className="card pad checkout-panel checkout-main">
               <div className="checkout-main-head">
                 <div>
-                  <div className="checkout-main-kicker">Keranjang</div>
                   <h2 className="h3 checkout-main-title">
                     {cart.items.length === 0 ? "Belum ada pilihan" : "Daftar Paket"}
                   </h2>
@@ -678,6 +671,7 @@ export default function Checkout() {
                 }
               }}
               className="btn btn-ghost checkout-back-btn"
+              aria-label="Kembali"
               type="button"
             >
               <ArrowLeft size={16} />
@@ -705,7 +699,6 @@ export default function Checkout() {
                   <section className="card pad checkout-panel checkout-full-items-panel">
                     <div className="checkout-main-head">
                       <div>
-                        <div className="checkout-main-kicker">Keranjang</div>
                         <h2 className="h3 checkout-main-title">Daftar Paket</h2>
                       </div>
                       <span className="checkout-main-count">x{itemCount}</span>
@@ -911,7 +904,7 @@ function CheckoutItemCard({ item, cart, toast, stockWarnings }) {
             <span>{item.variant_name}</span>
             <span>{item.duration_label}</span>
           </div>
-          {item.guarantee_text ? <div className="checkout-item-guarantee">Garansi: {item.guarantee_text}</div> : null}
+          {item.guarantee_text ? <div className="checkout-item-guarantee">{item.guarantee_text}</div> : null}
         </div>
       </div>
 

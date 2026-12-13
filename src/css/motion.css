@@ -24,8 +24,8 @@
 }
 
 @keyframes motionGridFadeOut {
-  to {
-    opacity: 0;
+  50% {
+    opacity: .78;
     transform: translateY(6px);
   }
 }

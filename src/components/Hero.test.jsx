@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -17,14 +17,6 @@ vi.mock("../lib/supabaseClient", () => ({
     }),
     removeChannel: () => {},
   },
-}));
-
-// Mock useLiveStats
-vi.mock("../hooks/useLiveStats", () => ({
-  useLiveStats: () => ({
-    last7DaysViews: 1250,
-    totalOrders: 340,
-  }),
 }));
 
 beforeEach(() => {
@@ -127,16 +119,24 @@ describe("Hero Component & Headline Entrance", () => {
     expect(screen.queryByRole("link", { name: /Cek Pesananmu/i })).toBeNull();
   });
 
-  it("renders hero trust bar with verified store proof and guarantees", () => {
+  it("shows the supplied homepage count with the requested label", () => {
     render(
       <MemoryRouter>
-        <Hero products={[]} />
+        <Hero products={[]} totalOrderCount={340} />
       </MemoryRouter>
     );
 
-    expect(screen.getByText(/pesanan sukses/i)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Bukti toko" })).toHaveTextContent("340 pesanan selesai");
+    expect(screen.queryByText("340+")).not.toBeInTheDocument();
     expect(screen.getByText(/Bayar QRIS/i)).toBeInTheDocument();
     expect(screen.getByText(/Admin 08\.00/i)).toBeInTheDocument();
+  });
+
+  it("keeps payment and support information when the sales summary is unavailable", () => {
+    render(<MemoryRouter><Hero /></MemoryRouter>);
+
+    expect(screen.queryByText(/pesanan selesai/i)).not.toBeInTheDocument();
+    expect(screen.getByText("Bayar QRIS")).toBeInTheDocument();
   });
 
   it("shows a price anchor (floored at Rp5.000) and best-selling names from real product data", () => {
@@ -171,27 +171,46 @@ describe("Hero Component & Headline Entrance", () => {
     });
   });
 
-  it("latches hero visibility once active, preventing re-trigger or FOUC on visibility changes", () => {
-    const { container } = render(
-      <MemoryRouter>
-        <Hero products={[]} />
-      </MemoryRouter>
-    );
-
-    const section = container.querySelector(".hx-hero");
-    expect(section).toHaveAttribute("data-hero-active", "true");
-
-    // Simulate tab switch (document hidden)
-    Object.defineProperty(document, "hidden", { value: true, configurable: true });
-    document.dispatchEvent(new Event("visibilitychange"));
-
-    // Latching state ensures active remains true, so animation doesn't reset/flicker
-    expect(section).toHaveAttribute("data-hero-active", "true");
-
-    // Restore document.hidden
-    Object.defineProperty(document, "hidden", { value: false, configurable: true });
-    document.dispatchEvent(new Event("visibilitychange"));
-    expect(section).toHaveAttribute("data-hero-active", "true");
+  it("waits for a visible tab and a painted headline, then enters only once", () => {
+    vi.useFakeTimers();
+    let intersect;
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(cb) { this.cb = cb; }
+      observe(el) {
+        if (el.matches(".hx-headline")) intersect = this.cb;
+      }
+      disconnect() {}
+    });
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    try {
+      const { container, unmount } = render(<MemoryRouter><Hero /></MemoryRouter>);
+      const hero = container.querySelector(".hx-hero");
+      const tick = () => act(() => vi.advanceTimersByTime(50));
+      const switchTab = value => {
+        hidden.mockReturnValue(value);
+        document.dispatchEvent(new Event("visibilitychange"));
+        tick();
+      };
+      intersect([{ isIntersecting: true }]);
+      tick();
+      expect(hero.dataset.heroActive).toBe("false");
+      intersect([{ isIntersecting: false }]);
+      switchTab(false);
+      expect(hero.dataset.heroActive).toBe("false");
+      intersect([{ isIntersecting: true }]);
+      act(() => vi.advanceTimersToNextFrame());
+      expect(hero.dataset.heroActive).toBe("false");
+      tick();
+      expect(hero.dataset.heroActive).toBe("true");
+      switchTab(true);
+      switchTab(false);
+      expect(hero.dataset.heroActive).toBe("true");
+      unmount();
+    } finally {
+      hidden.mockRestore();
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -214,15 +233,7 @@ describe("Hero Animation CSS Guardrails", () => {
     expect(heroAnimCss).not.toMatch(/\.hx-writeInk/);
   });
 
-  it("coordinates snappy timings where headline words and downstream elements trigger without excessive delay", () => {
-    // Word animations trigger within snappy timeframe
-    expect(heroAnimCss).toMatch(/\.hx-word-0\s*\{\s*animation:[^;]*0\.10s/);
-    expect(heroAnimCss).toMatch(/\.hx-word-4\s*\{\s*animation:[^;]*0\.34s/);
 
-    // Subtitle and CTAs appear snappily (under 1s, not 2.5s+)
-    expect(heroAnimCss).toMatch(/--hero-entry-delay:\s*0\.44s;/); // subtitle
-    expect(heroAnimCss).toMatch(/--hero-entry-delay:\s*0\.56s;/); // CTA 1
-  });
 
   it("preserves descender safety and supports reduced motion in hero-animations.css", () => {
     expect(heroAnimCss).toMatch(/padding-bottom:\s*0\.12em/);
@@ -243,9 +254,8 @@ describe("Hero Animation CSS Guardrails", () => {
     expect(heroAnimCss).toMatch(/\.hx-hero--choreographed\s+\.hx-ctas-row\s*>\s*a:active\s*\{[^}]*transform:\s*translateY\(1px\)\s*!important/);
   });
 
-  it("harmonizes Home.css keyframes and timing with snappy kinetic entrance", () => {
-    expect(homeCss).toMatch(/@keyframes hxHeadlineWordIn\s*\{[^}]*transform:\s*translate3d\(0,\s*18px,\s*0\)\s*scale\(0\.96\)/);
-    expect(homeCss).toMatch(/animation:\s*hxHeadlineWordIn\s*0\.48s/);
-    expect(homeCss).toMatch(/html\[data-motion="off"\]\s+\.hx-headline--kinetic\s+\.hx-headline-word/);
+  it("keeps blur out of the home entrance even when animation pauses", () => {
+    expect(heroAnimCss.slice(heroAnimCss.indexOf("@keyframes heroWordReveal"))).not.toContain("blur(");
+    expect(homeCss).not.toContain("hxHeadlineWordIn");
   });
 });

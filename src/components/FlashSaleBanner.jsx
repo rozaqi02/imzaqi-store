@@ -1,3 +1,4 @@
+import { flashPackageLink } from "../lib/storefrontPromotions";
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Clock3, PackageCheck, Zap } from "lucide-react";
@@ -22,11 +23,11 @@ function formatCompactCountdown(units) {
     .join(" ");
 }
 
-export default function FlashSaleBanner({ products = [], compact = false }) {
+export default function FlashSaleBanner({ products = [], compact = false, initialSales }) {
   const titleId = useId();
   const offerId = useId();
   const railRef = useRef(null);
-  const [sales, setSales] = useState([]);
+  const [sales, setSales] = useState(() => initialSales || []);
   const [now, setNow] = useState(Date.now);
   const [selectedId, setSelectedId] = useState(null);
 
@@ -136,7 +137,7 @@ export default function FlashSaleBanner({ products = [], compact = false }) {
         <div className="fss-actions">
           <Link
             className="fss-cta"
-            to={`/produk/${offer.product.slug}`}
+            to={flashPackageLink(offer.product.slug, offer.variant.id)}
             aria-label={`Lihat paket ${offer.product.name}, ${offer.variant.name}`}
           >
             Lihat paket <ArrowUpRight size={15} aria-hidden="true" />
@@ -187,7 +188,7 @@ export default function FlashSaleBanner({ products = [], compact = false }) {
         </div>
         <div className="fsd-ticketBottom">
           <span className="fsd-stock"><PackageCheck size={14} aria-hidden="true" />{offer.stock == null ? "Paket tersedia" : `Stok ${offer.stock}`}</span>
-          <Link className="btn btn-primary btn-sm fsd-cta" to={`/produk/${offer.product.slug}`} aria-label={`Lihat paket ${offer.product.name}, ${offer.variant.name}`}>
+          <Link className="btn btn-primary btn-sm fsd-cta" to={flashPackageLink(offer.product.slug, offer.variant.id)} aria-label={`Lihat paket ${offer.product.name}, ${offer.variant.name}`}>
             Lihat paket <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
         </div>

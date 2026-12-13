@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Clock3,
@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { formatGuaranteeLabel, formatIDR, isKnownOutOfStock, packDisplayName } from "../lib/format";
+import { useMediaQuery } from "../hooks/useIsMobile";
 import { useDialogA11y } from "../hooks/useDialogA11y";
 
 function classifyType(name, variant) {
@@ -71,9 +72,12 @@ export default function VariantCompareModal({
   open,
   variants,
   flashSaleMap,
+  onSelect,
   onClose,
 }) {
   const dialogRef = useRef(null);
+  const compact = useMediaQuery("(max-width: 680px)");
+  const [pair, setPair] = useState([0, 1]);
 
   useDialogA11y({
     open,
@@ -84,6 +88,7 @@ export default function VariantCompareModal({
 
   useEffect(() => {
     if (!open) return undefined;
+    setPair([0, 1]);
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -132,7 +137,14 @@ export default function VariantCompareModal({
   if (!open || !variants?.length) return null;
 
   const { items, bestPriceId, hasDiff, showEmailRow, showTypeRow } = enriched;
+  const compared = pair.map(i => items[i]).filter(Boolean);
   const showScrollHint = variants.length > 2;
+  const selectButton = ({ variant }) => (
+    <button type="button" className="compare-select" onClick={() => onSelect(variant.id)}
+      aria-label={`Lihat paket ${packDisplayName(variant, variants)} ${variant.duration_label || ""}`}>
+      Lihat paket
+    </button>
+  );
   const visibleRows = ROWS.filter((row) => {
     if (row.key === "email") return showEmailRow;
     if (row.key === "type") return showTypeRow;
@@ -214,6 +226,34 @@ export default function VariantCompareModal({
         </div>
 
         <div className="vcm-body">
+          {compact ? (
+            <div className="compare-pair">
+              <div className="compare-row">
+                {compared.map(({ variant }, col) => (
+                  <label className="compare-choice" key={col}>
+                    <span aria-hidden="true">Paket {pair[col] + 1} ▾</span>
+                    <select aria-label={`Pilihan paket ${col + 1}`} value={pair[col]}
+                      onChange={e => setPair(pair.map((n, i) => i === col ? Number(e.target.value) : n))}>
+                      {items.map(({ variant: option, duration }, index) => (
+                        <option key={option.id} value={index} disabled={index === pair[1 - col]}>
+                          {index + 1}. {packDisplayName(option, variants)} · {duration}
+                        </option>
+                      ))}
+                    </select>
+                    <strong>{packDisplayName(variant, variants)}</strong>
+                  </label>
+                ))}
+              </div>
+              {visibleRows.map(row => (
+                <div key={row.key} className="compare-field">
+                  <div>{row.label}</div>
+                  <div className="compare-row">
+                    {compared.map(item => <div key={item.variant.id}>{renderCell(row.key, item)}</div>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
           <div className="vcm-tableWrap">
             <table className="vcm-table">
               <thead>
@@ -255,11 +295,21 @@ export default function VariantCompareModal({
                     ))}
                   </tr>
                 ))}
+                <tr>
+                  <th scope="row" className="vcm-labelCol">Pilihan</th>
+                  {items.map(item => <td key={item.variant.id}>{selectButton(item)}</td>)}
+                </tr>
               </tbody>
             </table>
           </div>
+          )}
         </div>
 
+        {compact ? (
+          <div className="compare-row compare-actions">
+            {compared.map(item => <div key={item.variant.id}>{selectButton(item)}</div>)}
+          </div>
+        ) : (
         <div className="vcm-foot">
           {showScrollHint ? (
             <div className="vcm-hint">
@@ -276,6 +326,7 @@ export default function VariantCompareModal({
             Tutup
           </button>
         </div>
+        )}
       </div>
     </div>,
     document.body

@@ -1,92 +1,97 @@
-import { flushSync } from "react-dom";
-
-let activeTransitionProductSlug = "";
-
-export function setTransitionProductSlug(slug) {
-  activeTransitionProductSlug = String(slug || "").trim();
-}
-
-export function getTransitionProductSlug() {
-  return activeTransitionProductSlug;
-}
-
-export function clearTransitionProductSlug() {
-  activeTransitionProductSlug = "";
-}
+let pending = null;
 
 export function canUseViewTransitions() {
-  if (typeof document === "undefined" || typeof document.startViewTransition !== "function") {
-    return false;
-  }
-  if (document.documentElement?.dataset?.motion === "off") {
-    return false;
-  }
-  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
-    return false;
-  }
-  return true;
+  return typeof document !== "undefined" &&
+    typeof document.startViewTransition === "function" &&
+    document.documentElement.dataset.motion !== "off" &&
+    !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 }
 
-export function runViewTransition(callback, { slug } = {}) {
-  if (slug) setTransitionProductSlug(slug);
-  if (typeof callback !== "function") return;
-  if (!canUseViewTransitions()) {
-    callback();
+function nameProductElements(transition, host, iconSelector, titleSelector) {
+  for (const [selector, name] of [[iconSelector, "product-icon"], [titleSelector, "product-title"]]) {
+    const element = selector && host?.querySelector(selector);
+    if (!element || !element.getClientRects().length) continue;
+    element.style.viewTransitionName = name;
+    transition.elements.push(element);
+  }
+}
+
+// React Router schedules navigations concurrently, including history.back().
+// Resolve the native snapshot only after the new route has committed its layout.
+export function commitViewTransition(pathname) {
+  const current = pending;
+  if (!current?.resolve || current.path !== pathname) return;
+  if (current.slug) {
+    if (pathname === "/produk") {
+      const card = document.getElementById(`catalog-card-${current.slug}`);
+      nameProductElements(current, card, ".catalog-cardIcon", ".catalog-cardTitle");
+    } else {
+      nameProductElements(current, document, ".pdx-visualIcon", ".pdx-title");
+    }
+  }
+  current.resolve();
+}
+
+export function runViewTransition(navigate, { path, slug, host, iconSelector, titleSelector } = {}) {
+  if (!canUseViewTransitions() || !path || path === window.location.pathname) {
+    navigate();
     return;
   }
+  if (pending?.path === path && !pending.committed) return;
+  pending?.cancel();
 
+  const current = { path, slug, elements: [] };
+  pending = current;
+  if (slug) {
+    document.documentElement.dataset.productTransition = path === "/produk" ? "back" : "open";
+    nameProductElements(current, host, iconSelector, titleSelector);
+  }
+
+  function cleanup() {
+    window.clearTimeout(current.timeout);
+    current.resolve?.();
+    if (pending !== current) return;
+    current.elements.forEach(element => element.style.removeProperty("view-transition-name"));
+    delete document.documentElement.dataset.productTransition;
+    pending = null;
+  }
+  current.cancel = () => {
+    current.native?.skipTransition();
+    cleanup();
+  };
   try {
-    const transition = document.startViewTransition(() => {
-      flushSync(callback);
-    });
-    if (transition?.finished) {
-      transition.finished.finally(() => {
-        // Keep slug briefly during mount if lazy-loaded, then clear cleanly on next frame cycle
-        window.setTimeout(() => {
-          if (activeTransitionProductSlug === slug) {
-            activeTransitionProductSlug = "";
-          }
-        }, 420);
+    current.native = document.startViewTransition(() => {
+      if (current !== pending) return;
+      return new Promise(resolve => {
+        current.resolve = () => {
+          current.committed = true;
+          window.clearTimeout(current.timeout);
+          resolve();
+        };
+        // A slow chunk must never hold the screen frozen.
+        current.timeout = window.setTimeout(current.cancel, 650);
+        navigate();
       });
-    }
+    });
+    current.native.ready.catch(() => {});
+    current.native.finished.then(cleanup, cleanup);
   } catch {
-    callback();
+    cleanup();
+    navigate();
   }
 }
 
 export function handleViewTransitionLinkClick(
-  event,
-  navigate,
-  to,
-  { slug, state, iconSelector, titleSelector } = {}
+  event, navigate, to, { slug, state, iconSelector, titleSelector } = {}
 ) {
-  if (slug) setTransitionProductSlug(slug);
   if (
-    !event ||
-    event.defaultPrevented ||
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey ||
-    !canUseViewTransitions() ||
-    typeof navigate !== "function"
-  ) {
-    return;
-  }
-
-  const hostEl = event.currentTarget;
-  const iconEl = slug && iconSelector && hostEl?.querySelector ? hostEl.querySelector(iconSelector) : null;
-  const titleEl = slug && titleSelector && hostEl?.querySelector ? hostEl.querySelector(titleSelector) : null;
-
-  if (iconEl) iconEl.style.viewTransitionName = `product-icon-${slug}`;
-  if (titleEl) titleEl.style.viewTransitionName = `product-title-${slug}`;
+    !event || event.defaultPrevented || event.button !== 0 ||
+    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+    !canUseViewTransitions() || typeof navigate !== "function"
+  ) return;
 
   event.preventDefault();
-  runViewTransition(() => navigate(to, state ? { state } : undefined), { slug });
-
-  window.setTimeout(() => {
-    if (iconEl) iconEl.style.viewTransitionName = "";
-    if (titleEl) titleEl.style.viewTransitionName = "";
-  }, 420);
+  runViewTransition(() => navigate(to, state ? { state } : undefined), {
+    path: to.split(/[?#]/)[0], slug, host: event.currentTarget, iconSelector, titleSelector,
+  });
 }

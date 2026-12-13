@@ -9,8 +9,9 @@ import { useAdaptiveMotion } from "../hooks/useAdaptiveMotion";
 import { useRouteDirection } from "../hooks/useRouteDirection";
 import { PHONE_LAYOUT_MEDIA } from "../lib/breakpoints";
 import { useIsMobile } from "../hooks/useIsMobile";
+import { commitViewTransition } from "../lib/viewTransition";
 
-export default function Layout({ children, routeKey }) {
+export default function Layout({ children, routeKey, fallback }) {
   const location = useLocation();
   const revealKey = routeKey || location.pathname;
   const isAdminDashboardRoute = location.pathname.startsWith("/admin/dashboard");
@@ -18,7 +19,7 @@ export default function Layout({ children, routeKey }) {
     location.pathname === "/checkout" && Boolean(location.state?.backgroundLocation);
   const isCheckoutRoute = location.pathname === "/checkout" && !isCheckoutOverlay;
   const isCatalogRoute =
-    location.pathname === "/produk" || location.pathname.startsWith("/produk/");
+    revealKey === "/produk" || revealKey.startsWith("/produk/");
 
   const isMobile = useIsMobile(PHONE_LAYOUT_MEDIA);
 
@@ -32,7 +33,12 @@ export default function Layout({ children, routeKey }) {
   // storefront chrome (including the promo ticker) visible behind it.
   const isFunnel = isFunnelPath(location.pathname) && !isCheckoutOverlay;
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
+    // Let nested layout effects finish restoring filters and scroll first.
+    queueMicrotask(() => commitViewTransition(revealKey));
+  }, [revealKey]);
+
+  React.useLayoutEffect(() => {
     if (typeof document === "undefined") return undefined;
     document.body.classList.toggle("is-funnel", isFunnel);
     document.body.classList.toggle("is-admin-app", hideStoreChrome);
@@ -54,9 +60,12 @@ export default function Layout({ children, routeKey }) {
       <main
         className={`app-main${isAdminDashboardRoute ? " app-main-admin" : ""}${isCatalogRoute ? " app-main-catalog" : ""}${isCheckoutRoute ? " app-main-checkout" : ""}`}
       >
-        <div key={revealKey} className={`route-transition route-transition--${routeDirection}`}>
-          {children}
-        </div>
+        {/* Keep the boundary mounted so React can retain the previous route during a lazy import. */}
+        <React.Suspense fallback={fallback}>
+          <div key={revealKey} className={`route-transition route-transition--${routeDirection}`}>
+            {children}
+          </div>
+        </React.Suspense>
       </main>
       {hideFooter ? null : <Footer />}
       {hideStoreChrome ? null : <BottomNav />}

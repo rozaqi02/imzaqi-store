@@ -385,7 +385,7 @@ html[data-theme="dark"] textarea {
 
 @keyframes polishPageEnter {
   from {
-    opacity: 0;
+    opacity: var(--route-enter-opacity, 0);
     transform: translateY(6px);
   }
 

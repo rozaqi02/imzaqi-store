@@ -8,6 +8,17 @@ const publicCacheMemory = new Map();
 /** In-flight product list fetches - prevents duplicate network on warm + Home mount */
 const productsInflight = new Map();
 
+// Header, catalog and promotional overlays often request the same public data
+// within one frame. Explicit refreshes must still bypass pending cache reads.
+const pendingReads = new Map();
+function sharedRead(key, useCache, load) {
+  if (!useCache) return load();
+  if (!pendingReads.has(key)) {
+    pendingReads.set(key, load().finally(() => pendingReads.delete(key)));
+  }
+  return pendingReads.get(key);
+}
+
 function safeStorage() {
   try {
     return typeof window !== "undefined" ? window.sessionStorage : null;
@@ -91,7 +102,7 @@ export function invalidateProductCaches() {
   } catch {}
 }
 
-function buildProductsSelect({ includeCategory = true, includeTimestamps = true } = {}) {
+function buildProductsSelect({ includeCategory = true, includeTimestamps = true, includeRestock = false } = {}) {
   const productFields = [
     "id",
     "slug",
@@ -120,6 +131,7 @@ function buildProductsSelect({ includeCategory = true, includeTimestamps = true 
     "stock",
     "sold_count",
     "requires_buyer_email",
+    includeRestock ? "restocked_at" : null,
     includeTimestamps ? "created_at" : null,
     includeTimestamps ? "updated_at" : null,
   ]
@@ -146,7 +158,7 @@ export function peekCachedProducts({ includeInactive = false, ttlMs = 120000 } =
     const mem = getCatalogProductsCache();
     if (Array.isArray(mem) && mem.length) return mem;
   }
-  const cacheKey = `products:v3:${includeInactive ? "all" : "active"}`;
+  const cacheKey = `products:v4:${includeInactive ? "all" : "active"}`;
   const cached = readPublicCache(cacheKey, ttlMs);
   if (cached) {
     const list = normalizeProductsList(cached);
@@ -163,7 +175,7 @@ export function peekCachedProducts({ includeInactive = false, ttlMs = 120000 } =
  * @param {number} [opts.ttlMs=45000]
  */
 export async function fetchProducts({ includeInactive = false, useCache = !includeInactive, ttlMs = 45000 } = {}) {
-  const cacheKey = `products:v3:${includeInactive ? "all" : "active"}`;
+  const cacheKey = `products:v4:${includeInactive ? "all" : "active"}`;
   const cached = useCache ? readPublicCache(cacheKey, ttlMs) : null;
   if (cached) {
     const list = normalizeProductsList(cached);
@@ -177,7 +189,9 @@ export async function fetchProducts({ includeInactive = false, useCache = !inclu
 
   const request = (async () => {
     const attempts = [
+      { includeCategory: true, includeTimestamps: true, includeRestock: true },
       { includeCategory: true, includeTimestamps: true },
+      { includeCategory: false, includeTimestamps: true, includeRestock: true },
       { includeCategory: false, includeTimestamps: true },
       { includeCategory: true, includeTimestamps: false },
       { includeCategory: false, includeTimestamps: false },
@@ -283,6 +297,10 @@ export async function fetchProductBySlug(slug, { includeInactive = false, useCac
   return normalized;
 }
 
+export function peekActiveTestimonials() {
+  return readPublicCache("testimonials:active", 45000);
+}
+
 export async function fetchTestimonials({ includeInactive = false, useCache = !includeInactive, ttlMs = 45000 } = {}) {
   const cacheKey = `testimonials:${includeInactive ? "all" : "active"}`;
   const cached = useCache ? readPublicCache(cacheKey, ttlMs) : null;
@@ -303,12 +321,14 @@ export async function fetchSettings({ useCache = true, ttlMs = 30000 } = {}) {
   const cached = useCache ? readPublicCache(cacheKey, ttlMs) : null;
   if (cached) return cached;
 
-  const { data, error } = await supabase.from("site_settings").select("key,value");
-  if (error) throw error;
-  const map = {};
-  (data || []).forEach(r => { map[r.key] = r.value; });
-  if (useCache) writePublicCache(cacheKey, map);
-  return map;
+  return sharedRead(cacheKey, useCache, async () => {
+    const { data, error } = await supabase.from("site_settings").select("key,value");
+    if (error) throw error;
+    const map = {};
+    (data || []).forEach(r => { map[r.key] = r.value; });
+    if (useCache) writePublicCache(cacheKey, map);
+    return map;
+  });
 }
 
 export async function upsertSetting(key, value) {
@@ -323,6 +343,27 @@ export async function fetchPromoCodes() {
   const { data, error } = await supabase.from("promo_codes").select("code,percent,is_active,updated_at,expired_at,max_uses,used_count").order("updated_at", { ascending: false });
   if (error) throw error;
   return data || [];
+}
+
+export async function fetchStorefrontSalesSummary() {
+  const cacheKey = "storefront-sales-summary";
+  const cached = readPublicCache(cacheKey, 30_000);
+  if (cached) return cached;
+
+  const { data, error } = await supabase.rpc("get_storefront_sales_summary");
+  if (error) throw error;
+  const summary = {
+    totalOrderCount: data?.total_orders ?? null,
+    topProducts: Array.isArray(data?.top_products) ? data.top_products : [],
+  };
+  writePublicCache(cacheKey, summary);
+  return summary;
+}
+
+// Before migration 0012, the public counter excludes cancelled and expired orders.
+export async function fetchLegacyOrderCount() {
+  const { data, error } = await supabase.rpc("get_public_stats");
+  return error ? null : data?.total_orders ?? null;
 }
 
 export async function fetchTopSellingData({ useCache = true, ttlMs = 30000 } = {}) {
@@ -585,6 +626,15 @@ export async function fetchCohortReturn({ days = 7 } = {}) {
 }
 
 
+// Catalog and detail select the same product and variant fields. Use the
+// existing public cache lifetimes, never the unbounded in-memory preview.
+export function peekStorefrontCatalog() {
+  return {
+    products: readPublicCache("products:v4:active", 45000),
+    flashSales: readPublicCache("flash-sales:active", 30000),
+  };
+}
+
 // Flash Sales
 
 export async function fetchActiveFlashSales({ useCache = true, ttlMs = 30000 } = {}) {
@@ -592,19 +642,21 @@ export async function fetchActiveFlashSales({ useCache = true, ttlMs = 30000 } =
   const cached = useCache ? readPublicCache(cacheKey, ttlMs) : null;
   if (cached) return cached;
 
-  const now = new Date().toISOString();
-  const { data, error } = await supabase
-    .from("flash_sales")
-    .select("id,variant_id,discount_percent,starts_at,ends_at,is_active,created_at")
-    .eq("is_active", true)
-    .lte("starts_at", now)
-    .gte("ends_at", now)
-    .order("created_at", { ascending: false });
+  return sharedRead(cacheKey, useCache, async () => {
+    const now = new Date().toISOString();
+    const { data, error } = await supabase
+      .from("flash_sales")
+      .select("id,variant_id,discount_percent,starts_at,ends_at,is_active,created_at")
+      .eq("is_active", true)
+      .lte("starts_at", now)
+      .gte("ends_at", now)
+      .order("created_at", { ascending: false });
 
-  if (error) throw error;
-  const result = data || [];
-  if (useCache) writePublicCache(cacheKey, result);
-  return result;
+    if (error) throw error;
+    const result = data || [];
+    if (useCache) writePublicCache(cacheKey, result);
+    return result;
+  });
 }
 
 export async function fetchAllFlashSales() {

@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import {
   ArrowRight,
   CircleAlert,
+  ChevronDown,
   Grid2x2,
   Layers3,
   List,
@@ -15,18 +16,18 @@ import {
   X,
 } from "lucide-react";
 
-import { fetchActiveFlashSales, fetchProducts } from "../lib/api";
+import { fetchActiveFlashSales, fetchProducts, peekStorefrontCatalog } from "../lib/api";
+import { getCatalogProductsCache, saleDiscounts } from "../lib/catalogCache";
 import { warn } from "../lib/log";
 import CatalogCardSkeleton from "../components/CatalogCardSkeleton";
 import CatalogFilterSidebar from "../components/CatalogFilterSidebar";
 import EmptyState from "../components/EmptyState";
 import FlashSaleBanner from "../components/FlashSaleBanner";
 import { CatalogHero } from "../components/StorefrontHero";
-import TypewriterSearchInput from "../components/TypewriterSearchInput";
 
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useAdaptiveMotion } from "../hooks/useAdaptiveMotion";
-import { formatIDR, getCatalogPriceRange, getProductIconTone, summarizeCatalogCopy, classifyStock, isKnownOutOfStock } from "../lib/format";
+import { formatIDR, getCatalogPriceRange, getProductIconTone, formatCatalogPlanSummary, classifyStock, isKnownOutOfStock } from "../lib/format";
 import { buildStoreInsights } from "../lib/storeInsights";
 import {
   CATALOG_LINE_FILTERS,
@@ -38,33 +39,22 @@ import { clearSearchHistory, getSearchHistory, pushSearchHistory } from "../lib/
 import { useDialogA11y } from "../hooks/useDialogA11y";
 import { useDebounce } from "../hooks/useDebounce";
 import { useSwipeToDismiss } from "../hooks/useSwipeToDismiss";
-import { prefetchRoute } from "../lib/routePrefetch";
-import { getTransitionProductSlug, handleViewTransitionLinkClick } from "../lib/viewTransition";
+import { loadPage, prefetchRoute } from "../lib/routePrefetch";
+import { handleViewTransitionLinkClick } from "../lib/viewTransition";
 import {
   peekSavedScroll,
-  hasSavedScrollY,
   clearSavedScroll,
   restoreCatalogScroll,
   saveScrollY,
-  touchCatalogScrollY,
   isCatalogProductLink,
   slugFromCatalogProductLink,
-  beginCatalogRestoreLock,
-  endCatalogRestoreLock,
-  isCatalogRestoreLocked,
 } from "../hooks/useScrollMemory";
-import {
-  getCatalogProductsCache,
-  hasCatalogProductsCache,
-  setCatalogProductsCache,
-} from "../lib/catalogCache";
 
 const CATEGORIES = CATALOG_LINE_FILTERS;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // "Produk baru" = ditambahkan dalam N hari terakhir.
 const NEW_PRODUCT_DAYS = 30;
-// "Baru di stok" = varian in-stock yang terakhir di-update dalam N hari terakhir.
 const RESTOCK_DAYS = 7;
 const SORT_LABELS = {
   name: "Nama A-Z",
@@ -79,6 +69,25 @@ const SORT_LABELS = {
 const DEFAULT_SORT = "reco";
 /** Initial catalog batch - keeps mobile DOM/paint light; expand via "Muat lagi". */
 const CATALOG_BATCH = 12;
+
+function CatalogSort({ value, onChange, inSheet = false }) {
+  return (
+    <div className={inSheet ? "catalog-sheetSort" : "catalog-contentSortWrap"}>
+      {!inSheet && <ListFilter size={15} className="catalog-contentSortIcon" aria-hidden="true" />}
+      <select
+        className={inSheet ? "input catalog-filterSelect" : "input catalog-contentSort"}
+        value={value}
+        onChange={event => onChange(event.target.value)}
+        aria-label={inSheet ? "Urutkan hasil" : "Urutkan produk"}
+      >
+        {Object.entries(SORT_LABELS).map(([key, label]) => (
+          <option key={key} value={key}>{label}</option>
+        ))}
+      </select>
+      <span className="catalog-sortArrow" aria-hidden="true"><ChevronDown size={14} /></span>
+    </div>
+  );
+}
 
 function inferCategory(product) {
   return resolveCatalogLine(product);
@@ -221,7 +230,7 @@ function FilterPanel({
           <label className="catalog-toggleItem" htmlFor={readyToggleId}>
             <span className="catalog-toggleItemText">
               <span className="catalog-toggleItemTitle">Tersedia</span>
-              <span className="catalog-toggleItemHint">Stok aman, gas!</span>
+              <span className="catalog-toggleItemHint">Ada paket yang bisa dipesan</span>
             </span>
             <span className="catalog-toggle">
               <input
@@ -236,8 +245,8 @@ function FilterPanel({
 
           <label className="catalog-toggleItem" htmlFor={newToggleId}>
             <span className="catalog-toggleItemText">
-              <span className="catalog-toggleItemTitle">Baru rilis</span>
-              <span className="catalog-toggleItemHint">{`Rilis ${NEW_PRODUCT_DAYS} hari terakhir`}</span>
+              <span className="catalog-toggleItemTitle">Baru ditambahkan</span>
+              <span className="catalog-toggleItemHint">{`Masuk katalog ${NEW_PRODUCT_DAYS} hari terakhir`}</span>
             </span>
             <span className="catalog-toggle">
               <input id={newToggleId} type="checkbox" checked={newOnly} onChange={(e) => setNewOnly(e.target.checked)} />
@@ -247,8 +256,8 @@ function FilterPanel({
 
           <label className="catalog-toggleItem" htmlFor={restockToggleId}>
             <span className="catalog-toggleItemText">
-              <span className="catalog-toggleItemTitle">Baru di stok</span>
-              <span className="catalog-toggleItemHint">{`Restock ${RESTOCK_DAYS} hari terakhir`}</span>
+              <span className="catalog-toggleItemTitle">Stok ditambah</span>
+              <span className="catalog-toggleItemHint">{`Dalam ${RESTOCK_DAYS} hari terakhir`}</span>
             </span>
             <span className="catalog-toggle">
               <input
@@ -280,17 +289,9 @@ function FilterPanel({
       {showSort ? (
         <section className="catalog-filterSection" style={{ "--section-i": 3 }}>
           <header className="catalog-filterSectionHead">
-            <span className="catalog-filterLabel">Urutin</span>
+            <span className="catalog-filterLabel">Urutkan</span>
           </header>
-          <select className="input catalog-filterSelect" value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="name">Nama A-Z</option>
-            <option value="name_desc">Nama Z-A</option>
-            <option value="reco">Rekomendasi</option>
-            <option value="popular">Paling laris</option>
-            <option value="price_asc">Termurah</option>
-            <option value="price_desc">Termahal</option>
-            <option value="stock_desc">Stok Terbanyak</option>
-          </select>
+          <CatalogSort value={sort} onChange={setSort} inSheet />
         </section>
       ) : null}
 
@@ -339,9 +340,22 @@ export default function Products() {
   const motionMode = useAdaptiveMotion();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
-  const [loading, setLoading] = useState(true);
-  const [products, setProducts] = useState([]);
-  const [flashSaleMap, setFlashSaleMap] = useState(() => new Map());
+  const [savedScroll] = useState(() => {
+    const saved = peekSavedScroll();
+    return saved?.search === location.search ? saved : null;
+  });
+  const [initial] = useState(() => {
+    const cached = peekStorefrontCatalog();
+    const preview = savedScroll ? getCatalogProductsCache() : null;
+    return {
+      products: cached.products || preview,
+      flashSales: cached.flashSales,
+      fresh: Boolean(cached.products && cached.flashSales),
+    };
+  });
+  const [loading, setLoading] = useState(!initial.products);
+  const [products, setProducts] = useState(initial.products || []);
+  const [flashSaleMap, setFlashSaleMap] = useState(() => saleDiscounts(initial.flashSales));
   const [error, setError] = useState("");
   const [cats, setCats] = useState(() => {
     if (params.get("cats")) return params.get("cats").split(",").filter(Boolean);
@@ -366,13 +380,7 @@ export default function Products() {
   const [priceReady, setPriceReady] = useState(false);
   const [isFiltering, setIsFiltering] = useState(false);
   const prevFilterSigRef = useRef("");
-  const pendingScrollRef = useRef(null);
-  const restoreCleanupRef = useRef(null);
-  const restoredScrollYRef = useRef(null);
-  const skipGridEntryAnimationRef = useRef(hasSavedScrollY() || isCatalogRestoreLocked());
-  const [isRestoringScroll, setIsRestoringScroll] = useState(
-    () => hasSavedScrollY() || isCatalogRestoreLocked()
-  );
+  const pendingScrollRef = useRef(savedScroll);
 
   const qParam = params.get("q") || "";
   const [query, setQuery] = useState(qParam);
@@ -388,9 +396,7 @@ export default function Products() {
 
   const [viewMorph, setViewMorph] = useState(false);
   const prevViewRef = useRef(view);
-  const [visibleCount, setVisibleCount] = useState(() =>
-    hasSavedScrollY() || isCatalogRestoreLocked() ? 10_000 : CATALOG_BATCH
-  );
+  const [visibleCount, setVisibleCount] = useState(CATALOG_BATCH);
   const openFilters = useCallback(() => setFiltersOpen(true), []);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
   const filterSheetSwipe = useSwipeToDismiss({
@@ -398,83 +404,20 @@ export default function Products() {
     onClose: closeFilters,
     disabled: !filtersSheetVisible,
   });
-  const rememberCatalogScroll = useCallback((slug) => {
-    saveScrollY({ slug });
-  }, []);
 
-  // Scroll memory: capture before route change (pointerdown is earlier than click on touch).
-  useEffect(() => {
-    const capture = (e) => {
-      const anchor = e.target.closest("a[href]");
-      if (!anchor) return;
-      const href = anchor.getAttribute("href") || "";
-      if (!isCatalogProductLink(href)) return;
-      saveScrollY({ slug: slugFromCatalogProductLink(href) });
-    };
-    window.addEventListener("pointerdown", capture, { capture: true, passive: true });
-    window.addEventListener("click", capture, { capture: true, passive: true });
-    return () => {
-      window.removeEventListener("pointerdown", capture, { capture: true });
-      window.removeEventListener("click", capture, { capture: true });
-    };
-  }, []);
-
-  // Keep saved Y in sync while browsing the catalog (covers browser back without click).
-  useEffect(() => {
-    if (isRestoringScroll) return undefined;
-    let frame = 0;
-    const onScroll = () => {
-      if (!hasSavedScrollY()) return;
-      if (frame) cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => touchCatalogScrollY(window.scrollY));
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, [isRestoringScroll]);
-
-  // Peek saved scroll on mount - do not consume until restore succeeds (Strict Mode safe).
-  useLayoutEffect(() => {
-    const saved = peekSavedScroll();
-    if (!saved) return;
-    pendingScrollRef.current = saved;
-    setIsRestoringScroll(true);
-  }, []);
-
-  useEffect(() => () => restoreCleanupRef.current?.(), []);
-
-  // Guard against late scroll-to-top stealing restored position.
-  // Hanya berjalan selama restore aktif, berhenti segera setelah selesai.
-  useEffect(() => {
-    if (!isRestoringScroll) return undefined;
-
-    let frame = 0;
-    let ticks = 0;
-    const maxTicks = 20; // ~333ms di 60fps - cukup untuk satu frame render
-
-    const guard = () => {
-      ticks += 1;
-      const targetY = restoredScrollYRef.current;
-      if (ticks > maxTicks || !isRestoringScroll) return;
-      if (targetY != null && targetY > 120 && window.scrollY < targetY - 80) {
-        window.scrollTo({ top: targetY, left: 0, behavior: "auto" });
-      }
-      frame = requestAnimationFrame(guard);
-    };
-
-    frame = requestAnimationFrame(guard);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [isRestoringScroll]);
+  // A swipe across a card is not a navigation. Capture only the final click,
+  // before the router changes scrollY, including keyboard activation.
+  function rememberCatalogScroll(event) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const href = event.target.closest("a[href]")?.getAttribute("href");
+    if (isCatalogProductLink(href)) saveScrollY({ slug: slugFromCatalogProductLink(href) });
+  }
 
   useEffect(() => {
     if (filtersOpen) {
       setFiltersSheetMounted(true);
-      const raf = window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => setFiltersSheetVisible(true));
+      let raf = window.requestAnimationFrame(() => {
+        raf = window.requestAnimationFrame(() => setFiltersSheetVisible(true));
       });
       return () => window.cancelAnimationFrame(raf);
     }
@@ -507,35 +450,24 @@ export default function Products() {
 
   useEffect(() => {
     let alive = true;
-    const shouldRestore = Boolean(peekSavedScroll());
-    const cached = shouldRestore && hasCatalogProductsCache() ? getCatalogProductsCache() : null;
-
-    if (cached) {
-      setProducts(cached);
-      setLoading(false);
+    if (!navigator.connection?.saveData && !(navigator.deviceMemory <= 2)) {
+      loadPage("productDetail").catch(() => {});
     }
+    if (initial.fresh) return;
 
     (async () => {
       try {
-        if (!cached) setLoading(true);
         const [data, flashSales] = await Promise.all([
           fetchProducts(),
           fetchActiveFlashSales({ useCache: true }).catch(() => []),
         ]);
         if (!alive) return;
         setProducts(data);
-        setCatalogProductsCache(data);
-        const nextFlash = new Map();
-        (flashSales || []).forEach((sale) => {
-          if (sale?.variant_id && !nextFlash.has(sale.variant_id)) {
-            nextFlash.set(sale.variant_id, sale.discount_percent);
-          }
-        });
-        setFlashSaleMap(nextFlash);
+        setFlashSaleMap(saleDiscounts(flashSales));
       } catch (e) {
         warn(e);
         if (!alive) return;
-        if (!cached) setError("Gagal load produk.");
+        if (!initial.products) setError("Gagal memuat produk.");
       } finally {
         if (alive) setLoading(false);
       }
@@ -544,9 +476,7 @@ export default function Products() {
     return () => {
       alive = false;
     };
-  }, []);
-
-  // URL Sync Effect moved below priceBounds
+  }, [initial]);
 
   const applySearchTerm = useCallback((term) => {
     const value = String(term || "").trim();
@@ -619,7 +549,7 @@ export default function Products() {
   );
 
   useEffect(() => {
-    if (loading) return undefined;
+    if (loading || !priceReady) return undefined;
     if (!prevFilterSigRef.current) {
       prevFilterSigRef.current = filterSignature;
       return undefined;
@@ -629,7 +559,7 @@ export default function Products() {
     setIsFiltering(true);
     const timer = window.setTimeout(() => setIsFiltering(false), 140);
     return () => window.clearTimeout(timer);
-  }, [filterSignature, loading]);
+  }, [filterSignature, loading, priceReady]);
 
   useEffect(() => {
     function onKey(e) {
@@ -662,12 +592,9 @@ export default function Products() {
         ? vars.reduce((sum, variant) => sum + Number(variant?.stock || 0), 0)
         : null;
 
-      const latestInStockUpdateTs = vars
+      const latestRestockTs = vars
         .filter((variant) => !isKnownOutOfStock(variant))
-        .reduce((maxTs, variant) => {
-          const next = Math.max(toTime(variant?.updated_at), toTime(variant?.created_at));
-          return next > maxTs ? next : maxTs;
-        }, 0);
+        .reduce((maxTs, variant) => Math.max(maxTs, toTime(variant?.restocked_at)), 0);
 
       return {
         ...product,
@@ -680,7 +607,7 @@ export default function Products() {
         _sold: vars.reduce((sum, variant) => sum + Number(variant?.sold_count || 0), 0),
         _category: inferCategory(product),
         _createdAtTs: toTime(product?.created_at),
-        _latestInStockUpdateTs: latestInStockUpdateTs,
+        _latestRestockTs: latestRestockTs,
       };
     });
   }, [products, flashSaleMap]);
@@ -692,7 +619,7 @@ export default function Products() {
     return { min: Math.min(...minPrices), max: Math.max(...maxPrices) };
   }, [enriched]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!priceReady && priceBounds.max > 0) {
       const pminParam = Number(params.get("pmin"));
       const pmaxParam = Number(params.get("pmax"));
@@ -727,7 +654,7 @@ export default function Products() {
 
   const debouncedPrice = useDebounce(localPrice, 300);
   useEffect(() => {
-    setPrice(debouncedPrice);
+    if (debouncedPrice.max > 0) setPrice(debouncedPrice);
   }, [debouncedPrice]);
 
   useEffect(() => {
@@ -762,7 +689,7 @@ export default function Products() {
       else nextParams.delete("pmax");
     }
 
-    setParams(nextParams, { replace: true });
+    if (nextParams.toString() !== params.toString()) setParams(nextParams, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, cats, inStockOnly, newOnly, restockOnly, sort, view, price, priceReady, priceBounds]);
 
@@ -811,9 +738,9 @@ export default function Products() {
     }
     if (inStockOnly) list = list.filter((item) => item._isAvailable);
     if (newOnly) list = list.filter((item) => Number(item._createdAtTs || 0) >= newCutoff);
-    if (restockOnly) list = list.filter((item) => Number(item._latestInStockUpdateTs || 0) >= restockCutoff);
+    if (restockOnly) list = list.filter((item) => item._latestRestockTs >= restockCutoff);
 
-    if (priceBounds.max > 0) {
+    if (priceBounds.max > 0 && priceReady) {
       list = list.filter((item) => {
         const minPrice = Number(item._minPrice || 0);
         const maxPrice = Number(item._maxPrice || minPrice);
@@ -851,31 +778,12 @@ export default function Products() {
     else if (sort === "reco") sorted.sort((a, b) => Number(b._isAvailable) - Number(a._isAvailable) || byReco(a, b));
     else sorted.sort(byName);
     return sorted;
-  }, [cats, enriched, inStockOnly, newOnly, price.max, price.min, priceBounds.max, debouncedQuery, restockOnly, sort]);
+  }, [cats, enriched, inStockOnly, newOnly, price.max, price.min, priceBounds.max, priceReady, debouncedQuery, restockOnly, sort]);
 
-  // Reset batch when filters/sort/query change (not while restoring scroll).
+  // Render only enough batches to restore the selected card before first paint.
   useEffect(() => {
-    if (isRestoringScroll || pendingScrollRef.current) return;
-    setVisibleCount(CATALOG_BATCH);
-    // Intentionally only react to filterSignature - finishing restore must not collapse the list.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- isRestoringScroll is a guard, not a trigger
-  }, [filterSignature]);
-
-  // Expand list far enough that restored slug / Y can land in the DOM.
-  useLayoutEffect(() => {
-    const saved = pendingScrollRef.current;
-    if (!saved || !filtered.length) return;
-    if (saved.slug) {
-      const idx = filtered.findIndex((p) => p.slug === saved.slug);
-      if (idx >= 0) {
-        setVisibleCount(Math.min(filtered.length, Math.max(CATALOG_BATCH, idx + 6)));
-      } else {
-        setVisibleCount(filtered.length);
-      }
-      return;
-    }
-    if (Number(saved.y) > 500) setVisibleCount(filtered.length);
-  }, [filtered]);
+    if (isFiltering) setVisibleCount(CATALOG_BATCH);
+  }, [isFiltering]);
 
   const visibleProducts = useMemo(
     () => filtered.slice(0, Math.min(visibleCount, filtered.length)),
@@ -887,32 +795,26 @@ export default function Products() {
   }, [filtered.length]);
 
   const catalogGridKey = loading ? "catalog-loading" : "catalog-grid";
-  const showCatalogSkeleton = loading || (isFiltering && !isRestoringScroll);
-  const allowGridEntryAnimation =
-    motionMode === "full" &&
-    !skipGridEntryAnimationRef.current &&
-    !showCatalogSkeleton &&
-    !isRestoringScroll;
+  const showCatalogSkeleton = loading;
+  const allowGridEntryAnimation = motionMode === "full" && !savedScroll && !loading;
 
-  // Restore scroll after catalog grid is rendered and filters settled.
   useLayoutEffect(() => {
     const saved = pendingScrollRef.current;
-    if (!saved) return;
-    if (loading || error || !priceReady) return;
-    if (isFiltering && !isRestoringScroll) return;
-    if (!filtered.length) return;
-
-    pendingScrollRef.current = null;
-    restoreCleanupRef.current?.();
-    restoredScrollYRef.current = saved.y;
-    restoreCleanupRef.current = restoreCatalogScroll(saved, () => {
+    if (!saved || loading) return;
+    if (!error && !priceReady && priceBounds.max > 0) return;
+    if (error || !filtered.length) {
+      pendingScrollRef.current = null;
       clearSavedScroll();
-      // Langsung release - tidak perlu extend lock setelah restore selesai
-      restoredScrollYRef.current = null;
-      endCatalogRestoreLock();
-      setIsRestoringScroll(false);
-    });
-  }, [loading, isFiltering, error, filtered.length, filterSignature, priceReady, isRestoringScroll]);
+      return;
+    }
+    const index = filtered.findIndex(item => item.slug === saved.slug);
+    if (index >= visibleCount) {
+      setVisibleCount(Math.ceil((index + 1) / CATALOG_BATCH) * CATALOG_BATCH);
+      return;
+    }
+    pendingScrollRef.current = null;
+    restoreCatalogScroll(saved);
+  }, [loading, error, filtered, visibleCount, priceReady, priceBounds.max]);
 
   const activeFiltersCount =
     (query ? 1 : 0) +
@@ -936,7 +838,7 @@ export default function Products() {
     const active = (enriched || []).filter((item) => item?.is_active !== false);
     return {
       newProducts: active.filter((item) => Number(item?._createdAtTs || 0) >= newCutoff).length,
-      restocked: active.filter((item) => Number(item?._latestInStockUpdateTs || 0) >= restockCutoff).length,
+      restocked: active.filter((item) => item._latestRestockTs >= restockCutoff).length,
     };
   }, [enriched]);
   const quickFilters = useMemo(
@@ -976,9 +878,9 @@ export default function Products() {
       }
     }
 
-    if (inStockOnly) tags.push({ key: "ready", label: "Hanya ready", onRemove: () => setInStockOnly(false) });
+    if (inStockOnly) tags.push({ key: "ready", label: "Stok tersedia", onRemove: () => setInStockOnly(false) });
     if (newOnly) tags.push({ key: "new", label: `Produk baru <= ${NEW_PRODUCT_DAYS} hari`, onRemove: () => setNewOnly(false) });
-    if (restockOnly) tags.push({ key: "restock", label: `Restock <= ${RESTOCK_DAYS} hari`, onRemove: () => setRestockOnly(false) });
+    if (restockOnly) tags.push({ key: "restock", label: `Stok bertambah · ${RESTOCK_DAYS} hari`, onRemove: () => setRestockOnly(false) });
 
     if (priceReady && priceBounds.max > 0 && (price.min !== priceBounds.min || price.max !== priceBounds.max)) {
       tags.push({
@@ -1050,7 +952,7 @@ export default function Products() {
   }, [cats.length, inStockOnly, insights.topProduct, query, sort]);
 
   return (
-    <div className="page catalog-page">
+    <div onClickCapture={rememberCatalogScroll} className="page catalog-page">
       <section className="section catalog-hero">
         <div className="container">
           <CatalogHero>
@@ -1060,12 +962,11 @@ export default function Products() {
                   <span className="hero-search-icon" aria-hidden="true">
                     <Search size={16} />
                   </span>
-                  <TypewriterSearchInput
+                  <input
                     ref={searchRef}
                     className="input hero-search-input"
                     value={query}
-                    prefix="Ketik "
-                    words={["Netflix", "Canva", "YouTube", "Spotify", "CapCut"]}
+                    placeholder="Cari produk"
                     onFocus={() => setSearchOpen(true)}
                     onChange={(e) => {
                       setQuery(e.target.value);
@@ -1246,12 +1147,12 @@ export default function Products() {
               })}
             </div>
 
-            {!query && !cats.length && !inStockOnly && !newOnly && !restockOnly ? <FlashSaleBanner products={products} compact /> : null}
+            {!query && !cats.length && !inStockOnly && !newOnly && !restockOnly ? <FlashSaleBanner products={products} compact initialSales={initial.flashSales} /> : null}
 
             <div className="catalog-contentBar">
               <div className={`catalog-contentMeta${isFiltering ? " is-filtering" : ""}`}>
                 <strong>
-                  {loading || isFiltering ? (
+                  {loading ? (
                     "..."
                   ) : (
                     filtered.length.toLocaleString("id-ID")
@@ -1264,19 +1165,7 @@ export default function Products() {
               </div>
 
               <div className="catalog-contentActions">
-                <div className="catalog-contentSortWrap">
-                  <ListFilter size={15} className="catalog-contentSortIcon" aria-hidden="true" />
-                  <select
-                    className="input catalog-contentSort"
-                    value={sort}
-                    onChange={(e) => setSort(e.target.value)}
-                    aria-label="Urutkan produk"
-                  >
-                    {Object.entries(SORT_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
-                    ))}
-                  </select>
-                </div>
+                <CatalogSort value={sort} onChange={setSort} />
                 <div className="catalog-contentViewSwitch" data-view={view} aria-label="Tampilan katalog">
                   <span className="catalog-viewPill" aria-hidden="true" />
                 <button
@@ -1320,7 +1209,7 @@ export default function Products() {
 
             <div className="catalog-gridWrap">
             <div
-              className={`catalog-grid ${view === "list" ? "list" : "grid"}${allowGridEntryAnimation ? " catalog-grid--animate" : ""}${isFiltering && !isRestoringScroll ? " is-filtering" : ""}${viewMorph && !isRestoringScroll ? " is-view-morph" : ""}`}
+              className={`catalog-grid ${view === "list" ? "list" : "grid"}${allowGridEntryAnimation ? " catalog-grid--animate" : ""}${isFiltering ? " is-filtering" : ""}${viewMorph ? " is-view-morph" : ""}`}
               role="list"
               key={catalogGridKey}
             >
@@ -1366,7 +1255,6 @@ export default function Products() {
                       location={location}
                       navigate={navigate}
                       revealIndex={idx}
-                      onBeforeNavigate={rememberCatalogScroll}
                     />
                   ))}
                   {hasMoreProducts ? (
@@ -1410,7 +1298,7 @@ export default function Products() {
                     <div className="catalog-sheetSub">
                       {activeFiltersCount
                         ? `${activeFiltersCount} filter aktif`
-                        : "Atur kategori, status, sama harga"}
+                        : "Pilih kategori, stok, dan harga"}
                     </div>
                   </div>
                   <button className="catalog-sheetClose" type="button" onClick={closeFilters} aria-label="Tutup">
@@ -1449,7 +1337,7 @@ export default function Products() {
                     Reset
                   </button>
                   <button type="button" className="btn catalog-sheetApply" onClick={closeFilters}>
-                    {loading ? "Memuat..." : `Selesai (${filtered.length} produk)`}
+                    {loading ? "Memuat..." : `Lihat ${filtered.length} produk`}
                   </button>
                 </div>
               </div>
@@ -1462,14 +1350,13 @@ export default function Products() {
   );
 }
 
-const ProductCardMemo = memo(function ProductCard({ product, view, location, navigate, revealIndex = 0, onBeforeNavigate }) {
+const ProductCardMemo = memo(function ProductCard({ product, view, location, navigate, revealIndex = 0 }) {
   const isAvailable = product._isAvailable ?? true;
   const hasExplicitStock = product._hasExplicitStock ?? false;
   const stock = Number(product._stock || 0);
   const stockState = !isAvailable ? "out" : hasExplicitStock ? classifyStock(stock) : "ok";
   const displayPrice = product._minPrice ? formatIDR(product._minPrice) : "-";
-  const summaryCopy = summarizeCatalogCopy(product.description);
-  const isTransitionTarget = getTransitionProductSlug() === product.slug;
+  const summaryCopy = formatCatalogPlanSummary(product._vars);
 
   return (
     <Link
@@ -1481,10 +1368,7 @@ const ProductCardMemo = memo(function ProductCard({ product, view, location, nav
       role="listitem"
       aria-label={`Buka detail ${product.name}`}
       style={{ "--reveal-i": revealIndex }}
-      onPointerDown={() => {
-        onBeforeNavigate?.(product.slug);
-        prefetchRoute(`/produk/${product.slug}`);
-      }}
+      onPointerDown={() => prefetchRoute(`/produk/${product.slug}`)}
       onMouseEnter={() => prefetchRoute(`/produk/${product.slug}`)}
       onClick={(e) => {
         handleViewTransitionLinkClick(e, navigate, `/produk/${product.slug}`, {
@@ -1500,7 +1384,6 @@ const ProductCardMemo = memo(function ProductCard({ product, view, location, nav
           <div
             className="catalog-cardIcon"
             data-brand-icon={getProductIconTone(product) || undefined}
-            style={isTransitionTarget ? { viewTransitionName: `product-icon-${product.slug}` } : undefined}
           >
             {product.icon_url ? (
               <img
@@ -1521,11 +1404,10 @@ const ProductCardMemo = memo(function ProductCard({ product, view, location, nav
             <div
               className="catalog-cardTitle"
               title={product.name}
-              style={isTransitionTarget ? { viewTransitionName: `product-title-${product.slug}` } : undefined}
             >
               {product.name}
             </div>
-            <div className="catalog-cardSummary" title={summaryCopy}>{summaryCopy}</div>
+            {summaryCopy && <div className="catalog-cardSummary" title={summaryCopy}>{summaryCopy}</div>}
           </div>
         </div>
 

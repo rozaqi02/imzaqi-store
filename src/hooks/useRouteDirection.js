@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 const FADE_ROUTES = ["/checkout", "/bayar", "/admin", "/admin/dashboard"];
 
@@ -63,13 +63,13 @@ export function resolveRouteDirection(prevPathname, nextPathname) {
  * Calculates spatial page transition direction synchronously during render.
  */
 export function useRouteDirection(pathname) {
-  const prevPathRef = useRef(pathname);
-  const directionRef = useRef("fade");
-
-  if (prevPathRef.current !== pathname) {
-    directionRef.current = resolveRouteDirection(prevPathRef.current, pathname);
-    prevPathRef.current = pathname;
-  }
-
-  return directionRef.current;
+  // A suspended render may be abandoned. Only remember committed paths.
+  const previous = useRef({ pathname, direction: "fade" });
+  const direction = previous.current.pathname === pathname
+    ? previous.current.direction
+    : resolveRouteDirection(previous.current.pathname, pathname);
+  useLayoutEffect(() => {
+    previous.current = { pathname, direction };
+  }, [pathname, direction]);
+  return direction;
 }

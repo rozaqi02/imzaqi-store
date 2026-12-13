@@ -6,7 +6,7 @@ import {
   Images, MessageSquareText, Search, Tag, X, ZoomIn,
   BadgeCheck,
 } from "lucide-react";
-import { fetchTestimonials } from "../lib/api";
+import { fetchTestimonials, peekActiveTestimonials } from "../lib/api";
 import { formatTestimonialDate } from "../lib/format";
 import { PRODUCT_CATEGORIES, resolveTestimonialCategory } from "../lib/productCategories";
 import { usePageMeta } from "../hooks/usePageMeta";
@@ -111,8 +111,9 @@ export default function Testimonials() {
     initialCategoryParam === "uncategorized" ||
     PRODUCT_CATEGORIES.some((cat) => cat.key === initialCategoryParam);
 
-  const [loading, setLoading] = useState(true);
-  const [items, setItems] = useState([]);
+  const [initial] = useState(peekActiveTestimonials);
+  const [loading, setLoading] = useState(!initial);
+  const [items, setItems] = useState(() => (initial || []).map(enrichTestimonial));
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [q, setQ] = useState(() => initialProductParam);
@@ -130,6 +131,7 @@ export default function Testimonials() {
   });
 
   useEffect(() => {
+    if (initial && retry === 0) return;
     let alive = true;
     setLoading(true);
     setError("");
@@ -145,7 +147,7 @@ export default function Testimonials() {
         if (alive) setLoading(false);
       });
     return () => { alive = false; };
-  }, [retry]);
+  }, [initial, retry]);
 
   const insights = useMemo(() => buildStoreInsights({ testimonials: items }), [items]);
 
@@ -287,7 +289,7 @@ export default function Testimonials() {
                 <input
                   type="search"
                   aria-label="Cari testimoni"
-                  placeholder="Cari nama produk atau kategori…"
+                  placeholder="Cari produk atau kategori…"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                 />

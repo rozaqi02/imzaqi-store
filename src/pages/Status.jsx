@@ -625,7 +625,7 @@ export default function Status() {
           ) : null}
 
           <div className={`st-topBar${isFocusedOrderView ? " is-focused" : ""}`}>
-            <div className="st-tabs" role="tablist" aria-label="Pilih tampilan">
+            <div className="st-tabs" data-tab={activeTab} role="tablist" aria-label="Pilih tampilan">
               <button
                 id="tab-cek"
                 role="tab"

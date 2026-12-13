@@ -1,34 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ShoppingBag } from "lucide-react";
-import { useLiveStats } from "../hooks/useLiveStats";
-import NumberCounter from "./NumberCounter";
 import { useDeviceCapability } from "../hooks/useIsMobile";
 import HeroCatalogBackdrop from "./HeroCatalogBackdrop";
 import { formatIDR } from "../lib/format";
+import { SUPPORT_HOURS } from "../lib/storefrontService";
 
 /* Satu baris bukti sosial (menggantikan tiga chip kecil) */
-function HeroTrustBar() {
-  const { totalOrders, loading } = useLiveStats({
-    intervalMs: 60000,
-  });
-
-  const orderCount = totalOrders != null ? Number(totalOrders) : null;
-
+function HeroTrustBar({ totalOrderCount }) {
+  const orderCount = Number(totalOrderCount);
   return (
     <p className="hx-trust-line" role="region" aria-label="Bukti toko">
-      {loading || orderCount == null ? (
-        <span className="hx-trust-skeleton" aria-label="Memuat jumlah pesanan" />
-      ) : (
-        <strong>
-          <NumberCounter value={orderCount} />+
-        </strong>
+      {Number.isSafeInteger(orderCount) && orderCount > 0 && (
+        <>
+          <span><strong>{orderCount.toLocaleString("id-ID")}</strong> pesanan selesai</span>
+          <span className="hx-trust-sep" aria-hidden="true">·</span>
+        </>
       )}
-      <span> pesanan sukses</span>
-      <span className="hx-trust-sep" aria-hidden="true">·</span>
       <span>Bayar QRIS</span>
       <span className="hx-trust-sep" aria-hidden="true">·</span>
-      <span>Admin 08.00–22.00 WIB</span>
+      <span>Admin {SUPPORT_HOURS}</span>
     </p>
   );
 }
@@ -58,31 +49,49 @@ const HEADLINE_LINES = [
 ];
 const HEADLINE_ARIA_LABEL = HEADLINE_LINES.map((line) => line.join(" ")).join(" ");
 
-function useHeroVisibility() {
-  const [active, setActive] = useState(() => {
-    if (typeof document === "undefined") return true;
-    return !document.hidden;
-  });
+function useHeroVisibility(heroRef) {
+  const [active, setActive] = useState(false);
 
   useEffect(() => {
-    if (active) return undefined;
+    if (active) return;
+    const headline = heroRef.current?.querySelector(".hx-headline");
+    const bounds = headline?.getBoundingClientRect();
+    let inView = !bounds || typeof IntersectionObserver === "undefined" ||
+      (bounds.bottom > 0 && bounds.top < window.innerHeight);
+    let frame;
 
-    const handleVisible = () => {
-      if (!document.hidden) {
-        setActive(true);
-      }
-    };
+    // Allow the initial pose to paint before starting the one-shot entrance.
+    function schedule() {
+      cancelAnimationFrame(frame);
+      if (document.hidden || !inView) return;
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (!document.hidden && inView) setActive(true);
+        });
+      });
+    }
 
-    document.addEventListener("visibilitychange", handleVisible);
+    let observer;
+    if (headline && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        schedule();
+      });
+      observer.observe(headline);
+    }
+    document.addEventListener("visibilitychange", schedule);
+    schedule();
     return () => {
-      document.removeEventListener("visibilitychange", handleVisible);
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", schedule);
     };
-  }, [active]);
+  }, [active, heroRef]);
 
   return active;
 }
 
-function HeroHeadline({ active = true, reduced = false } = {}) {
+function HeroHeadline({ reduced = false }) {
   // Line 1: "Langganan premium" (solid editorial tone)
   // Line 2: "gak harus mahal." (unified accent phrase, no alternating word-by-word colors)
   let wordIndex = 0;
@@ -119,9 +128,9 @@ function HeroHeadline({ active = true, reduced = false } = {}) {
   );
 }
 
-export default function Hero({ products = [], loading = false }) {
+export default function Hero({ products = [], totalOrderCount = null }) {
   const caps = useDeviceCapability();
-  const isMotionReduced = caps.isReducedMotion || caps.saveData || caps.lowMemory;
+  const isMotionReduced = caps.isReducedMotion;
   const heroRef = useRef(null);
   const entranceActive = useHeroVisibility(heroRef);
 
@@ -131,13 +140,10 @@ export default function Hero({ products = [], loading = false }) {
     <section ref={heroRef} className="hx-hero hx-hero--choreographed" data-hero-active={entranceActive} data-hero-reduced={isMotionReduced} aria-label="Marketplace Hero">
       <HeroCatalogBackdrop />
       <div className="hx-hero-scrim" aria-hidden="true" />
-      <Link to="/" className="hx-hero-logo" aria-label="Imzaqi Store">
-        <img src="/icon.png" alt="Imzaqi Store" width="48" height="48" />
-      </Link>
       <div className="container">
         <div className="hx-stage">
           <div className="hx-main">
-            <HeroHeadline active={entranceActive} reduced={isMotionReduced} />
+            <HeroHeadline reduced={isMotionReduced} />
 
             {offer ? (
               <p className="hx-offer">
@@ -155,7 +161,7 @@ export default function Hero({ products = [], loading = false }) {
             </div>
           </div>
 
-          <HeroTrustBar />
+          <HeroTrustBar totalOrderCount={totalOrderCount} />
         </div>
       </div>
     </section>

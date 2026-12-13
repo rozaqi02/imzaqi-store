@@ -15,10 +15,9 @@ import { COMPACT_NAV_MEDIA } from "../lib/breakpoints";
 import { rafThrottle } from "../utils/throttle";
 import PromoTicker from "./PromoTicker";
 import CartIcon from "./CartIcon";
+import StoreLogo from "./StoreLogo";
 
 const HEADER_SHRINK_MS = 280;
-const HERO_HEADER_REVEAL_RATIO = 0.72;
-const HERO_HEADER_HIDE_RATIO = 0.82;
 const NAV_LINKS = SITE_DESKTOP_NAV;
 
 function AdminHeaderLink({ to, isActive, title }) {
@@ -70,10 +69,6 @@ export default function Header() {
   const [canAccessAdmin, setCanAccessAdmin] = useState(false);
   const isOnAdminRoute = location.pathname.startsWith("/admin");
   const isHome = location.pathname === "/";
-  const [hideOverHero, setHideOverHero] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.location.pathname === "/" && window.scrollY < 160;
-  });
   const [overDarkHero, setOverDarkHero] = useState(() => {
     if (typeof window === "undefined") return false;
     return window.location.pathname === "/";
@@ -113,8 +108,9 @@ export default function Header() {
   }, []);
 
   useLayoutEffect(() => {
-    updatePill();
-  }, [location.pathname, updatePill]);
+    // The desktop links mount after the resize event when leaving compact mode.
+    if (!isCompactNav) updatePill();
+  }, [isCompactNav, location.pathname, updatePill]);
 
   useEffect(() => {
     updatePill();
@@ -128,9 +124,8 @@ export default function Header() {
     return () => window.clearTimeout(timer);
   }, [updatePill]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isHome) {
-      setHideOverHero(false);
       setOverDarkHero(false);
       return undefined;
     }
@@ -143,20 +138,15 @@ export default function Header() {
         document.querySelector('.home-page [aria-label="Produk favorit"]');
 
       if (!targetEl) {
-        setHideOverHero(window.scrollY < 160);
         setOverDarkHero(window.scrollY < 480);
         return;
       }
 
       const rect = targetEl.getBoundingClientRect();
-      const vh = window.innerHeight || 720;
-      const revealAt = Math.round(vh * HERO_HEADER_REVEAL_RATIO);
-      const hideAt = Math.round(vh * HERO_HEADER_HIDE_RATIO);
       const headerBottom = Math.round(headerRef.current?.getBoundingClientRect().bottom || 72);
       const toLightAt = Math.max(48, headerBottom - 16);
       const toDarkAt = Math.max(64, headerBottom + 8);
 
-      setHideOverHero((prev) => (prev ? rect.top > revealAt : rect.top > hideAt));
       setOverDarkHero((prev) => (prev ? rect.top > toLightAt : rect.top > toDarkAt));
     };
 
@@ -209,13 +199,12 @@ export default function Header() {
     <>
       <header
         ref={headerRef}
-        className={`header is-shrunk${hideOverHero ? " is-heroHidden" : ""}${overDarkHero ? " is-over-dark-hero" : ""}`}
-        aria-hidden={hideOverHero || undefined}
+        className={`header is-shrunk${isHome ? "" : " header--store"}${overDarkHero ? " is-over-dark-hero" : ""}`}
       >
         <PromoTicker />
         <div className="container header-inner">
           <Link to="/" className="brand" aria-label="Beranda Imzaqi Store">
-            <img className="brand-img" src="/icon.png" alt="imzaqi.store" width="36" height="36" />
+            <StoreLogo className="brand-img" width="36" height="36" />
           </Link>
 
           {!isCompactNav ? (

@@ -50,6 +50,7 @@ vi.mock("react-router-dom", async () => {
 });
 
 vi.mock("../lib/api", () => ({
+  peekStorefrontCatalog: vi.fn(() => ({})),
   fetchProductBySlug: vi.fn(() => Promise.resolve(mockProduct)),
   fetchActiveFlashSales: vi.fn(() => Promise.resolve([])),
   fetchProducts: vi.fn(() => Promise.resolve([mockProduct])),
@@ -69,6 +70,7 @@ vi.mock("../hooks/usePageMeta", () => ({ usePageMeta: vi.fn() }));
 vi.mock("../hooks/useAdaptiveMotion", () => ({ useAdaptiveMotion: () => "full" }));
 vi.mock("../hooks/usePerformanceMonitor", () => ({ useLongTaskMonitor: vi.fn() }));
 vi.mock("../hooks/useIsMobile", () => ({
+  useMediaQuery: () => false,
   useDeviceCapability: () => ({
     isMobile: false,
     isReducedMotion: false,
@@ -292,7 +294,7 @@ describe("ProductDetail render", () => {
     renderDetail();
     await screen.findByRole("heading", { name: "Netflix Premium", level: 1 });
 
-    fireEvent.click(screen.getByRole("button", { name: /Kabari saat ready/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Kabari saat tersedia/i }));
     fireEvent.change(screen.getByLabelText("WhatsApp untuk notifikasi restock"), {
       target: { value: "081234567890" },
     });

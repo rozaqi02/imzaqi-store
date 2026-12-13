@@ -14,6 +14,7 @@ import { fetchSettings } from "../lib/api";
 import { toWhatsAppDigits } from "../lib/format";
 import { STORE_WHATSAPP } from "../lib/productCategories";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { ORDER_PROCESSING_ESTIMATE, SUPPORT_HOURS } from "../lib/storefrontService";
 
 const FAQ_ITEMS = [
   {
@@ -101,7 +102,7 @@ const FAQ_ITEMS = [
     category: "support",
     question: "Garansi berlaku seperti apa?",
     answer: [
-      "Masa garansi mengikuti label pada varian dan melindungi kendala akun sebelum masa paket berakhir.",
+      "Cek masa dan cakupan garansi pada paket yang dipilih.",
       "Laporkan kendala maksimal 24 jam setelah ditemukan, sertakan ID order, dan jangan mengubah data login untuk akun sharing.",
     ],
     tags: ["garansi", "replace", "kendala", "24 jam", "syarat", "kebijakan"],
@@ -279,13 +280,13 @@ export default function FaqPageContent() {
           <div className="help-heroCopy">
             <h1>Pusat Bantuan</h1>
             <p>Panduan pembayaran QRIS, aktivasi akun, dan garansi pesanan.</p>
-            <p className="help-mobileMeta">08.00–22.00 WIB · Proses 5–30 menit · Garansi sesuai paket</p>
+            <p className="help-mobileMeta">{SUPPORT_HOURS} · Estimasi proses {ORDER_PROCESSING_ESTIMATE} · Garansi sesuai paket</p>
             <div className="help-search">
               <Search size={19} aria-hidden="true" />
               <input
                 value={query}
                 onChange={(e) => handleQueryChange(e.target.value)}
-                placeholder="Cari QRIS, promo, aktivasi…"
+                placeholder="Cari topik bantuan…"
                 aria-label="Cari FAQ"
                 type="search"
               />
@@ -359,7 +360,7 @@ export default function FaqPageContent() {
                     ? "Pertanyaan umum"
                     : CATEGORY_LABELS[activeCategory]}
               </h2>
-              <span className="help-resultCount" role="status">
+              <span className={query.trim() ? "help-resultCount" : "sr-only"} role="status">
                 {filteredFaq.length} pertanyaan
               </span>
             </div>

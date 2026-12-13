@@ -43,6 +43,14 @@ const AbandonedCartBanner = React.lazy(() => import("./components/AbandonedCartB
 const SwUpdateToast = React.lazy(() => import("./components/SwUpdateToast"));
 
 const DEFER_OVERLAY_MS = 2000;
+const PAGE_LOADING_LABELS = {
+  "/produk": "Memuat katalog",
+  "/checkout": "Memuat checkout",
+  "/bayar": "Memuat pembayaran",
+  "/status": "Memuat status pesanan",
+  "/faq": "Memuat bantuan",
+  "/testimoni": "Memuat testimoni",
+};
 
 function useDeferredOverlayMount(delayMs = DEFER_OVERLAY_MS) {
   const [ready, setReady] = useState(false);
@@ -127,33 +135,18 @@ function ScrollToTop() {
   const prevPathRef = useRef(pathname);
 
   useLayoutEffect(() => {
-    const prevPath = prevPathRef.current;
-    if (prevPath === pathname) return;
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    return () => { history.scrollRestoration = previous; };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (prevPathRef.current === pathname) return;
     prevPathRef.current = pathname;
-
-    if (showCheckoutOverlay) return;
-
-    if (pathname === "/produk" && shouldSkipCatalogScrollToTop()) {
-      return;
-    }
-
-    if (pathname !== "/produk" && typeof history !== "undefined") {
-      history.scrollRestoration = "auto";
-    }
-
-    const jumpTop = () => {
-      try {
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-      } catch {
-        window.scrollTo(0, 0);
-      }
-      if (document.documentElement) document.documentElement.scrollTop = 0;
-      if (document.body) document.body.scrollTop = 0;
-    };
-    jumpTop();
-    const rafId = requestAnimationFrame(jumpTop);
-    return () => cancelAnimationFrame(rafId);
-  }, [pathname, showCheckoutOverlay]);
+    if (showCheckoutOverlay || displayLocation.hash) return;
+    if (pathname === "/produk" && shouldSkipCatalogScrollToTop(displayLocation.search)) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, displayLocation.hash, displayLocation.search, showCheckoutOverlay]);
 
   return null;
 }
@@ -161,46 +154,49 @@ function ScrollToTop() {
 function AppRoutes() {
   const location = useLocation();
   const { displayLocation, showCheckoutOverlay } = useCheckoutOverlayLocation(location);
+  const { pathname } = displayLocation;
+  const loadingLabel = pathname.startsWith("/produk/") ? "Memuat detail produk" : PAGE_LOADING_LABELS[pathname];
 
   usePageView();
   useGlobalShortcuts();
 
   return (
-    <Layout routeKey={displayLocation.pathname}>
+    <Layout
+      routeKey={pathname}
+      fallback={pathname.startsWith("/admin") ? <AdminLoader /> : <PageLoader label={loadingLabel} />}
+    >
       <PageErrorBoundary>
-        <Suspense fallback={displayLocation.pathname.startsWith("/admin") ? <AdminLoader /> : <PageLoader />}>
-          <Routes location={displayLocation}>
-            <Route path="/" element={<BoundedRoute pageName="Home"><Home /></BoundedRoute>} />
-            <Route path="/produk/:slug" element={<BoundedRoute pageName="Detail Produk"><ProductDetail /></BoundedRoute>} />
-            <Route path="/produk" element={<BoundedRoute pageName="Katalog"><Products /></BoundedRoute>} />
-            <Route path="/tentang" element={<BoundedRoute pageName="Tentang"><About /></BoundedRoute>} />
-            <Route path="/faq" element={<BoundedRoute pageName="Bantuan"><Faq /></BoundedRoute>} />
-            <Route path="/testimoni" element={<BoundedRoute pageName="Ulasan"><Testimonials /></BoundedRoute>} />
-            <Route path="/promosi" element={<BoundedRoute pageName="Media Promosi"><Promosi /></BoundedRoute>} />
-            <Route path="/checkout" element={<BoundedRoute pageName="Checkout"><Checkout /></BoundedRoute>} />
-            <Route path="/cart" element={<RedirectKeepingSearch to="/checkout" />} />
-            <Route path="/keranjang" element={<RedirectKeepingSearch to="/checkout" />} />
-            <Route path="/bayar" element={<BoundedRoute pageName="Bayar"><Pay /></BoundedRoute>} />
-            <Route path="/pay" element={<RedirectKeepingSearch to="/bayar" />} />
-            <Route path="/status" element={<BoundedRoute pageName="Status Pesanan"><Status /></BoundedRoute>} />
-            <Route path="/order" element={<RedirectKeepingSearch to="/status" />} />
-            <Route path="/orders" element={<RedirectKeepingSearch to="/status" />} />
-            <Route path="/riwayat" element={<RedirectKeepingSearch to="/status?tab=riwayat" />} />
-            <Route path="/admin" element={<BoundedRoute pageName="Admin Login"><AdminLogin /></BoundedRoute>} />
-            <Route path="/admin/login" element={<RedirectKeepingSearch to="/admin" />} />
-            <Route
-              path="/admin/dashboard"
-              element={
-                <ProtectedRoute>
-                  <BoundedRoute pageName="Admin Dashboard">
-                    <AdminDashboard />
-                  </BoundedRoute>
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<BoundedRoute pageName="404"><NotFound /></BoundedRoute>} />
-          </Routes>
-        </Suspense>
+        <Routes location={displayLocation}>
+          <Route path="/" element={<BoundedRoute pageName="Home"><Home /></BoundedRoute>} />
+          <Route path="/produk/:slug" element={<BoundedRoute pageName="Detail Produk"><ProductDetail /></BoundedRoute>} />
+          <Route path="/produk" element={<BoundedRoute pageName="Katalog"><Products /></BoundedRoute>} />
+          <Route path="/tentang" element={<BoundedRoute pageName="Tentang"><About /></BoundedRoute>} />
+          <Route path="/faq" element={<BoundedRoute pageName="Bantuan"><Faq /></BoundedRoute>} />
+          <Route path="/testimoni" element={<BoundedRoute pageName="Ulasan"><Testimonials /></BoundedRoute>} />
+          <Route path="/promosi" element={<BoundedRoute pageName="Media Promosi"><Promosi /></BoundedRoute>} />
+          <Route path="/checkout" element={<BoundedRoute pageName="Checkout"><Checkout /></BoundedRoute>} />
+          <Route path="/cart" element={<RedirectKeepingSearch to="/checkout" />} />
+          <Route path="/keranjang" element={<RedirectKeepingSearch to="/checkout" />} />
+          <Route path="/bayar" element={<BoundedRoute pageName="Bayar"><Pay /></BoundedRoute>} />
+          <Route path="/pay" element={<RedirectKeepingSearch to="/bayar" />} />
+          <Route path="/status" element={<BoundedRoute pageName="Status Pesanan"><Status /></BoundedRoute>} />
+          <Route path="/order" element={<RedirectKeepingSearch to="/status" />} />
+          <Route path="/orders" element={<RedirectKeepingSearch to="/status" />} />
+          <Route path="/riwayat" element={<RedirectKeepingSearch to="/status?tab=riwayat" />} />
+          <Route path="/admin" element={<BoundedRoute pageName="Admin Login"><AdminLogin /></BoundedRoute>} />
+          <Route path="/admin/login" element={<RedirectKeepingSearch to="/admin" />} />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute>
+                <BoundedRoute pageName="Admin Dashboard">
+                  <AdminDashboard />
+                </BoundedRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<BoundedRoute pageName="404"><NotFound /></BoundedRoute>} />
+        </Routes>
       </PageErrorBoundary>
 
       {showCheckoutOverlay ? (

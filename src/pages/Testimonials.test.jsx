@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import Testimonials from "./Testimonials";
 import { fetchTestimonials } from "../lib/api";
 
-vi.mock("../lib/api", () => ({ fetchTestimonials: vi.fn() }));
+vi.mock("../lib/api", () => ({ fetchTestimonials: vi.fn(), peekActiveTestimonials: () => null }));
 vi.mock("../hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 vi.mock("../lib/log", () => ({ warn: vi.fn() }));
 

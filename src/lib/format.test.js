@@ -7,6 +7,7 @@ import {
   getTimeline,
   normalizeProductRecord,
   packDisplayName,
+  formatCatalogPlanSummary,
   summarizeCatalogCopy,
   isPromoExpired,
   mapPromoResult,
@@ -202,5 +203,25 @@ describe("summarizeCatalogCopy", () => {
     expect(summarizeCatalogCopy("NOTE: wajib baca\npc admin send mail")).toBe("Kirim detail ke admin");
     expect(summarizeCatalogCopy("- akses private siap pakai")).toBe("Akses private siap pakai");
     expect(summarizeCatalogCopy("")).toBe("Pilih paket lalu lanjut ke checkout.");
+  });
+});
+
+describe("formatCatalogPlanSummary", () => {
+  it("groups distinct durations without truncating text or adding missing lengths", () => {
+    expect(formatCatalogPlanSummary([
+      { duration_label: "Seumur Hidup" },
+      { duration_label: "6 bulan" },
+      { duration_label: "1 Bulan" },
+      { duration_label: "1 bulan" },
+      { duration_label: "3 bulan" },
+      { duration_label: "2 bulan", is_active: false },
+    ])).toBe("seumur hidup · 1, 3, 6 bulan");
+  });
+
+  it("shows account types with the common duration", () => {
+    expect(formatCatalogPlanSummary([
+      { name: "Akun Private", duration_label: "28 Hari" },
+      { name: "Akun Sharing", duration_label: "28 hari" },
+    ])).toBe("Private / Sharing · 28 hari");
   });
 });

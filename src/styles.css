@@ -56,3 +56,7 @@
 @import "./css/page-transitions.css";
 @import "./css/home-polish.css";
 @import "./css/type-overrides.css";
+@import "./css/storefront-layout.css";
+@import "./css/mobile-store.css";
+/* Shared depth for the catalog, purchasing controls and navigation. */
+@import "./css/storefront-depth.css";

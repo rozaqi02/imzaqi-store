@@ -79,3 +79,56 @@
   }
 
 }
+
+/* Keep both shared elements paintable in the first native snapshot. A fully
+   transparent ancestor makes Chromium omit the incoming logo and title. */
+@keyframes productArrival {
+  from { opacity: .78; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion] .page.pdx-fromCatalog {
+    animation-name: productArrival;
+  }
+
+  html[data-product-transition]::view-transition-group(product-icon),
+  html[data-product-transition]::view-transition-group(product-title) {
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(.22,.8,.18,1);
+    z-index: 1;
+  }
+
+  html[data-product-transition]::view-transition-group(site-header),
+  html[data-product-transition]::view-transition-group(site-bottom-nav) {
+    z-index: 2;
+  }
+
+  html[data-product-transition]::view-transition-old(product-icon),
+  html[data-product-transition]::view-transition-new(product-icon) {
+    height: 100%;
+    object-fit: cover;
+    border-radius: 22%;
+  }
+
+  html[data-product-transition]::view-transition-old(product-title) {
+    animation: uxRouteFadeOut 280ms cubic-bezier(.1,.85,.25,1) both;
+    mix-blend-mode: normal;
+  }
+
+  html[data-product-transition]::view-transition-new(product-title) {
+    animation: uxRouteFadeOnly 300ms 180ms ease-in-out both;
+    mix-blend-mode: normal;
+  }
+}
+
+/* Keep the first viewport laid out through snapshot cleanup. Offscreen cards
+   keep their own content-visibility optimization. */
+.route-transition > .page:not(.home-page) > .section:first-child,
+.catalog-page > .catalog-body {
+  content-visibility: visible;
+}
+
+.route-transition > .page:not(.home-page) {
+  --route-enter-opacity: .76;
+}

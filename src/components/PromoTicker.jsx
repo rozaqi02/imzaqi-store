@@ -1,5 +1,6 @@
+import { flashPackageLink } from "../lib/storefrontPromotions";
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useMatch } from "react-router-dom";
 import { Bell, Megaphone, ShieldCheck, Sparkles, Tag, X, Zap } from "lucide-react";
 import { fetchActiveFlashSales, fetchProducts, fetchPromoCodes, fetchSettings } from "../lib/api";
 import { copyToClipboard } from "../utils/clipboard";
@@ -62,7 +63,7 @@ function buildFlashItems(sales, products) {
         key: slug,
         name: product.name,
         duration,
-        to: product.slug ? `/produk/${product.slug}` : "/produk",
+        to: flashPackageLink(product.slug, variant.id),
         discount,
       });
     });
@@ -84,6 +85,7 @@ function pickHomePromo(promos, allowedCodes) {
 }
 
 export default function PromoTicker() {
+  const isCatalog = Boolean(useMatch("/produk"));
   const [flashItems, setFlashItems] = useState([]);
   const [flashIndex, setFlashIndex] = useState(0);
   const [slotIndex, setSlotIndex] = useState(0);
@@ -162,8 +164,10 @@ export default function PromoTicker() {
   const flash = flashItems[flashIndex];
   const showPromo = Boolean(promo) && !promoDismissed;
   const bannerCopy = bannerConfig ? resolveBannerCopy(bannerConfig, bannerProducts, bannerSales, now) : null;
-  const showBanner = Boolean(bannerConfig?.enabled && bannerCopy?.available) && !newProductDismissed;
-  const showFlash = Boolean(flash) && !flashDismissed && !(showBanner && bannerConfig?.type === "flash");
+  const isFlashAnnouncement = bannerConfig?.type === "flash";
+  const showBanner = Boolean(bannerConfig?.enabled && bannerCopy?.available) && !newProductDismissed
+    && !(isCatalog && isFlashAnnouncement);
+  const showFlash = !isCatalog && Boolean(flash) && !flashDismissed && !(showBanner && isFlashAnnouncement);
   const showService = Boolean(serviceBannerConfig?.enabled) && !serviceDismissed;
   const bannerLabel = { product: "Produk baru", flash: "Flash sale pilihan", academic: "Jasa akademik", custom: "Pengumuman toko" }[bannerConfig?.type] || "Pengumuman toko";
   const slotCount = [showBanner, showFlash, showService, showPromo].filter(Boolean).length;

@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Flame, Layers3, PackageCheck, ShoppingBag } from "lucide-react";
 import { useTilt } from "../hooks/useTilt";
 import { useIsMobile } from "../hooks/useIsMobile";
-import { formatIDR, classifyStock, getProductIconTone, isKnownOutOfStock, summarizeCatalogCopy, detectAccountTypes, getCatalogPriceRange } from "../lib/format";
+import { formatIDR, classifyStock, getProductIconTone, isKnownOutOfStock, formatCatalogPlanSummary, detectAccountTypes, getCatalogPriceRange } from "../lib/format";
+import { ORDER_PROCESSING_ESTIMATE } from "../lib/storefrontService";
 import { prefetchRoute } from "../lib/routePrefetch";
 import { handleViewTransitionLinkClick } from "../lib/viewTransition";
 
@@ -96,7 +97,7 @@ export default function ProductTile({ product, rank, ranked = false, layout = "l
       hasExplicitStock,
       isOutOfStock,
       sold,
-      summaryCopy: summarizeCatalogCopy(product?.description),
+      summaryCopy: formatCatalogPlanSummary(activeVariants),
     };
   }, [product, overrideSold, flashSaleMap]);
 
@@ -197,17 +198,19 @@ export default function ProductTile({ product, rank, ranked = false, layout = "l
               <PackageCheck size={14} aria-hidden="true" />
               <span>{summary.isOutOfStock ? "Habis" : summary.hasExplicitStock ? `${summary.stock} stok` : "Tersedia"}</span>
             </span>
-            <span className="product-tile-pill home-popularSold" title={`${sold} item terjual`}>
-              <ShoppingBag size={14} aria-hidden="true" />
-              <span>{sold} terjual</span>
-            </span>
+            {sold > 0 && (
+              <span className="product-tile-pill home-popularSold" title={`${sold} item terjual`}>
+                <ShoppingBag size={14} aria-hidden="true" />
+                <span>{sold} terjual</span>
+              </span>
+            )}
             {accountTypes.map((t) => (
               <span key={t.label} className="product-typeBadge" style={{ "--type-color": t.color }}>
                 {t.label}
               </span>
             ))}
-            <span className="product-tile-pill home-deliveryPill" title="Estimasi pengiriman">
-              <span>~5 menit</span>
+            <span className="product-tile-pill home-deliveryPill" title="Estimasi proses pesanan">
+              <span>{ORDER_PROCESSING_ESTIMATE}</span>
             </span>
             {summary.isOutOfStock ? (
               <span className="product-lowStockBadge out">Habis</span>

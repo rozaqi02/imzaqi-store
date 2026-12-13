@@ -10,7 +10,6 @@ export function CatalogHero({
     <header className="store-hero store-hero--catalog">
       <div className="store-heroCopy">
         <h1>Katalog Produk</h1>
-        <p>Aplikasi premium dan layanan akademik siap pakai.</p>
       </div>
       <div className="store-heroActions store-heroActions--search">
         {search || children || (

@@ -154,7 +154,9 @@ html[data-theme] body .header .nav a.active::after {
   display: none !important;
 }
 
-/* Active menu pill: tactile recessed depth capsule matching mobile bottom-nav active pill */
+/* One recessed surface for both active indicators. The homepage dock keeps
+   its own hero-aware colors and transitions. */
+html[data-theme] body .bottom-nav--store .bottom-nav-activePill,
 html[data-theme] body .header .nav-active-pill,
 html[data-theme] body .header.is-shrunk .nav-active-pill {
   display: block !important;
@@ -170,6 +172,7 @@ html[data-theme] body .header.is-shrunk .nav-active-pill {
     0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
+html[data-theme="light"] body .bottom-nav--store .bottom-nav-activePill,
 html[data-theme="light"] body .header .nav-active-pill,
 html[data-theme="light"] body .header.is-shrunk .nav-active-pill {
   border: 1px solid rgba(0, 120, 80, 0.2) !important;

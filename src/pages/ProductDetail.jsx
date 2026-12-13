@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { productStructuredData } from "../lib/productStructuredData.mjs";
@@ -6,7 +6,6 @@ import {
   ArrowDown,
   ArrowLeftRight,
   ArrowUpRight,
-  Check,
   ChevronLeft,
   ChevronRight,
   Clock3,
@@ -21,12 +20,12 @@ import {
   UserRound,
   Users,
   Bell,
-  PackageCheck,
   X,
   ZoomIn,
 } from "lucide-react";
 
-import { fetchProductBySlug, fetchActiveFlashSales, fetchTopSellingData, fetchTestimonials } from "../lib/api";
+import { fetchProductBySlug, fetchActiveFlashSales, fetchTopSellingData, fetchTestimonials, peekStorefrontCatalog } from "../lib/api";
+import { getCatalogProductsCache, saleDiscounts } from "../lib/catalogCache";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../context/ToastContext";
 import { asVariantList, formatGuaranteeLabel, formatIDR, formatTestimonialDate, getCatalogPriceRange, getProductIconTone, isKnownOutOfStock, normalizeProductRecord, packDisplayName } from "../lib/format";
@@ -35,18 +34,18 @@ import EmptyState from "../components/EmptyState";
 import { useAdaptiveMotion } from "../hooks/useAdaptiveMotion";
 import { useDeviceCapability } from "../hooks/useIsMobile";
 import VariantCompareModal from "../components/VariantCompareModal";
-import { useLongTaskMonitor } from "../hooks/usePerformanceMonitor";
 import { useDialogA11y } from "../hooks/useDialogA11y";
 import { warn } from "../lib/log";
 import { fireConfetti } from "../components/Confetti";
 
 // Live viewer & countdown removed (fake data - hurts trust)
 import { spawnCartFlyParticle } from "../lib/cartFlyParticle";
-import { getCatalogReturnPath, hasSavedScrollY } from "../hooks/useScrollMemory";
+import { getCatalogReturnPath } from "../hooks/useScrollMemory";
 import { buildCatalogAdminWhatsAppUrl, buildSupportWhatsAppUrl, resolveCatalogLine, resolveProductCategory } from "../lib/productCategories";
-import { getTransitionProductSlug, runViewTransition } from "../lib/viewTransition";
+import { runViewTransition } from "../lib/viewTransition";
 import MobileProductBar from "../components/MobileProductBar";
 import { trackFunnelEvent } from "../lib/funnelAnalytics";
+import { ORDER_PROCESSING_NOTE } from "../lib/storefrontService";
 
 function WhatsAppIcon({ size = 16 }) {
   return (
@@ -146,7 +145,6 @@ function VariantBenefitList({ rawText }) {
       <ul className="pdx-packHighlights" aria-label="Highlight paket">
         {previewItems.map((item, i) => (
           <li key={i} className="pdx-packHighlightItem">
-            <Check size={12} className="pdx-packHighlightIcon" aria-hidden="true" />
             <span>{normalizeInlineText(item)}</span>
           </li>
         ))}
@@ -175,7 +173,7 @@ function RestockRequest({ product, variant, adminUrl }) {
 
     const productLabel = product?.name ? `${product.name} - ` : "";
     const packLabel = [variant?.name, variant?.duration_label].filter(Boolean).join(" · ") || "produk";
-    const msg = `Halo Admin Imzaqi Store, mohon kabari saat paket *${productLabel}${packLabel}* ready kembali ya (WA saya: ${digits}).`;
+    const msg = `Halo Admin Imzaqi Store, mohon kabari saat paket *${productLabel}${packLabel}* tersedia kembali (WhatsApp saya: ${digits}).`;
     const baseUrl = adminUrl ? adminUrl.split("?")[0] : "";
     const waLink = baseUrl
       ? `${baseUrl}?text=${encodeURIComponent(msg)}`
@@ -208,7 +206,7 @@ function RestockRequest({ product, variant, adminUrl }) {
           }}
         >
           <Bell size={14} />
-          <span>Kabari saat ready</span>
+          <span>Kabari saat tersedia</span>
         </button>
         {adminUrl ? (
           <a
@@ -400,6 +398,7 @@ const VariantCard = React.memo(({
   product,
   variant,
   siblingVariants,
+  checkingPrice,
   isRecommended,
   isTopSeller,
   flashDiscount,
@@ -437,38 +436,7 @@ const VariantCard = React.memo(({
   const cardChildren = (
     <>
       <div className="pdx-packHead">
-        <div className="pdx-packTitleRow">
-          <div className="pdx-packInfo">
-            {isTopSeller ? (
-              <span className="pdx-packHot">
-                <Flame size={12} />
-                Paling Laris
-              </span>
-            ) : isRecommended ? (
-              <span className="pdx-packHot pdx-packHot--value">Paling hemat</span>
-            ) : null}
-            <h3 className="pdx-packName">{packDisplayName(variant, siblingVariants)}</h3>
-          </div>
-          <div className="pdx-packPriceWrap">
-            {flashDiscount ? (
-              <>
-                <div className="pdx-packPrice pdx-variantPrice--flash">
-                  {formatIDR(effectivePrice)}
-                </div>
-                <div className="pdx-variantOriginalPrice">
-                  {formatIDR(variant.price_idr)}
-                </div>
-              </>
-            ) : (
-              <div className="pdx-packPrice">{formatIDR(variant.price_idr)}</div>
-            )}
-            {pricePerMonth ? (
-              <div className="pdx-pricePerMonth" style={{ fontSize: "11px", opacity: 0.75, textAlign: "right", marginTop: "2px" }}>
-                ({formatIDR(pricePerMonth)}/bln)
-              </div>
-            ) : null}
-          </div>
-        </div>
+        <h3 className="pdx-packName">{packDisplayName(variant, siblingVariants)}</h3>
 
         {factItems.length ? (
           <p className="pdx-packFacts">
@@ -481,48 +449,70 @@ const VariantCard = React.memo(({
 
       <div className="pdx-packCommerce" aria-label="Ketersediaan dan penjualan varian">
         <span className={`pdx-packSignal pdx-packStock${out ? " is-out" : lowStock ? " is-low" : ""}`}>
-          <PackageCheck className="pdx-packSignalIcon" size={12} aria-hidden="true" />
           {out ? "Stok habis" : stock == null || !Number.isFinite(stock) ? "Tersedia" : lowStock ? `Sisa ${stock}` : `Stok ${stock}`}
         </span>
         <span className="pdx-packSignal pdx-packSold">
-          <ShoppingBag size={12} aria-hidden="true" />
           {soldCount} terjual
         </span>
+        {(isTopSeller || isRecommended) && !out && (
+          <span className="pdx-packPick">{isTopSeller ? "Paling Laris" : "Paling hemat"}</span>
+        )}
       </div>
 
       <VariantBenefitList
         rawText={descriptionBody}
       />
 
-      {out ? <RestockRequest product={product} variant={variant} adminUrl={adminUrl} /> : <div className="pdx-packActions">
-        <button
-          className={`btn btn-sm btn-ghost pdx-addBtn ${out ? "btn-disabled" : ""}`}
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onAdd(variant, 1, e);
-          }}
-          disabled={out}
-          aria-label={`Tambah ${packDisplayName(variant, siblingVariants)} ke keranjang`}
-        >
-          <ShoppingCart size={14} />
-        </button>
-        <button
-          className={`btn btn-sm pdx-buyNowBtn ${out ? "btn-disabled" : ""}`}
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onBuy(variant, 1, e);
-          }}
-          disabled={out}
-        >
-          {out ? "Stok habis" : "Beli sekarang"}
-        </button>
-      </div>}
+      <div className="pdx-packFooter">
+        <div className="pdx-packPriceWrap">
+          {flashDiscount ? (
+            <>
+              <div className="pdx-packPrice pdx-variantPrice--flash">
+                {formatIDR(effectivePrice)}
+              </div>
+              <div className="pdx-variantOriginalPrice">
+                {formatIDR(variant.price_idr)}
+              </div>
+            </>
+          ) : (
+            <div className="pdx-packPrice">{formatIDR(variant.price_idr)}</div>
+          )}
+          {pricePerMonth ? (
+            <div className="pdx-pricePerMonth">
+              ({formatIDR(pricePerMonth)}/bln)
+            </div>
+          ) : null}
+        </div>
+        {out ? <RestockRequest product={product} variant={variant} adminUrl={adminUrl} /> : <div className="pdx-packActions">
+          <button
+            className={`btn btn-sm btn-ghost pdx-addBtn ${out ? "btn-disabled" : ""}`}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onAdd(variant, 1, e);
+            }}
+            disabled={out || checkingPrice}
+            aria-label={`Tambah ${packDisplayName(variant, siblingVariants)} ke keranjang`}
+          >
+            <ShoppingCart size={18} />
+          </button>
+          <button
+            className={`btn btn-sm pdx-buyNowBtn ${out ? "btn-disabled" : ""}`}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onBuy(variant, 1, e);
+            }}
+            disabled={out || checkingPrice}
+          >
+            {checkingPrice ? "Memeriksa harga…" : out ? "Stok habis" : "Beli sekarang"}
+          </button>
+        </div>}
+      </div>
     </>
   );
 
-  return <article {...cardProps}>{cardChildren}</article>;
+  return <article {...cardProps} id={`paket-${variant.id}`} tabIndex={-1}>{cardChildren}</article>;
 });
 
 VariantCard.displayName = "VariantCard";
@@ -557,23 +547,23 @@ function ProductInfoTabs({ productDescriptionText }) {
           <ol className="pdx-termsList">
             <li>
               <span className="pdx-termNum">1</span>
-              <span className="pdx-termText">Pembayaran diverifikasi otomatis via QRIS. Simpan ID Order (IMZ-XXXX) sebagai bukti sah.</span>
+              <span className="pdx-termText">Bayar lewat QRIS, konfirmasikan pembayaran, lalu simpan ID pesanan untuk mengecek status.</span>
             </li>
             <li>
               <span className="pdx-termNum">2</span>
-              <span className="pdx-termText">Pengiriman dilakukan via WhatsApp dalam 5 sampai 30 menit pada jam operasional 08.00 sampai 22.00 WIB.</span>
+              <span className="pdx-termText">{ORDER_PROCESSING_NOTE}</span>
             </li>
             <li>
               <span className="pdx-termNum">3</span>
-              <span className="pdx-termText">Akun Sharing: Akun digunakan oleh 2-4 user. Dilarang otak-atik, jika ketahuan denda &amp; garansi hangus.</span>
+              <span className="pdx-termText">Akun Sharing digunakan bersama. Ikuti batas pengguna dan aturan akses pada paket, serta gunakan data login yang diberikan.</span>
             </li>
             <li>
               <span className="pdx-termNum">4</span>
-              <span className="pdx-termText">Akun Private: 1 akun/profil penuh milikmu. Bebas login tanpa kendala tertabrak dan tanpa takut privasi tersebar.</span>
+              <span className="pdx-termText">Paket Private menyediakan akun atau profil untuk satu pembeli. Cek jenis akses dan metode aktivasi pada paket.</span>
             </li>
             <li>
               <span className="pdx-termNum">5</span>
-              <span className="pdx-termText">Garansi replace berlaku sesuai durasi paket. Klaim kendala wajib menyertakan ID Order ke WhatsApp admin.</span>
+              <span className="pdx-termText">Masa dan cakupan garansi mengikuti keterangan pada paket. Laporkan kendala dalam 24 jam setelah ditemukan dan sertakan ID pesanan saat menghubungi admin.</span>
             </li>
           </ol>
         )}
@@ -686,24 +676,11 @@ export default function ProductDetail() {
   const location = useLocation();
   const catalogBackTo = getCatalogReturnPath();
   const goBackToCatalog = useCallback(() => {
-    const cameFromCatalog = Boolean(location.state?.fromCatalog) || hasSavedScrollY();
-    const targetSlug = slug;
-    if (typeof document !== "undefined") {
-      const iconEl = document.querySelector(".detail-page-v3 .pdx-visualIcon");
-      const titleEl = document.querySelector(".detail-page-v3 .pdx-title");
-      if (iconEl && targetSlug) iconEl.style.viewTransitionName = `product-icon-${targetSlug}`;
-      if (titleEl && targetSlug) titleEl.style.viewTransitionName = `product-title-${targetSlug}`;
-    }
-    runViewTransition(
-      () => {
-        if (cameFromCatalog && window.history.length > 1) {
-          nav(-1);
-          return;
-        }
-        nav(catalogBackTo);
-      },
-      { slug: targetSlug }
-    );
+    const canPop = location.state?.fromCatalog && window.history.length > 1;
+    runViewTransition(() => canPop ? nav(-1) : nav(catalogBackTo), {
+      path: "/produk", slug, host: document,
+      iconSelector: ".pdx-visualIcon", titleSelector: ".pdx-title",
+    });
   }, [catalogBackTo, location.state, nav, slug]);
   const toast = useToast();
   const cart = useCart();
@@ -714,17 +691,26 @@ export default function ProductDetail() {
     nav("/checkout", { state: { backgroundLocation: location } });
   }, [nav, location]);
 
-  useLongTaskMonitor();
-
   const reduceMotion = caps.isReducedMotion;
   const motionMode = useAdaptiveMotion();
 
   const isMotionOff = motionMode === "off" || reduceMotion;
 
-  const [loading, setLoading] = useState(true);
-  const [product, setProduct] = useState(null);
+  const [initial] = useState(() => {
+    const { products, flashSales } = peekStorefrontCatalog();
+    // Keep the selected card visible even after a long browsing session.
+    // Expired snapshots can only be used for display while prices refresh.
+    const preview = location.state?.fromCatalog ? getCatalogProductsCache() : null;
+    return {
+      product: (products || preview)?.find(item => item.slug === slug && item.is_active !== false),
+      fresh: Boolean(products && flashSales),
+      discounts: saleDiscounts(flashSales),
+    };
+  });
+  const [loading, setLoading] = useState(!initial.product || !initial.fresh);
+  const [product, setProduct] = useState(initial.product);
   const [error, setError] = useState("");
-  const [flashSaleMap, setFlashSaleMap] = useState(new Map());
+  const [flashSaleMap, setFlashSaleMap] = useState(initial.discounts);
   const [topSalesMap, setTopSalesMap] = useState({});
   const [activeTab, setActiveTab] = useState("semua");
   const [variantSort, setVariantSort] = useState("reco");
@@ -733,23 +719,6 @@ export default function ProductDetail() {
   const [previewTestimonialIdx, setPreviewTestimonialIdx] = useState(-1);
   const testimonialDialogRef = useRef(null);
   const closeTestimonialViewer = useCallback(() => setPreviewTestimonialIdx(-1), []);
-
-  // Ensure product detail opens cleanly scrolled at top on first entry or slug change.
-  useLayoutEffect(() => {
-    if (typeof window === "undefined" || window.location.hash) return undefined;
-    const scrollTopNow = () => {
-      try {
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-      } catch {
-        window.scrollTo(0, 0);
-      }
-      if (document.documentElement) document.documentElement.scrollTop = 0;
-      if (document.body) document.body.scrollTop = 0;
-    };
-    scrollTopNow();
-    const rafId = requestAnimationFrame(scrollTopNow);
-    return () => cancelAnimationFrame(rafId);
-  }, [slug, loading]);
 
   usePageMeta({
     title: product?.name ? `${product.name} | Detail Produk` : "Detail Produk",
@@ -785,25 +754,20 @@ export default function ProductDetail() {
   useEffect(() => {
     let alive = true;
 
+    // Sales statistics should never block the product or its purchasing controls.
+    fetchTopSellingData().then(data => {
+      if (alive) setTopSalesMap(data?.salesMap || {});
+    }).catch(() => {});
+
     (async () => {
       try {
-        setLoading(true);
-        setError("");
-        const [data, flashSales, topData] = await Promise.all([
+        const [data, flashSales] = await Promise.all([
           fetchProductBySlug(slug),
           fetchActiveFlashSales().catch(() => []),
-          fetchTopSellingData().catch(() => ({ salesMap: {} })),
         ]);
         if (!alive) return;
         setProduct(normalizeProductRecord(data));
-        setTopSalesMap(topData?.salesMap || {});
-        const fsMap = new Map();
-        (flashSales || []).forEach((sale) => {
-          if (!fsMap.has(sale.variant_id)) {
-            fsMap.set(sale.variant_id, sale.discount_percent);
-          }
-        });
-        setFlashSaleMap(fsMap);
+        setFlashSaleMap(saleDiscounts(flashSales));
       } catch (fetchError) {
         warn(fetchError);
         if (!alive) return;
@@ -895,6 +859,21 @@ export default function ProductDetail() {
     setActiveTab("semua");
     setVariantSort("reco");
   }, [slug]);
+
+  const requestedPackage = new URLSearchParams(location.search).get("paket");
+  useEffect(() => {
+    if (requestedPackage) setActiveTab("semua");
+  }, [requestedPackage, location.key]);
+
+  useEffect(() => {
+    if (loading || !requestedPackage || !variants.some(v => String(v.id) === requestedPackage)) return;
+    const frame = requestAnimationFrame(() => {
+      const card = document.getElementById(`paket-${requestedPackage}`);
+      card?.focus({ preventScroll: true });
+      card?.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [loading, requestedPackage, location.key, variants]);
 
   const brandColor = useMemo(() => {
     const name = String(product?.name || "").toLowerCase();
@@ -1005,7 +984,7 @@ export default function ProductDetail() {
     trackFunnelEvent("view_product", { productId: product.id, metadata: { slug: product.slug } });
   }, [product?.id, product?.slug]);
 
-  function handleAdd(variant, qty = 1, event) {
+  function handleAdd(variant, qty = 1, event, checkout = false) {
     const hasStockLimit = variant?.stock != null && variant?.stock !== "" && !isNaN(Number(variant?.stock));
     const stock = hasStockLimit ? Number(variant.stock) : 999;
     const requestedQty = Math.max(1, Math.floor(Number(qty) || 1));
@@ -1051,7 +1030,7 @@ export default function ProductDetail() {
       return false;
     }
 
-    toast.success(`${variant.name} · ${formatIDR(effectivePrice)}`, {
+    if (!checkout) toast.success(`${variant.name} · ${formatIDR(effectivePrice)}`, {
       title: "Masuk keranjang",
       duration: 3200,
       actionLabel: "Intip keranjang",
@@ -1059,7 +1038,7 @@ export default function ProductDetail() {
     });
     trackFunnelEvent("add_to_cart", { productId: product.id, variantId: variant.id, metadata: { qty: requestedQty, price: effectivePrice } });
 
-    if (event?.currentTarget) {
+    if (!checkout && event?.currentTarget) {
       const rect = event.currentTarget.getBoundingClientRect();
       if (!caps.isMobile && !isMotionOff) {
         fireConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -1098,7 +1077,7 @@ export default function ProductDetail() {
     }
   }
 
-  if (loading) {
+  if (loading && !product) {
     return <ProductDetailSkeleton />;
   }
 
@@ -1122,23 +1101,20 @@ export default function ProductDetail() {
   }
 
   const icon = product.icon_url;
-  const activeSlug = product.slug || slug;
-  const isVtActive = getTransitionProductSlug() === activeSlug;
 
   return (
-    <div className="page detail-page detail-page-v3 pdx-contentLoaded">
+    <div className={`page detail-page detail-page-v3 pdx-contentLoaded${initial.product ? " pdx-fromCatalog" : ""}`}>
       <section className="section">
         <div className="container">
           <MobileProductBar name={product.name} icon={icon} onBack={goBackToCatalog} />
           <div className="pdx-layout">
             <div className="pdx-mainGrid">
               <div className="pdx-leftCol">
-                <header className="pdx-topCard pdx-billboard">
+                <header className="pdx-topCard pdx-billboard" style={{ "--product-glow": brandColor }}>
                   <div className="pdx-visual">
                     <div
                       className="pdx-visualIcon"
                       data-brand-icon={getProductIconTone(product) || undefined}
-                      style={isVtActive ? { viewTransitionName: `product-icon-${activeSlug}` } : undefined}
                     >
                       {icon ? (
                         <img src={icon} alt="" fetchPriority="high" decoding="async" />
@@ -1171,10 +1147,7 @@ export default function ProductDetail() {
                       </div>
                     </div>
 
-                    <h1
-                      className="pdx-title"
-                      style={isVtActive ? { viewTransitionName: `product-title-${activeSlug}` } : undefined}
-                    >
+                    <h1 className="pdx-title">
                       {product.name}
                     </h1>
 
@@ -1221,9 +1194,9 @@ export default function ProductDetail() {
                   <div className="pdx-variantsTitleRow">
                     <h2 className="pdx-sectionTitle">Pilih paketmu</h2>
                     {variants.length > 1 ? (
-                      <button className="pdx-compareBtn" type="button" title="Bandingkan harga, durasi, dan garansi" onClick={() => setCompareOpen(true)}>
+                      <button className="pdx-compareBtn" aria-label="Bandingkan paket" type="button" title="Bandingkan harga, durasi, dan garansi" onClick={() => setCompareOpen(true)}>
                         <ArrowLeftRight size={13} className="pdx-compareIcon" aria-hidden="true" />
-                        <span className="pdx-compareLabel">Bandingkan paket</span>
+                        <span className="pdx-compareLabel">Bandingkan<span> paket</span></span>
                       </button>
                     ) : null}
                   </div>
@@ -1311,6 +1284,7 @@ export default function ProductDetail() {
 
                       return (
                         <VariantCard
+                          checkingPrice={loading}
                           key={variant.id}
                           product={product}
                           variant={variant}
@@ -1326,7 +1300,7 @@ export default function ProductDetail() {
                             if (isAlreadyInCart) {
                               trackFunnelEvent("buy_now", { productId: product.id, variantId: v.id });
                               nav("/checkout", { state: { backgroundLocation: location } });
-                            } else if (handleAdd(v, q, e)) {
+                            } else if (handleAdd(v, q, e, true)) {
                               trackFunnelEvent("buy_now", { productId: product.id, variantId: v.id });
                               nav("/checkout", { state: { backgroundLocation: location } });
                             }
@@ -1396,7 +1370,11 @@ export default function ProductDetail() {
 
     <VariantCompareModal
       open={compareOpen}
-      variants={displayedVariants}
+      variants={displayedVariants.length > 1 ? displayedVariants : variants}
+      onSelect={(id) => {
+        setCompareOpen(false);
+        nav({ search: `?paket=${encodeURIComponent(id)}` }, { replace: true, state: location.state });
+      }}
       flashSaleMap={flashSaleMap}
       onClose={() => setCompareOpen(false)}
     />

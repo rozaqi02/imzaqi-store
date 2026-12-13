@@ -102,3 +102,20 @@ describe("buildOrdersCSV", () => {
     });
   });
 });
+
+describe("public storefront reads", () => {
+  it("shares concurrent settings reads and allows retry after a failure", async () => {
+    const { fetchSettings, clearPublicCache } = await import("./api");
+    clearPublicCache("settings");
+    const select = vi.fn()
+      .mockResolvedValueOnce({ error: new Error("offline") })
+      .mockResolvedValueOnce({ data: [{ key: "banner", value: "new" }] });
+    supabase.from.mockReturnValue({ select });
+    const first = await Promise.allSettled([fetchSettings(), fetchSettings()]);
+    expect(first.map(result => result.status)).toEqual(["rejected", "rejected"]);
+    expect(select).toHaveBeenCalledTimes(1);
+    await expect(fetchSettings()).resolves.toEqual({ banner: "new" });
+    expect(select).toHaveBeenCalledTimes(2);
+    clearPublicCache("settings");
+  });
+});

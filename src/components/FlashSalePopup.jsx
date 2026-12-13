@@ -1,3 +1,4 @@
+import { flashPackageLink } from "../lib/storefrontPromotions";
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -226,10 +227,10 @@ export default function FlashSalePopup() {
 
   const featuredIcon = String(featured.productIconUrl || "").trim();
 
-  function goProduct(slug) {
+  function goProduct({ productSlug, variantId }) {
     markSessionDone();
     setSessionDismissed(true);
-    navigate(`/produk/${slug}`);
+    navigate(flashPackageLink(productSlug, variantId));
   }
 
   return createPortal(
@@ -280,7 +281,7 @@ export default function FlashSalePopup() {
               </p>
             ) : null}
 
-            <button type="button" className="fsp-shop" onClick={() => goProduct(featured.productSlug)}>
+            <button type="button" className="fsp-shop" onClick={() => goProduct(featured)}>
               Lihat paket
             </button>
 
@@ -291,7 +292,7 @@ export default function FlashSalePopup() {
                     key={item.saleId}
                     type="button"
                     className="fsp-moreChip"
-                    onClick={() => goProduct(item.productSlug)}
+                    onClick={() => goProduct(item)}
                   >
                     {item.productName}
                     <em>-{item.discountPercent}%</em>
