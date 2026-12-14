@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 
 const DEFAULT_ADMIN_PHONE = "6283136049987";
+const STATUS_BASE_URL = "https://imzaqi.store/status";
 
 function normalizeWaTarget(raw) {
   const value = String(raw || "").trim();
@@ -107,6 +108,62 @@ function buildOrderMessage(payload) {
   return lines.join("\n");
 }
 
+function buildCustomerOrderMessage(payload) {
+  const type = String(payload?.type || "INSERT").toUpperCase();
+  const order = payload?.record || payload?.order || {};
+  const orderCode = String(order.order_code || "").trim();
+  const statusUrl = orderCode
+    ? `${STATUS_BASE_URL}?order=${encodeURIComponent(orderCode)}`
+    : STATUS_BASE_URL;
+  const isPaymentReported =
+    type === "UPDATE" && String(order.status || "").toLowerCase() === "paid_reported";
+
+  if (isPaymentReported) {
+    return [
+      "Halo kak! Terima kasih sudah mengirimkan konfirmasi pembayaran di *Imzaqi Store*.",
+      "",
+      `ID Order: *${orderCode || "-"}*`,
+      `Total: *${formatIdr(order.total_idr)}*`,
+      "",
+      "Admin akan segera verifikasi dan proses pesananmu ya. Pantau progresnya secara real-time di:",
+      statusUrl,
+    ].join("\n");
+  }
+
+  const items = parseOrderItems(order.items);
+  const itemLines = items.length
+    ? items
+        .slice(0, 10)
+        .map((it) => {
+          const qty = Number(it?.qty || 1);
+          const name = String(it?.product_name || "Produk").trim();
+          const variant = String(it?.variant_name || "").trim();
+          const label = variant ? `${name} (${variant})` : name;
+          return `• ${qty}× ${label}`;
+        })
+        .join("\n")
+    : "";
+
+  const lines = [
+    "Halo kak! Terima kasih sudah order di *Imzaqi Store*.",
+    "",
+    `ID Order: *${orderCode || "-"}*`,
+    `Total: *${formatIdr(order.total_idr)}*`,
+  ];
+
+  if (itemLines) {
+    lines.push("", "Detail paket:", itemLines);
+  }
+
+  lines.push(
+    "",
+    "Pesananmu sudah kami terima dan akan segera dicek/diproses oleh admin. Pantau status pesananmu kapan saja di:",
+    statusUrl
+  );
+
+  return lines.join("\n");
+}
+
 function shouldNotifyEvent(payload, notifyOn = "all") {
   const mode = String(notifyOn || "all").toLowerCase();
   const type = String(payload?.type || "").toUpperCase();
@@ -201,6 +258,7 @@ async function dispatchWhatsApp({ provider, phone, message, token, phoneNumberId
 exports.normalizeWaTarget = normalizeWaTarget;
 exports.normalizeWaPhone = normalizeWaTarget;
 exports.buildOrderMessage = buildOrderMessage;
+exports.buildCustomerOrderMessage = buildCustomerOrderMessage;
 exports.shouldNotifyEvent = shouldNotifyEvent;
 exports.dispatchWhatsApp = dispatchWhatsApp;
 
@@ -249,6 +307,21 @@ exports.handler = async (event, _context, deps = {}) => {
   const provider = process.env.WA_PROVIDER || "fonnte";
   const phoneNumberId = process.env.WA_META_PHONE_NUMBER_ID || "";
   const message = buildOrderMessage(payload);
+  const fetchImpl = deps.fetchImpl || fetch;
+
+  const notifyCustomerFlag = String(process.env.WA_NOTIFY_CUSTOMER ?? "true").trim().toLowerCase();
+  const shouldNotifyCustomer =
+    notifyCustomerFlag !== "false" &&
+    notifyCustomerFlag !== "0" &&
+    String(provider).trim().toLowerCase() !== "callmebot";
+  const orderRecord = payload?.record || payload?.order || {};
+  const customerPhone = normalizeWaTarget(orderRecord.customer_whatsapp);
+  const canSendToCustomer =
+    shouldNotifyCustomer &&
+    Boolean(customerPhone) &&
+    !customerPhone.includes("@g.us") &&
+    customerPhone.length >= 9 &&
+    customerPhone !== phone;
 
   try {
     const result = await dispatchWhatsApp({
@@ -257,12 +330,35 @@ exports.handler = async (event, _context, deps = {}) => {
       message,
       token,
       phoneNumberId,
-      fetchImpl: deps.fetchImpl || fetch,
+      fetchImpl,
     });
+
+    let customerResult = null;
+    let customerError = null;
+    if (canSendToCustomer) {
+      try {
+        customerResult = await dispatchWhatsApp({
+          provider,
+          phone: customerPhone,
+          message: buildCustomerOrderMessage(payload),
+          token,
+          phoneNumberId,
+          fetchImpl,
+        });
+      } catch (custErr) {
+        customerError = custErr?.message || "Gagal mengirim notifikasi ke WA pembeli";
+      }
+    }
+
     return {
       statusCode: 200,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ok: true, provider, result }),
+      body: JSON.stringify({
+        ok: true,
+        provider,
+        result,
+        ...(canSendToCustomer ? { customerPhone, customerResult, customerError } : {}),
+      }),
     };
   } catch (err) {
     return {

@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import notifyOrderWa from "../../netlify/functions/notify-order-wa.js";
 
-const { handler, buildOrderMessage, normalizeWaPhone, normalizeWaTarget, shouldNotifyEvent } = notifyOrderWa;
+const {
+  handler,
+  buildOrderMessage,
+  buildCustomerOrderMessage,
+  normalizeWaPhone,
+  normalizeWaTarget,
+  shouldNotifyEvent,
+} = notifyOrderWa;
 
 const sampleInsertPayload = {
   type: "INSERT",
@@ -84,7 +91,7 @@ describe("notify-order-wa function", () => {
     expect(res.statusCode).toBe(401);
   });
 
-  it("sends WhatsApp notification via Fonnte on order INSERT", async () => {
+  it("sends WhatsApp notification via Fonnte to both admin/group and customer on order INSERT", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ status: true, id: "msg-1" }),
@@ -101,13 +108,54 @@ describe("notify-order-wa function", () => {
     );
 
     expect(res.statusCode).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://api.fonnte.com/send");
-    expect(init.headers.Authorization).toBe("test-token");
-    const sentBody = JSON.parse(init.body);
-    expect(sentBody.target).toBe("6283136049987");
-    expect(sentBody.message).toContain("IMZ-20261125-01");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [adminUrl, adminInit] = fetchMock.mock.calls[0];
+    expect(adminUrl).toBe("https://api.fonnte.com/send");
+    expect(adminInit.headers.Authorization).toBe("test-token");
+    const adminBody = JSON.parse(adminInit.body);
+    expect(adminBody.target).toBe("6283136049987");
+    expect(adminBody.message).toContain("IMZ-20261125-01");
+
+    const [, customerInit] = fetchMock.mock.calls[1];
+    const customerBody = JSON.parse(customerInit.body);
+    expect(customerBody.target).toBe("6281234567890");
+    expect(customerBody.message).toContain("IMZ-20261125-01");
+    expect(customerBody.message).toContain("https://imzaqi.store/status?order=IMZ-20261125-01");
+  });
+
+  it("formats customer confirmation message cleanly for INSERT and paid_reported", () => {
+    const insertMsg = buildCustomerOrderMessage(sampleInsertPayload);
+    expect(insertMsg).toContain("Claude Pro (Sharing 5 User)");
+    expect(insertMsg).toContain("https://imzaqi.store/status?order=IMZ-20261125-01");
+
+    const paidMsg = buildCustomerOrderMessage({
+      type: "UPDATE",
+      record: { ...sampleInsertPayload.record, status: "paid_reported" },
+    });
+    expect(paidMsg).toContain("konfirmasi pembayaran");
+    expect(paidMsg).toContain("IMZ-20261125-01");
+  });
+
+  it("still succeeds for admin even if customer WhatsApp delivery fails", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ status: true }) })
+      .mockResolvedValueOnce({ ok: false, status: 400, json: async () => ({ reason: "invalid target" }) });
+
+    const res = await handler(
+      {
+        httpMethod: "POST",
+        headers: { "x-webhook-secret": "secret-123" },
+        body: JSON.stringify(sampleInsertPayload),
+      },
+      {},
+      { fetchImpl: fetchMock }
+    );
+
+    expect(res.statusCode).toBe(200);
+    const parsed = JSON.parse(res.body);
+    expect(parsed.ok).toBe(true);
+    expect(parsed.customerError).toContain("invalid target");
   });
 
   it("supports CallMeBot provider and filters irrelevant UPDATE events", async () => {
