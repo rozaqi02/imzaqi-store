@@ -60,3 +60,5 @@
 @import "./css/mobile-store.css";
 /* Shared depth for the catalog, purchasing controls and navigation. */
 @import "./css/storefront-depth.css";
+/* Visual interface upgrade: unified editorial surfaces, hierarchy and contrast. */
+@import "./css/storefront-visual-upgrade.css";

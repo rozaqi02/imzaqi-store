@@ -1,0 +1,976 @@
+/*
+ * Imzaqi Store — Visual Interface Upgrade (UI/UX Pro Max)
+ *
+ * Layered inside `@layer storefront` and imported last in `src/styles.css`
+ * so it cleanly refines surfaces, typography, hierarchy, contrast, and
+ * micro-interactions across Light & Dark modes and Desktop & Mobile viewports
+ * without escalating specificity or breaking layout overflow guards.
+ */
+
+@layer storefront {
+  /* =========================================================================
+     0. DESIGN TOKENS & SEMANTIC ELEVATION SCALE
+     ========================================================================= */
+  html {
+    --vui-surface: #ffffff;
+    --vui-surface-subtle: #f5faf7;
+    --vui-surface-tint: rgba(0, 158, 96, 0.06);
+    --vui-border: rgba(15, 38, 30, 0.09);
+    --vui-border-strong: rgba(0, 138, 92, 0.28);
+    --vui-ink: #0e221b;
+    --vui-muted: #4b635a;
+    --vui-accent: #007d54;
+    --vui-accent-bright: #009e60;
+    --vui-accent-soft: rgba(0, 158, 96, 0.1);
+    --vui-gold: #b45309;
+    --vui-gold-soft: rgba(245, 158, 11, 0.12);
+    --vui-gold-border: rgba(217, 119, 6, 0.28);
+    --vui-flash-bg: linear-gradient(135deg, #fffaf2 0%, #f4fbf7 58%, #ffffff 100%);
+    --vui-flash-border: rgba(217, 119, 6, 0.26);
+    --vui-shadow-xs: 0 1px 2px rgba(10, 32, 24, 0.04);
+    --vui-shadow-sm:
+      0 1px 2px rgba(10, 32, 24, 0.04),
+      0 6px 18px -6px rgba(10, 32, 24, 0.08);
+    --vui-shadow-md:
+      0 2px 6px rgba(10, 32, 24, 0.05),
+      0 14px 32px -10px rgba(10, 32, 24, 0.12);
+    --vui-shadow-hover:
+      0 4px 10px rgba(10, 32, 24, 0.06),
+      0 18px 36px -10px rgba(0, 118, 80, 0.16);
+    --vui-cta-bg: linear-gradient(180deg, #079c6b 0%, #007f57 100%);
+    --vui-cta-bg-hover: linear-gradient(180deg, #0aad77 0%, #028d61 100%);
+    --vui-cta-shadow:
+      0 1px 2px rgba(0, 44, 30, 0.18),
+      0 8px 20px -6px rgba(0, 130, 88, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    --vui-cta-shadow-hover:
+      0 2px 6px rgba(0, 44, 30, 0.22),
+      0 12px 26px -6px rgba(0, 148, 98, 0.52),
+      inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    --vui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html[data-theme="dark"] {
+    --vui-surface: #141c19;
+    --vui-surface-subtle: #192420;
+    --vui-surface-tint: rgba(0, 230, 148, 0.08);
+    --vui-border: rgba(255, 255, 255, 0.09);
+    --vui-border-strong: rgba(52, 211, 153, 0.34);
+    --vui-ink: #f3f9f6;
+    --vui-muted: #a6bcb3;
+    --vui-accent: #34d399;
+    --vui-accent-bright: #00e694;
+    --vui-accent-soft: rgba(52, 211, 153, 0.14);
+    --vui-gold: #fbbf24;
+    --vui-gold-soft: rgba(251, 191, 36, 0.14);
+    --vui-gold-border: rgba(251, 191, 36, 0.32);
+    --vui-flash-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.11) 0%, rgba(18, 31, 26, 0.96) 52%, #131c18 100%);
+    --vui-flash-border: rgba(251, 191, 36, 0.28);
+    --vui-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --vui-shadow-sm:
+      0 2px 6px rgba(0, 0, 0, 0.28),
+      0 10px 24px -8px rgba(0, 0, 0, 0.42);
+    --vui-shadow-md:
+      0 4px 12px rgba(0, 0, 0, 0.34),
+      0 18px 38px -10px rgba(0, 0, 0, 0.54);
+    --vui-shadow-hover:
+      0 6px 16px rgba(0, 0, 0, 0.38),
+      0 22px 42px -12px rgba(0, 230, 148, 0.18);
+    --vui-cta-bg: linear-gradient(180deg, #07a670 0%, #00885a 100%);
+    --vui-cta-bg-hover: linear-gradient(180deg, #0eb97e 0%, #059b67 100%);
+    --vui-cta-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.36),
+      0 10px 24px -6px rgba(0, 196, 130, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    --vui-cta-shadow-hover:
+      0 4px 10px rgba(0, 0, 0, 0.4),
+      0 14px 30px -6px rgba(0, 224, 148, 0.46),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  }
+
+  /* =========================================================================
+     1. PROMO TICKER CONTRAST & LIQUID GLASS HEADER / BOTTOM NAV
+     ========================================================================= */
+  .promo-ticker.promo-ticker--flash,
+  html[data-theme="dark"] .promo-ticker.promo-ticker--flash {
+    background: linear-gradient(90deg, #047857 0%, #059669 50%, #047857 100%) !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+    min-height: 28px !important;
+    font-size: 11.5px !important;
+    letter-spacing: 0.015em !important;
+  }
+
+  .promo-ticker.promo-ticker--flash a,
+  html[data-theme="dark"] .promo-ticker.promo-ticker--flash a,
+  .promo-ticker.promo-ticker--flash button,
+  html[data-theme="dark"] .promo-ticker.promo-ticker--flash button {
+    color: #ffffff !important;
+  }
+
+  /* Refined Optical Liquid Glass Navbar */
+  html[data-theme="light"] body .header:not(.is-over-dark-hero) .header-inner {
+    background: rgba(255, 255, 255, 0.86) !important;
+    border: 1px solid rgba(15, 38, 30, 0.09) !important;
+    box-shadow:
+      0 12px 32px -8px rgba(10, 32, 24, 0.1),
+      0 2px 6px rgba(10, 32, 24, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(20px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  }
+
+  html[data-theme="dark"] :is(.header .header-inner, .bottom-nav--neumorphic),
+  .header.is-over-dark-hero .header-inner,
+  .bottom-nav--neumorphic.is-over-dark-hero {
+    background: rgba(15, 24, 21, 0.82) !important;
+    border: 1px solid rgba(255, 255, 255, 0.13) !important;
+    box-shadow:
+      0 16px 38px -8px rgba(0, 0, 0, 0.52),
+      0 2px 8px rgba(0, 0, 0, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  }
+
+  :is(html[data-theme="dark"], .is-over-dark-hero) :is(.nav-active-pill, .bottom-nav-activePill) {
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.18) 0%, rgba(16, 185, 129, 0.1) 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.34) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 2px 10px -2px rgba(0, 230, 148, 0.22) !important;
+  }
+
+  html[data-theme="light"] body .header:not(.is-over-dark-hero) .nav-active-pill,
+  html[data-theme="light"] body .bottom-nav--store .bottom-nav-activePill {
+    background: rgba(0, 158, 96, 0.1) !important;
+    border: 1px solid rgba(0, 158, 96, 0.22) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  }
+
+  /* =========================================================================
+     2. HOME HERO — SPOTLIGHT LEGIBILITY, GLASS TRUST BAR & FLAGSHIP CTA
+     ========================================================================= */
+  .home-page .hx-heroZone {
+    position: relative;
+    background:
+      radial-gradient(ellipse 84% 78% at 50% 42%, #11584f 0%, #0b3c35 48%, #082723 82%, #061c19 100%) !important;
+  }
+
+  html[data-theme="light"] .home-page .hx-heroZone {
+    border-bottom: 1px solid rgba(0, 158, 96, 0.18);
+  }
+
+  /* Deeper, cleaner focal spotlight behind headline/offer/CTA so icons frame without clutter */
+  html[data-theme] body .home-page .hx-hero .hx-hero-scrim {
+    background:
+      radial-gradient(ellipse 62% 52% at 50% 49%, rgba(5, 28, 25, 0.92) 0%, rgba(6, 34, 30, 0.78) 46%, rgba(6, 32, 28, 0.34) 76%, rgba(4, 20, 18, 0.45) 100%) !important;
+  }
+
+  .home-page .hx-hero .hx-headline {
+    text-wrap: balance;
+    text-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+  }
+
+  html[data-theme] body .home-page .hx-hero .hx-headline-gradient {
+    background: linear-gradient(125deg, #34f5b5 0%, #00e694 46%, #8ef6e0 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    filter: drop-shadow(0 4px 18px rgba(0, 230, 148, 0.32));
+  }
+
+  html[data-theme] body .home-page .hx-hero .hx-offer {
+    margin-top: 16px !important;
+    max-width: 44ch !important;
+    font-size: 14.5px !important;
+    line-height: 1.65 !important;
+    color: rgba(248, 250, 252, 0.92) !important;
+  }
+
+  html[data-theme] body .home-page .hx-hero .hx-offer strong {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    margin-inline: 2px;
+    border-radius: 999px;
+    background: rgba(0, 230, 148, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #5efac2 !important;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Flagship Hero CTA — clean luminous emerald, no heavy plastic bevel */
+  html[data-theme] body .home-page .hx-hero .hx-btn-primary {
+    min-height: 48px !important;
+    padding: 12px 26px !important;
+    border-radius: 14px !important;
+    background: linear-gradient(180deg, #10c682 0%, #049c64 100%) !important;
+    border: 1px solid rgba(110, 255, 206, 0.42) !important;
+    color: #ffffff !important;
+    font-size: 15px !important;
+    font-weight: 750 !important;
+    letter-spacing: -0.01em !important;
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.32),
+      0 14px 32px -6px rgba(0, 216, 142, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    transition: transform 200ms var(--vui-ease), box-shadow 200ms var(--vui-ease), background 180ms ease !important;
+  }
+
+  html[data-theme] body .home-page .hx-hero .hx-btn-primary:hover {
+    background: linear-gradient(180deg, #18d48e 0%, #06aa6e 100%) !important;
+    transform: translateY(-2px) !important;
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.36),
+      0 18px 40px -6px rgba(0, 230, 148, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+  }
+
+  /* Glassmorphic Trust Pill Capsule */
+  html[data-theme] body .home-page .hx-hero .hx-trust-line {
+    display: inline-flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 10px !important;
+    margin: 22px auto 0 !important;
+    padding: 9px 18px !important;
+    border-radius: 999px !important;
+    background: rgba(6, 24, 20, 0.64) !important;
+    border: 1px solid rgba(148, 240, 210, 0.18) !important;
+    box-shadow:
+      0 10px 28px -8px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(14px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+    font-size: 13px !important;
+    color: rgba(241, 248, 245, 0.9) !important;
+  }
+
+  html[data-theme] body .home-page .hx-hero .hx-trust-line strong {
+    color: #5efac2 !important;
+    font-weight: 800;
+  }
+
+  html[data-theme] body .home-page .hx-hero .hx-trust-sep {
+    opacity: 0.45;
+    color: rgba(148, 240, 210, 0.7);
+  }
+
+  @media (max-width: 720px) {
+    html[data-theme] body .home-page .hx-hero .hx-trust-line {
+      border-radius: 16px !important;
+      padding: 10px 14px !important;
+      font-size: 12.5px !important;
+      max-width: min(340px, 100%) !important;
+      gap: 3px 8px !important;
+    }
+
+    html[data-theme] body .home-page .hx-hero .hx-trust-line .hx-trust-sep:last-of-type {
+      display: none !important;
+    }
+
+    html[data-theme] body .home-page .hx-hero .hx-trust-line > span:last-child {
+      flex-basis: 100%;
+    }
+  }
+
+  /* =========================================================================
+     3. HOME BODY — TERLARIS LEADERBOARD, JASA AKADEMIK, CARA BELI & FAQ
+     ========================================================================= */
+  .home-page .home-sectionHead {
+    margin-bottom: 24px;
+  }
+
+  .home-page .home-sectionTitle,
+  .home-page .home-sectionTitle.h2 {
+    letter-spacing: -0.035em !important;
+    text-wrap: balance;
+  }
+
+  .home-page .home-sectionSub {
+    color: var(--vui-muted) !important;
+    line-height: 1.55 !important;
+  }
+
+  /* Terlaris Leaderboard: Crisp elevation, gold #1 accent stripe, emerald prices */
+  html[data-theme] body .home-page .home-rankList .home-rankItem {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    box-shadow: var(--vui-shadow-sm) !important;
+    transition:
+      transform 220ms var(--vui-ease),
+      box-shadow 220ms var(--vui-ease),
+      border-color 200ms ease !important;
+  }
+
+  html[data-theme] body .home-page .home-rankList .home-rankItem:hover {
+    transform: translateY(-2px) !important;
+    border-color: var(--vui-border-strong) !important;
+    box-shadow: var(--vui-shadow-hover) !important;
+  }
+
+  /* #1 Champion Card: refined gold accent stripe + subtle warm highlight */
+  html[data-theme="light"] body .home-page .home-rankList .home-rankItem--1,
+  html[data-theme="light"] body .home-page .home-rankList .home-rankItem--1:hover {
+    min-height: 118px !important;
+    padding: 22px 28px 22px 32px !important;
+    border-radius: 22px !important;
+    border: 1px solid var(--vui-gold-border) !important;
+    background: linear-gradient(100deg, #fffdf7 0%, #ffffff 34%, #f8fdfb 100%) !important;
+    box-shadow:
+      0 2px 6px rgba(180, 83, 9, 0.06),
+      0 16px 34px -12px rgba(15, 38, 30, 0.12) !important;
+  }
+
+  html[data-theme="dark"] body .home-page .home-rankList .home-rankItem--1,
+  html[data-theme="dark"] body .home-page .home-rankList .home-rankItem--1:hover {
+    min-height: 118px !important;
+    padding: 22px 28px 22px 32px !important;
+    border-radius: 22px !important;
+    border: 1px solid var(--vui-gold-border) !important;
+    background: linear-gradient(100deg, rgba(245, 158, 11, 0.09) 0%, #151e1a 38%, #131c18 100%) !important;
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.35),
+      0 18px 36px -12px rgba(245, 158, 11, 0.12) !important;
+  }
+
+  html[data-theme] body .home-page .home-rankList .home-rankItem--1::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 16px;
+    bottom: 16px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%) !important;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.35) !important;
+    z-index: 4;
+  }
+
+  html[data-theme] body .home-page .home-rankList .home-rankItem--2 { min-height: 98px !important; padding: 18px 26px !important; border-radius: 20px !important; }
+  html[data-theme] body .home-page .home-rankList .home-rankItem--3 { min-height: 88px !important; padding: 15px 24px !important; border-radius: 18px !important; }
+  html[data-theme] body .home-page .home-rankList .home-rankItem--4 { min-height: 78px !important; padding: 13px 22px !important; border-radius: 17px !important; }
+  html[data-theme] body .home-page .home-rankList .home-rankItem--5 { min-height: 72px !important; padding: 12px 22px !important; border-radius: 16px !important; }
+
+  /* Unified Emerald Price Accent across Leaderboard */
+  html[data-theme] body .home-page .home-rankList .home-rankItem .product-tile-price {
+    color: var(--vui-accent) !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
+
+  html[data-theme] body .home-page .home-rankList .home-rankItem .product-tile-pricePrefix {
+    color: var(--vui-muted) !important;
+    font-weight: 500 !important;
+  }
+
+  html[data-theme] body .home-page .home-rankList .home-rankItem .home-rankSold {
+    color: var(--vui-muted) !important;
+    font-size: 13px !important;
+  }
+
+  /* Jasa Akademik Cards: elevated surface + subtle emerald icon stage */
+  .home-page .home-academicList .product-tile {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 18px !important;
+    padding: 16px 20px !important;
+    box-shadow: var(--vui-shadow-sm) !important;
+    transition: transform 200ms var(--vui-ease), border-color 200ms ease, box-shadow 200ms var(--vui-ease) !important;
+  }
+
+  .home-page .home-academicList .product-tile:hover {
+    transform: translateY(-2px) !important;
+    border-color: var(--vui-border-strong) !important;
+    box-shadow: var(--vui-shadow-hover) !important;
+  }
+
+  .home-page .home-academicList .product-tile-icon {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 14px !important;
+    background: var(--vui-surface-subtle) !important;
+    border: 1px solid var(--vui-border) !important;
+    padding: 5px !important;
+    box-sizing: border-box;
+  }
+
+  .home-page .home-academicList .product-tile-name,
+  .home-page .home-academicList .product-tile-nameText {
+    font-size: 16px !important;
+    font-weight: 750 !important;
+    color: var(--vui-ink) !important;
+  }
+
+  .home-page .home-academicList .product-tile-price {
+    color: var(--vui-accent) !important;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .home-page .home-academicList .product-tile-pricePrefix {
+    color: var(--vui-muted) !important;
+    font-weight: 500 !important;
+  }
+
+  /* Cara Beli: Structured Editorial Step Cards with Crisp Emerald Step Badges */
+  .home-page .home-howGrid {
+    gap: 16px !important;
+  }
+
+  .home-page .home-howCard {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 20px !important;
+    padding: 22px 20px !important;
+    box-shadow: var(--vui-shadow-sm) !important;
+    text-align: left !important;
+    transition:
+      transform 220ms var(--vui-ease),
+      border-color 200ms ease,
+      box-shadow 220ms var(--vui-ease) !important;
+  }
+
+  .home-page .home-howCard:hover {
+    transform: translateY(-2px);
+    border-color: var(--vui-border-strong) !important;
+    box-shadow: var(--vui-shadow-hover) !important;
+  }
+
+  .home-page .home-howCard.is-expanded {
+    border-color: var(--vui-accent-bright) !important;
+    box-shadow:
+      0 0 0 1px var(--vui-accent-soft),
+      var(--vui-shadow-md) !important;
+  }
+
+  .home-page .home-howCard-step {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 12px !important;
+    background: var(--vui-cta-bg) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 6px 14px -4px rgba(0, 128, 86, 0.36) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+  }
+
+  .home-page .home-howCard-title {
+    color: var(--vui-ink) !important;
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+  }
+
+  .home-page .home-howCard-desc {
+    color: var(--vui-muted) !important;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+  }
+
+  .home-page .home-howCard-toggleHint {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: var(--vui-accent) !important;
+  }
+
+  /* Home FAQ items: Crisp Cards instead of flat divider lines */
+  .home-page .home-faqItem.faq-item {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--vui-shadow-xs) !important;
+    transition: border-color 180ms ease, box-shadow 200ms ease !important;
+  }
+
+  .home-page .home-faqItem.faq-item.open {
+    border-color: var(--vui-border-strong) !important;
+    box-shadow: var(--vui-shadow-sm) !important;
+  }
+
+  /* Home Section Primary & Ghost CTA Buttons */
+  .home-page .home-sectionCta .btn:not(.btn-ghost) {
+    background: var(--vui-cta-bg) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 13px !important;
+    padding: 11px 22px !important;
+    box-shadow: var(--vui-cta-shadow) !important;
+    transition: transform 180ms var(--vui-ease), box-shadow 180ms var(--vui-ease), background 180ms ease !important;
+  }
+
+  .home-page .home-sectionCta .btn:not(.btn-ghost):hover {
+    background: var(--vui-cta-bg-hover) !important;
+    transform: translateY(-1.5px) !important;
+    box-shadow: var(--vui-cta-shadow-hover) !important;
+  }
+
+  .home-page .home-sectionCta .btn-ghost {
+    background: var(--vui-surface) !important;
+    color: var(--vui-ink) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 13px !important;
+    padding: 11px 22px !important;
+    box-shadow: var(--vui-shadow-xs) !important;
+  }
+
+  .home-page .home-sectionCta .btn-ghost:hover {
+    border-color: var(--vui-border-strong) !important;
+    color: var(--vui-accent) !important;
+    box-shadow: var(--vui-shadow-sm) !important;
+  }
+
+  @media (max-width: 720px) {
+    html[data-theme] body .home-page .home-rankList .home-rankItem--1,
+    html[data-theme] body .home-page .home-rankList .home-rankItem--1:hover {
+      min-height: 98px !important;
+      padding: 15px 14px 15px 18px !important;
+      border-radius: 18px !important;
+    }
+    html[data-theme] body .home-page .home-rankList .home-rankItem--2 { min-height: 84px !important; padding: 13px 14px !important; }
+    html[data-theme] body .home-page .home-rankList .home-rankItem--3 { min-height: 76px !important; padding: 11px 13px !important; }
+    html[data-theme] body .home-page .home-rankList .home-rankItem--4 { min-height: 68px !important; padding: 10px 12px !important; }
+    html[data-theme] body .home-page .home-rankList .home-rankItem--5 { min-height: 64px !important; padding: 9px 12px !important; }
+  }
+
+  /* =========================================================================
+     4. KATALOG PRODUK — FLASH SALE SPOTLIGHT, CRISP CARDS & CLEAN TOOLBAR
+     ========================================================================= */
+  /* Flash Sale Compact Strip: unmistakable warm spotlight instead of plain white box */
+  .catalog-page .fss-strip {
+    position: relative;
+    background: var(--vui-flash-bg) !important;
+    border: 1px solid var(--vui-flash-border) !important;
+    border-left: 4px solid #f59e0b !important;
+    border-radius: 18px !important;
+    padding: 16px 20px !important;
+    box-shadow:
+      0 2px 6px rgba(180, 83, 9, 0.06),
+      0 14px 30px -10px rgba(180, 83, 9, 0.14) !important;
+  }
+
+  .catalog-page .fss-label {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px !important;
+    border-radius: 999px !important;
+    background: rgba(245, 158, 11, 0.16) !important;
+    color: #b45309 !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em;
+  }
+
+  html[data-theme="dark"] .catalog-page .fss-label {
+    background: rgba(251, 191, 36, 0.18) !important;
+    color: #fcd34d !important;
+  }
+
+  .catalog-page .fss-timer {
+    font-family: var(--font-mono) !important;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700 !important;
+    color: var(--vui-ink) !important;
+  }
+
+  .catalog-page .fss-discount {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    padding: 2px 7px !important;
+    border-radius: 6px !important;
+    font-size: 11.5px !important;
+  }
+
+  .catalog-page .fss-priceNow {
+    color: var(--vui-accent) !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
+
+  .catalog-page .fss-cta {
+    background: var(--vui-cta-bg) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--vui-cta-shadow) !important;
+    transition: transform 180ms var(--vui-ease), box-shadow 180ms var(--vui-ease), background 180ms ease !important;
+  }
+
+  .catalog-page .fss-cta:hover {
+    background: var(--vui-cta-bg-hover) !important;
+    transform: translateY(-1.5px);
+    box-shadow: var(--vui-cta-shadow-hover) !important;
+  }
+
+  /* Catalog Search Input & Quick Category Chips */
+  .catalog-page .catalog-heroSearch {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--vui-shadow-sm) !important;
+    transition: border-color 180ms ease, box-shadow 180ms ease !important;
+  }
+
+  .catalog-page .catalog-heroSearch:focus-within {
+    border-color: var(--vui-accent-bright) !important;
+    box-shadow:
+      0 0 0 3px var(--vui-accent-soft),
+      var(--vui-shadow-sm) !important;
+    outline: none !important;
+  }
+
+  .catalog-page .catalog-quickChip {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--vui-shadow-xs) !important;
+    color: var(--vui-ink) !important;
+    font-weight: 650 !important;
+    transition: transform 160ms var(--vui-ease), border-color 160ms ease, background 160ms ease, color 160ms ease !important;
+  }
+
+  .catalog-page .catalog-quickChip:hover:not([aria-pressed="true"]) {
+    border-color: var(--vui-border-strong) !important;
+    color: var(--vui-accent) !important;
+    box-shadow: var(--vui-shadow-sm) !important;
+  }
+
+  .catalog-page .catalog-quickChip[aria-pressed="true"] {
+    background: var(--vui-accent-soft) !important;
+    border: 1px solid var(--vui-border-strong) !important;
+    color: var(--vui-accent) !important;
+    box-shadow: none !important;
+  }
+
+  /* Filter Sidebar & Controls */
+  .catalog-page .catalog-sidebar,
+  .catalog-page .catalog-filterSidebar {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 20px !important;
+    box-shadow: var(--vui-shadow-sm) !important;
+  }
+
+  .catalog-page .catalog-contentSortWrap .input {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--vui-shadow-xs) !important;
+    color: var(--vui-ink) !important;
+    font-weight: 600;
+  }
+
+  .catalog-page .catalog-contentViewSwitch {
+    background: var(--vui-surface-subtle) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+  }
+
+  .catalog-page .catalog-viewPill {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    box-shadow: var(--vui-shadow-xs) !important;
+  }
+
+  /* Catalog Product Cards: Crisp Editorial Depth + Consistent Emerald Pricing */
+  .catalog-page .catalog-card {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--vui-shadow-sm) !important;
+    transition:
+      transform 220ms var(--vui-ease),
+      border-color 200ms ease,
+      box-shadow 220ms var(--vui-ease) !important;
+  }
+
+  @media (hover: hover) {
+    .catalog-page .catalog-card:hover {
+      transform: translateY(-3px) !important;
+      border-color: var(--vui-border-strong) !important;
+      box-shadow: var(--vui-shadow-hover) !important;
+    }
+
+    .catalog-page .catalog-card:hover .catalog-cardIcon {
+      transform: scale(1.04);
+    }
+  }
+
+  .catalog-page .catalog-cardIcon {
+    border-radius: 14px !important;
+    box-shadow:
+      0 0 0 1px var(--vui-border),
+      0 6px 14px -4px rgba(10, 32, 24, 0.14) !important;
+    transition: transform 220ms var(--vui-ease);
+  }
+
+  .catalog-page .catalog-cardTitle {
+    color: var(--vui-ink) !important;
+    font-weight: 750 !important;
+    letter-spacing: -0.02em;
+  }
+
+  .catalog-page .catalog-cardSummary {
+    color: var(--vui-muted) !important;
+  }
+
+  /* Unify emerald price highlight on Desktop & Mobile */
+  .catalog-page .catalog-cardPrice {
+    color: var(--vui-accent) !important;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
+
+  .catalog-page .catalog-cardPriceLabel {
+    color: var(--vui-muted) !important;
+    font-weight: 500 !important;
+  }
+
+  .catalog-page .catalog-cardBottomRow {
+    padding-top: 10px !important;
+    border-top: 1px solid var(--vui-border) !important;
+  }
+
+  .catalog-page .catalog-status.ok {
+    color: var(--vui-accent) !important;
+    font-weight: 650 !important;
+  }
+
+  .catalog-page .catalog-status.warn {
+    color: var(--vui-gold) !important;
+    font-weight: 650 !important;
+  }
+
+  .catalog-page .catalog-cardMeta > span {
+    background: var(--vui-surface-subtle) !important;
+    color: var(--vui-muted) !important;
+    padding: 3px 8px !important;
+    border-radius: 999px !important;
+    font-size: 11.5px !important;
+    font-weight: 650 !important;
+  }
+
+  /* Fix mobile catalog count wrap so "28 PRODUK" sits cleanly */
+  @media (max-width: 720px) {
+    .catalog-page .catalog-contentBar {
+      align-items: center !important;
+      gap: 8px !important;
+    }
+
+    .catalog-page .catalog-contentMeta {
+      display: inline-flex !important;
+      align-items: baseline !important;
+      gap: 4px !important;
+      white-space: nowrap !important;
+    }
+
+    .catalog-page .fss-strip {
+      padding: 13px 14px !important;
+      border-radius: 16px !important;
+    }
+
+    .catalog-page .catalog-cardBottomRow {
+      padding-top: 8px !important;
+      gap: 5px !important;
+    }
+  }
+
+  /* =========================================================================
+     5. DETAIL PRODUK — ARCHITECTURAL BILLBOARD & HIGH-CONVERSION PACK CARDS
+     ========================================================================= */
+  .detail-page .pdx-billboard {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--vui-shadow-md) !important;
+  }
+
+  .pdx-billboard .pdx-visual:not(.pdx-skeletonVisual) {
+    background:
+      radial-gradient(circle at 50% 44%, rgba(52, 211, 153, 0.24) 0%, transparent 62%),
+      radial-gradient(ellipse at 50% 105%, var(--product-glow, rgba(0, 230, 148, 0.2)), transparent 74%),
+      linear-gradient(145deg, #0c3b32 0%, #0e5947 52%, #072d26 100%) !important;
+  }
+
+  .pdx-billboard .pdx-visualIcon:not(.pdx-skeletonVisualIcon) {
+    border-radius: 26px !important;
+    box-shadow:
+      0 0 0 3px rgba(255, 255, 255, 0.92),
+      0 16px 36px -6px rgba(0, 0, 0, 0.42) !important;
+  }
+
+  .pdx-billboard .pdx-heroPriceValue,
+  .pdx-billboard .pdx-priceValue {
+    color: var(--vui-accent) !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  .pdx-billboard .pdx-contactAdmin {
+    background: var(--vui-accent-soft) !important;
+    border: 1px solid var(--vui-border-strong) !important;
+    color: var(--vui-accent) !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    transition: background 180ms ease, transform 180ms var(--vui-ease) !important;
+  }
+
+  .pdx-billboard .pdx-contactAdmin:hover {
+    background: rgba(0, 158, 96, 0.16) !important;
+    transform: translateY(-1px);
+  }
+
+  .detail-page .pdx-infoCard,
+  .detail-page .pdx-infoTabsPanel {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 20px !important;
+    box-shadow: var(--vui-shadow-sm) !important;
+  }
+
+  /* Package / Variant Cards */
+  .pdx-variantsSection .pdx-packCard:not(.pdx-skeletonPackCard) {
+    background: var(--vui-surface) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 18px !important;
+    padding: 18px 20px !important;
+    box-shadow: var(--vui-shadow-sm) !important;
+    transition:
+      transform 200ms var(--vui-ease),
+      border-color 180ms ease,
+      box-shadow 200ms var(--vui-ease),
+      background 180ms ease !important;
+  }
+
+  @media (hover: hover) {
+    .pdx-variantsSection .pdx-packCard:not(.pdx-skeletonPackCard):not(.is-out):hover {
+      transform: translateY(-2px);
+      border-color: var(--vui-border-strong) !important;
+      box-shadow: var(--vui-shadow-hover) !important;
+    }
+  }
+
+  .pdx-variantsSection .pdx-packCard.is-selected:not(.pdx-skeletonPackCard) {
+    background: linear-gradient(180deg, var(--vui-surface-subtle) 0%, var(--vui-surface) 100%) !important;
+    border: 1.5px solid var(--vui-accent-bright) !important;
+    box-shadow:
+      0 0 0 3px var(--vui-accent-soft),
+      var(--vui-shadow-md) !important;
+  }
+
+  /* "Paling Laris" / "Paling hemat" as a crisp pill badge */
+  .pdx-packCommerce .pdx-packPick {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    background: var(--vui-accent-soft) !important;
+    border: 1px solid var(--vui-border-strong) !important;
+    color: var(--vui-accent) !important;
+    font-size: 11.5px !important;
+    font-weight: 750 !important;
+    line-height: 1.3;
+  }
+
+  .pdx-packFooter {
+    padding-top: 12px !important;
+    margin-top: 4px;
+    border-top: 1px solid var(--vui-border);
+  }
+
+  .pdx-packFooter .pdx-packPrice {
+    color: var(--vui-ink) !important;
+    font-size: 21px !important;
+    font-weight: 850 !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
+
+  .pdx-packFooter .pdx-packPrice.pdx-variantPrice--flash {
+    color: var(--vui-accent) !important;
+  }
+
+  .pdx-variantOriginalRow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .pdx-flashBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1.5px 6px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Unified Sleek Emerald Action Buttons on Product Detail */
+  .pdx-packActions .pdx-buyNowBtn:enabled {
+    background: var(--vui-cta-bg) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--vui-cta-shadow) !important;
+    font-weight: 700 !important;
+    transition: transform 180ms var(--vui-ease), box-shadow 180ms var(--vui-ease), background 180ms ease !important;
+  }
+
+  .pdx-packActions .pdx-buyNowBtn:enabled:hover {
+    background: var(--vui-cta-bg-hover) !important;
+    transform: translateY(-1.5px);
+    box-shadow: var(--vui-cta-shadow-hover) !important;
+  }
+
+  .pdx-packActions .pdx-addBtn {
+    background: var(--vui-surface-subtle) !important;
+    color: var(--vui-accent) !important;
+    border: 1px solid var(--vui-border) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    transition: border-color 160ms ease, background 160ms ease, transform 160ms var(--vui-ease) !important;
+  }
+
+  .pdx-packActions .pdx-addBtn:hover:not(:disabled) {
+    background: var(--vui-accent-soft) !important;
+    border-color: var(--vui-border-strong) !important;
+    transform: translateY(-1px);
+  }
+
+  /* Reduced motion compliance */
+  @media (prefers-reduced-motion: reduce) {
+    .home-page .hx-hero .hx-btn-primary,
+    .home-page .home-rankList .home-rankItem,
+    .home-page .home-academicList .product-tile,
+    .home-page .home-howCard,
+    .catalog-page .catalog-card,
+    .catalog-page .catalog-cardIcon,
+    .pdx-variantsSection .pdx-packCard,
+    .pdx-packActions .pdx-buyNowBtn,
+    .pdx-packActions .pdx-addBtn {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+}
