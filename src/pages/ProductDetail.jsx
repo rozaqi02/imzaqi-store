@@ -470,13 +470,8 @@ const VariantCard = React.memo(({
               <div className="pdx-packPrice pdx-variantPrice--flash">
                 {formatIDR(effectivePrice)}
               </div>
-              <div className="pdx-variantOriginalRow">
-                <div className="pdx-variantOriginalPrice">
-                  {formatIDR(variant.price_idr)}
-                </div>
-                <span className="pdx-flashBadge" aria-label={`Diskon ${flashDiscount} persen`}>
-                  −{flashDiscount}%
-                </span>
+              <div className="pdx-variantOriginalPrice">
+                {formatIDR(variant.price_idr)}
               </div>
             </>
           ) : (
