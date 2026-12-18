@@ -5,12 +5,17 @@ import { productStructuredData } from "../lib/productStructuredData.mjs";
 import {
   ArrowDown,
   ArrowLeftRight,
+  ArrowRight,
   ArrowUpRight,
+  Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock3,
   Flame,
+  ImageDown,
   Images,
+  Info,
   LayoutGrid,
   Share2,
   ShieldCheck,
@@ -33,6 +38,32 @@ import { usePageMeta } from "../hooks/usePageMeta";
 import EmptyState from "../components/EmptyState";
 import { useAdaptiveMotion } from "../hooks/useAdaptiveMotion";
 import { useDeviceCapability } from "../hooks/useIsMobile";
+import { PHONE_LAYOUT_MEDIA } from "../lib/breakpoints";
+
+function usePhoneViewport() {
+  const [isPhone, setIsPhone] = useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+    return window.matchMedia(PHONE_LAYOUT_MEDIA).matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mq = window.matchMedia(PHONE_LAYOUT_MEDIA);
+    const update = () => setIsPhone(mq.matches);
+    update();
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", update);
+      return () => mq.removeEventListener("change", update);
+    }
+    if (typeof mq.addListener === "function") {
+      mq.addListener(update);
+      return () => mq.removeListener(update);
+    }
+    return undefined;
+  }, []);
+
+  return isPhone;
+}
 import VariantCompareModal from "../components/VariantCompareModal";
 import { useDialogA11y } from "../hooks/useDialogA11y";
 import { warn } from "../lib/log";
@@ -43,7 +74,6 @@ import { spawnCartFlyParticle } from "../lib/cartFlyParticle";
 import { getCatalogReturnPath } from "../hooks/useScrollMemory";
 import { buildCatalogAdminWhatsAppUrl, buildSupportWhatsAppUrl, resolveCatalogLine, resolveProductCategory } from "../lib/productCategories";
 import { runViewTransition } from "../lib/viewTransition";
-import MobileProductBar from "../components/MobileProductBar";
 import { trackFunnelEvent } from "../lib/funnelAnalytics";
 import { ORDER_PROCESSING_NOTE } from "../lib/storefrontService";
 
@@ -205,7 +235,7 @@ function RestockRequest({ product, variant, adminUrl }) {
             setOpen((value) => !value);
           }}
         >
-          <Bell size={14} />
+          <Bell size={14} aria-hidden="true" />
           <span>Kabari saat tersedia</span>
         </button>
         {adminUrl ? (
@@ -231,7 +261,7 @@ function RestockRequest({ product, variant, adminUrl }) {
             aria-label="WhatsApp untuk notifikasi restock"
           />
           <button className="btn btn-sm pdx-restockSubmitBtn" disabled={state === "loading"}>
-            {state === "loading" ? "Menyimpan..." : "Ingatkan saya"}
+            {state === "loading" ? "Menyimpan…" : "Ingatkan saya"}
           </button>
           {state === "invalid" ? (
             <small>Masukkan nomor WhatsApp yang valid.</small>
@@ -242,11 +272,6 @@ function RestockRequest({ product, variant, adminUrl }) {
       ) : null}
     </div>
   );
-}
-
-function parseDays(label) {
-  const match = String(label || "").match(/(\d+)/);
-  return match ? Number(match[1]) : 0;
 }
 
 function getPricePerMonth(variant, price) {
@@ -269,6 +294,28 @@ function getPricePerMonth(variant, price) {
   return null;
 }
 
+function parseDurationDays(text) {
+  const s = String(text || "").toLowerCase();
+  const yearMatch = s.match(/(\d+)\s*(?:thn|tahun|year)/);
+  if (yearMatch) return parseInt(yearMatch[1], 10) * 365;
+  const monthMatch = s.match(/(\d+)\s*(?:bln|bulan|month)/);
+  if (monthMatch) return parseInt(monthMatch[1], 10) * 30;
+  const weekMatch = s.match(/(\d+)\s*(?:mgg|minggu|week)/);
+  if (weekMatch) return parseInt(weekMatch[1], 10) * 7;
+  const dayMatch = s.match(/(\d+)\s*(?:hr|hari|day)/);
+  if (dayMatch) return parseInt(dayMatch[1], 10);
+  return 0;
+}
+
+function getPricePerDay(variant, price) {
+  if (!variant || !price || price <= 0) return null;
+  const days = parseDurationDays(`${variant.duration_label || ""} ${variant.name || ""}`);
+  if (!Number.isFinite(days) || days < 7 || days > 3660) return null;
+  const raw = price / days;
+  if (!Number.isFinite(raw) || raw < 50) return null;
+  return raw >= 500 ? Math.round(raw / 100) * 100 : Math.round(raw / 50) * 50;
+}
+
 function pickRecommendedVariant(variants, flashSaleMap) {
   const source = variants.filter((variant) => !isKnownOutOfStock(variant));
   const target = source.length ? source : variants;
@@ -280,7 +327,7 @@ function pickRecommendedVariant(variants, flashSaleMap) {
       const priceDiff = getVariantEffectivePrice(a, flashSaleMap) - getVariantEffectivePrice(b, flashSaleMap);
       if (priceDiff !== 0) return priceDiff;
 
-      const dayDiff = parseDays(b?.duration_label) - parseDays(a?.duration_label);
+      const dayDiff = parseDurationDays(b?.duration_label) - parseDurationDays(a?.duration_label);
       if (dayDiff !== 0) return dayDiff;
 
       return Number(b?.stock || 0) - Number(a?.stock || 0);
@@ -349,51 +396,6 @@ function ProductDescription({ text }) {
   );
 }
 
-function LazyProductImage({ src, alt, className, fetchPriority }) {
-  const [loaded, setLoaded] = useState(false);
-  const [isInView, setIsInView] = useState(false);
-  const imgRef = useRef(null);
-
-  useEffect(() => {
-    if (!imgRef.current) return;
-    let active = true;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          if (active) setIsInView(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "200px" }
-    );
-    observer.observe(imgRef.current);
-    return () => {
-      active = false;
-      observer.disconnect();
-    };
-  }, []);
-
-  return (
-    <div ref={imgRef} className={className} style={{ position: "relative" }}>
-      {isInView ? (
-        <img
-          src={src}
-          alt={alt}
-          fetchPriority={fetchPriority}
-          decoding="async"
-          loading="lazy"
-          onLoad={() => setLoaded(true)}
-          style={{ opacity: loaded ? 1 : 0, transition: "opacity 0.2s" }}
-        />
-      ) : null}
-      {!loaded && isInView ? (
-        <div className="pdx-imgPlaceholder" style={{ position: "absolute", inset: 0 }} />
-      ) : null}
-
-    </div>
-  );
-}
-
 const VariantCard = React.memo(({
   product,
   variant,
@@ -401,6 +403,8 @@ const VariantCard = React.memo(({
   checkingPrice,
   isRecommended,
   isTopSeller,
+  isSelected,
+  onSelect,
   flashDiscount,
   effectivePrice,
   descriptionBody,
@@ -418,9 +422,11 @@ const VariantCard = React.memo(({
       "pdx-packCard",
       out ? "is-out" : "",
       isRecommended ? "is-recommended" : "",
+      isSelected ? "is-selected" : "",
     ]
       .filter(Boolean)
       .join(" "),
+    onClick: () => onSelect?.(variant.id),
   };
 
   const guaranteeLabel = formatGuaranteeLabel(variant.guarantee_text);
@@ -432,11 +438,17 @@ const VariantCard = React.memo(({
   ].filter(Boolean);
 
   const pricePerMonth = getPricePerMonth(variant, effectivePrice);
+  const pricePerDay = !pricePerMonth ? getPricePerDay(variant, effectivePrice) : null;
 
   const cardChildren = (
     <>
       <div className="pdx-packHead">
-        <h3 className="pdx-packName">{packDisplayName(variant, siblingVariants)}</h3>
+        <div className="pdx-packHeadRow">
+          <h3 className="pdx-packName">{packDisplayName(variant, siblingVariants)}</h3>
+          <span className={`pdx-passRadio${isSelected ? " is-selected" : ""}`} aria-hidden="true">
+            {isSelected ? <Check size={12} strokeWidth={3} /> : null}
+          </span>
+        </div>
 
         {factItems.length ? (
           <p className="pdx-packFacts">
@@ -470,8 +482,13 @@ const VariantCard = React.memo(({
               <div className="pdx-packPrice pdx-variantPrice--flash">
                 {formatIDR(effectivePrice)}
               </div>
-              <div className="pdx-variantOriginalPrice">
-                {formatIDR(variant.price_idr)}
+              <div className="pdx-variantOriginalRow">
+                <div className="pdx-variantOriginalPrice">
+                  {formatIDR(variant.price_idr)}
+                </div>
+                <span className="pdx-flashBadge" aria-label={`Diskon ${flashDiscount} persen`}>
+                  −{flashDiscount}%
+                </span>
               </div>
             </>
           ) : (
@@ -480,6 +497,10 @@ const VariantCard = React.memo(({
           {pricePerMonth ? (
             <div className="pdx-pricePerMonth">
               ({formatIDR(pricePerMonth)}/bln)
+            </div>
+          ) : pricePerDay ? (
+            <div className="pdx-pricePerDay">
+              ≈ {formatIDR(pricePerDay)}/hr
             </div>
           ) : null}
         </div>
@@ -684,7 +705,6 @@ export default function ProductDetail() {
   }, [catalogBackTo, location.state, nav, slug]);
   const toast = useToast();
   const cart = useCart();
-  const { add } = cart;
   const caps = useDeviceCapability();
 
   const goCheckout = useCallback(() => {
@@ -715,6 +735,12 @@ export default function ProductDetail() {
   const [activeTab, setActiveTab] = useState("semua");
   const [variantSort, setVariantSort] = useState("reco");
   const [compareOpen, setCompareOpen] = useState(false);
+  const [selectedVariantId, setSelectedVariantId] = useState(null);
+  const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
+  const [soldOutOpen, setSoldOutOpen] = useState(false);
+  const [downloadingPricelist, setDownloadingPricelist] = useState(false);
+  const billboardRef = useRef(null);
+  const isPhone = usePhoneViewport();
   const [testimonials, setTestimonials] = useState([]);
   const [previewTestimonialIdx, setPreviewTestimonialIdx] = useState(-1);
   const testimonialDialogRef = useRef(null);
@@ -858,12 +884,40 @@ export default function ProductDetail() {
   useEffect(() => {
     setActiveTab("semua");
     setVariantSort("reco");
+    setMobileInfoOpen(false);
+    setSoldOutOpen(false);
   }, [slug]);
 
   const requestedPackage = new URLSearchParams(location.search).get("paket");
   useEffect(() => {
-    if (requestedPackage) setActiveTab("semua");
-  }, [requestedPackage, location.key]);
+    if (requestedPackage) {
+      setActiveTab("semua");
+      setSelectedVariantId(requestedPackage);
+      const target = variants.find((v) => String(v.id) === String(requestedPackage));
+      if (target && isKnownOutOfStock(target)) setSoldOutOpen(true);
+    }
+  }, [requestedPackage, location.key, variants]);
+
+  useEffect(() => {
+    if (!displayedVariants.length) {
+      setSelectedVariantId(null);
+      return;
+    }
+    setSelectedVariantId((current) => {
+      if (current && displayedVariants.some((v) => String(v.id) === String(current))) {
+        return current;
+      }
+      if (requestedPackage && displayedVariants.some((v) => String(v.id) === String(requestedPackage))) {
+        return requestedPackage;
+      }
+      const preferred =
+        displayedVariants.find((v) => v.id === topSellerVariantId && !isKnownOutOfStock(v)) ||
+        displayedVariants.find((v) => v.id === recommendedVariantId && !isKnownOutOfStock(v)) ||
+        displayedVariants.find((v) => !isKnownOutOfStock(v)) ||
+        displayedVariants[0];
+      return preferred?.id ?? null;
+    });
+  }, [displayedVariants, requestedPackage, topSellerVariantId, recommendedVariantId]);
 
   useEffect(() => {
     if (loading || !requestedPackage || !variants.some(v => String(v.id) === requestedPackage)) return;
@@ -875,29 +929,15 @@ export default function ProductDetail() {
     return () => cancelAnimationFrame(frame);
   }, [loading, requestedPackage, location.key, variants]);
 
-  const brandColor = useMemo(() => {
-    const name = String(product?.name || "").toLowerCase();
-    if (name.includes("zerogpt") || name.includes("cek ai")) return "rgba(14, 116, 144, 0.65)";
-    if (name.includes("turnitin") || name.includes("plagiasi")) return "rgba(2, 132, 199, 0.65)";
-    if (name.includes("parafrase") || name.includes("paraphrase")) return "rgba(16, 185, 129, 0.65)";
-    if (name.includes("mendeley")) return "rgba(225, 29, 72, 0.65)";
-    if (name.includes("netflix")) return "rgba(229, 9, 20, 0.65)";
-    if (name.includes("canva")) return "rgba(0, 196, 204, 0.65)";
-    if (name.includes("spotify")) return "rgba(29, 185, 84, 0.65)";
-    if (name.includes("youtube")) return "rgba(255, 0, 0, 0.65)";
-    if (name.includes("chatgpt")) return "rgba(16, 163, 127, 0.65)";
-    if (name.includes("capcut")) return "rgba(0, 0, 0, 0.45)";
-    if (name.includes("disney")) return "rgba(17, 60, 207, 0.65)";
-    if (name.includes("prime")) return "rgba(0, 168, 225, 0.65)";
-    if (name.includes("grammarly")) return "rgba(21, 128, 61, 0.65)";
-    if (name.includes("claude")) return "rgba(217, 119, 6, 0.65)";
-    if (name.includes("gemini")) return "rgba(99, 102, 241, 0.65)";
-    if (name.includes("figma")) return "rgba(242, 78, 30, 0.65)";
-    return "rgba(0, 194, 208, 0.55)";
-  }, [product?.name]);
-
   const productCategory = useMemo(() => resolveProductCategory(product), [product]);
   const CategoryIcon = productCategory.icon;
+
+  const hasPassDock = isPhone && displayedVariants.length > 0;
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    document.body.classList.toggle("has-pass-dock", hasPassDock);
+    return () => document.body.classList.remove("has-pass-dock");
+  }, [hasPassDock]);
 
   useEffect(() => {
     let alive = true;
@@ -1051,6 +1091,100 @@ export default function ProductDetail() {
     return true;
   }
 
+  function handleBuyVariant(v, q = 1, e) {
+    if (!v || !product) return;
+    const isAlreadyInCart = (cart.items || []).some((it) => it.variant_id === v.id);
+    if (isAlreadyInCart) {
+      trackFunnelEvent("buy_now", { productId: product.id, variantId: v.id });
+      nav("/checkout", { state: { backgroundLocation: location } });
+    } else if (handleAdd(v, q, e, true)) {
+      trackFunnelEvent("buy_now", { productId: product.id, variantId: v.id });
+      nav("/checkout", { state: { backgroundLocation: location } });
+    }
+  }
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    if (!isPhone || !product?.name) {
+      window.dispatchEvent(new CustomEvent("imzaqi:product-header-morph", { detail: { active: false } }));
+      return undefined;
+    }
+
+    let lastActive = false;
+    const syncMorph = () => {
+      const el = billboardRef.current;
+      const shouldMorph = el
+        ? el.getBoundingClientRect().bottom < 126
+        : window.scrollY > 190;
+      if (shouldMorph !== lastActive) {
+        lastActive = shouldMorph;
+        window.dispatchEvent(
+          new CustomEvent("imzaqi:product-header-morph", {
+            detail: shouldMorph
+              ? {
+                  active: true,
+                  name: product.name,
+                  icon: product.icon_url || "",
+                  onBack: goBackToCatalog,
+                }
+              : { active: false },
+          })
+        );
+      }
+    };
+
+    syncMorph();
+    window.addEventListener("scroll", syncMorph, { passive: true });
+    window.addEventListener("resize", syncMorph, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", syncMorph);
+      window.removeEventListener("resize", syncMorph);
+      window.dispatchEvent(new CustomEvent("imzaqi:product-header-morph", { detail: { active: false } }));
+    };
+  }, [isPhone, product?.name, product?.icon_url, goBackToCatalog]);
+
+  async function handleDownloadPricelist() {
+    if (!product || downloadingPricelist) return;
+    setDownloadingPricelist(true);
+    try {
+      const { generatePricelistPng } = await import("../lib/pricelistImageGenerator");
+      const activeTheme =
+        typeof document !== "undefined"
+          ? document.documentElement.getAttribute("data-theme") || "light"
+          : "light";
+      const { blob, filename } = await generatePricelistPng({
+        product,
+        variants,
+        flashSaleMap,
+        topSellerVariantId,
+        categoryLabel: productCategory?.label || "",
+        soldTotal,
+        guaranteePreview,
+        theme: activeTheme,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast.success("Siap kirim ke WhatsApp atau Story!", {
+        title: "Pricelist PNG tersimpan",
+        duration: 3200,
+      });
+    } catch (err) {
+      warn("Download pricelist failed:", err);
+      toast.error("Gagal membuat gambar pricelist. Coba lagi.", {
+        title: product.name,
+        duration: 3000,
+      });
+    } finally {
+      setDownloadingPricelist(false);
+    }
+  }
+
   async function handleShare() {
     if (!product) return;
     const shareUrl = window.location.href;
@@ -1106,11 +1240,10 @@ export default function ProductDetail() {
     <div className={`page detail-page detail-page-v3 pdx-contentLoaded${initial.product ? " pdx-fromCatalog" : ""}`}>
       <section className="section">
         <div className="container">
-          <MobileProductBar name={product.name} icon={icon} onBack={goBackToCatalog} />
           <div className="pdx-layout">
             <div className="pdx-mainGrid">
               <div className="pdx-leftCol">
-                <header className="pdx-topCard pdx-billboard" style={{ "--product-glow": brandColor }}>
+                <header ref={billboardRef} className="pdx-topCard pdx-billboard">
                   <div className="pdx-visual">
                     <div
                       className="pdx-visualIcon"
@@ -1141,6 +1274,19 @@ export default function ProductDetail() {
                           <CategoryIcon size={12} aria-hidden="true" />
                           <span>{productCategory.label}</span>
                         </Link>
+                        <button
+                          type="button"
+                          className="pdx-iconBtn pdx-pricelistBtn"
+                          onClick={handleDownloadPricelist}
+                          disabled={downloadingPricelist || variants.length === 0}
+                          title="Simpan gambar pricelist PNG"
+                          aria-label="Simpan gambar pricelist PNG"
+                        >
+                          <ImageDown size={16} aria-hidden="true" />
+                          <span className="pdx-pricelistBtnLabel">
+                            {downloadingPricelist ? "Menyimpan…" : "Pricelist"}
+                          </span>
+                        </button>
                         <button type="button" className="pdx-iconBtn" onClick={handleShare} title="Bagikan" aria-label="Bagikan produk">
                           <Share2 size={16} />
                         </button>
@@ -1168,19 +1314,44 @@ export default function ProductDetail() {
                         {guaranteePreview}
                       </span>
                     </div>
-                    {adminWhatsAppUrl ? (
-                      <a
-                        className="pdx-contactAdmin"
-                        href={adminWhatsAppUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    <div className="pdx-billboardActions">
+                      {adminWhatsAppUrl ? (
+                        <a
+                          className="pdx-contactAdmin"
+                          href={adminWhatsAppUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <WhatsAppIcon size={16} />
+                          <span>Tanya Admin!</span>
+                        </a>
+                      ) : null}
+                      <button
+                        type="button"
+                        className={`pdx-mobileInfoBtn${mobileInfoOpen ? " is-open" : ""}`}
+                        onClick={() => setMobileInfoOpen((prev) => !prev)}
+                        aria-expanded={mobileInfoOpen}
+                        aria-controls="pdx-mobile-info-drawer"
                       >
-                        <WhatsAppIcon size={16} />
-                        <span>Tanya Admin!</span>
-                      </a>
-                    ) : null}
+                        <Info size={14} aria-hidden="true" />
+                        <span>Info &amp; S&amp;K</span>
+                        <ChevronDown size={14} className="pdx-mobileInfoChevron" aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                   </div>
+
+                  {mobileInfoOpen ? (
+                    <div id="pdx-mobile-info-drawer" className="pdx-mobileInfoDrawer">
+                      <p className="pdx-mobileInfoDesc">{productDescriptionText}</p>
+                      <ol className="pdx-mobileTermsList">
+                        <li>Bayar via QRIS, konfirmasi pembayaran, lalu simpan ID pesanan.</li>
+                        <li>{ORDER_PROCESSING_NOTE}</li>
+                        <li>Paket Sharing digunakan bersama sesuai batas perangkat. Paket Private khusus 1 pembeli.</li>
+                        <li>Garansi sesuai paket. Laporkan kendala max 24 jam dengan ID pesanan ke admin.</li>
+                      </ol>
+                    </div>
+                  ) : null}
                 </header>
 
                 <ProductInfoTabs
@@ -1192,7 +1363,7 @@ export default function ProductDetail() {
               <section id="paket-tersedia" className="pdx-variantsSection">
                 <div className="pdx-variantsHead">
                   <div className="pdx-variantsTitleRow">
-                    <h2 className="pdx-sectionTitle">Pilih paketmu</h2>
+                    <h2 className="pdx-sectionTitle">Paket {product.name}</h2>
                     {variants.length > 1 ? (
                       <button className="pdx-compareBtn" aria-label="Bandingkan paket" type="button" title="Bandingkan harga, durasi, dan garansi" onClick={() => setCompareOpen(true)}>
                         <ArrowLeftRight size={13} className="pdx-compareIcon" aria-hidden="true" />
@@ -1265,10 +1436,9 @@ export default function ProductDetail() {
                         }
                       />
                     </div>
-                  ) : (
-                    displayedVariants.map((variant) => {
+                  ) : (() => {
+                    const renderPackCard = (variant) => {
                       const out = isKnownOutOfStock(variant);
-                      // Same card UI for 1-variant and multi-variant
                       const isRecommended = variant.id === recommendedVariantId || variant.id === topSellerVariantId;
                       const flashDiscount = flashSaleMap.get(variant.id);
                       const effectivePrice =
@@ -1291,25 +1461,59 @@ export default function ProductDetail() {
                           siblingVariants={variants}
                           isRecommended={isRecommended}
                           isTopSeller={variant.id === topSellerVariantId}
+                          isSelected={String(variant.id) === String(selectedVariantId)}
+                          onSelect={setSelectedVariantId}
                           flashDiscount={flashDiscount}
                           effectivePrice={effectivePrice}
                           descriptionBody={descriptionBody}
                           onAdd={handleAdd}
-                          onBuy={(v, q, e) => {
-                            const isAlreadyInCart = (cart.items || []).some((it) => it.variant_id === v.id);
-                            if (isAlreadyInCart) {
-                              trackFunnelEvent("buy_now", { productId: product.id, variantId: v.id });
-                              nav("/checkout", { state: { backgroundLocation: location } });
-                            } else if (handleAdd(v, q, e, true)) {
-                              trackFunnelEvent("buy_now", { productId: product.id, variantId: v.id });
-                              nav("/checkout", { state: { backgroundLocation: location } });
-                            }
-                          }}
+                          onBuy={handleBuyVariant}
                           adminUrl={adminWhatsAppUrl}
                         />
                       );
-                    })
-                  )}
+                    };
+
+                    const groupSoldOut = variantSort !== "price_asc";
+                    const readyVariants = groupSoldOut
+                      ? displayedVariants.filter((v) => !isKnownOutOfStock(v))
+                      : displayedVariants;
+                    const soldOutVariants = groupSoldOut
+                      ? displayedVariants.filter((v) => isKnownOutOfStock(v))
+                      : [];
+
+                    if (!groupSoldOut || readyVariants.length === 0 || soldOutVariants.length === 0) {
+                      return displayedVariants.map(renderPackCard);
+                    }
+
+                    return (
+                      <>
+                        {readyVariants.map(renderPackCard)}
+                        <div className="pdx-soldOutGroup">
+                          <button
+                            type="button"
+                            className={`pdx-soldOutToggle${soldOutOpen ? " is-open" : ""}`}
+                            onClick={() => setSoldOutOpen((prev) => !prev)}
+                            aria-expanded={soldOutOpen}
+                            aria-controls="pdx-soldout-list"
+                          >
+                            <span className="pdx-soldOutLeft">
+                              <span className="pdx-soldOutLabel">Stok habis</span>
+                              <span className="pdx-soldOutCount">{soldOutVariants.length} paket</span>
+                            </span>
+                            <span className="pdx-soldOutRight">
+                              <span>{soldOutOpen ? "Tutup" : "Lihat"}</span>
+                              <ChevronDown size={15} className="pdx-soldOutChevron" aria-hidden="true" />
+                            </span>
+                          </button>
+                          {soldOutOpen ? (
+                            <div id="pdx-soldout-list" className="pdx-soldOutList">
+                              {soldOutVariants.map(renderPackCard)}
+                            </div>
+                          ) : null}
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
 
               </section>
@@ -1373,11 +1577,88 @@ export default function ProductDetail() {
       variants={displayedVariants.length > 1 ? displayedVariants : variants}
       onSelect={(id) => {
         setCompareOpen(false);
+        setSelectedVariantId(id);
         nav({ search: `?paket=${encodeURIComponent(id)}` }, { replace: true, state: location.state });
       }}
       flashSaleMap={flashSaleMap}
       onClose={() => setCompareOpen(false)}
     />
+
+    {isPhone && typeof document !== "undefined" && (() => {
+      const activePass =
+        displayedVariants.find((v) => String(v.id) === String(selectedVariantId)) ||
+        displayedVariants[0];
+      if (!activePass) return null;
+      const activeOut = isKnownOutOfStock(activePass);
+      const activeDiscount = flashSaleMap.get(activePass.id);
+      const activePrice =
+        activeDiscount && activeDiscount > 0
+          ? Math.round(activePass.price_idr * (1 - activeDiscount / 100))
+          : activePass.price_idr;
+      const activePerDay = getPricePerDay(activePass, activePrice);
+      const activeName = packDisplayName(activePass, variants);
+      return createPortal(
+        <div className="pdx-passDock" role="region" aria-label="Beli paket terpilih">
+          <div className="pdx-passDockInner">
+            <div className="pdx-passDockInfo">
+              <div className="pdx-passDockName" title={`${activeName} · ${product.name}`}>
+                <span className="pdx-passDockProduct">{activeName}</span>
+                <span aria-hidden="true"> · </span>
+                <span>{product.name}</span>
+              </div>
+              <div className="pdx-passDockPriceRow">
+                <strong className="pdx-passDockPrice">{formatIDR(activePrice)}</strong>
+                {activeDiscount ? (
+                  <span className="pdx-flashBadge">−{activeDiscount}%</span>
+                ) : activePerDay ? (
+                  <span className="pdx-passDockPerDay">≈ {formatIDR(activePerDay)}/hr</span>
+                ) : null}
+              </div>
+            </div>
+
+            {activeOut ? (
+              <div className="pdx-passDockActions">
+                {adminWhatsAppUrl ? (
+                  <a
+                    className="pdx-passDockAdmin"
+                    href={adminWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <WhatsAppIcon size={15} />
+                    <span>Tanya Admin</span>
+                  </a>
+                ) : (
+                  <span className="pdx-passDockSoldOut">Stok habis</span>
+                )}
+              </div>
+            ) : (
+              <div className="pdx-passDockActions">
+                <button
+                  type="button"
+                  className="pdx-passDockCart"
+                  onClick={(e) => handleAdd(activePass, 1, e)}
+                  disabled={loading}
+                  aria-label={`Tambah ${activeName} ke keranjang`}
+                >
+                  <ShoppingCart size={18} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="pdx-passDockBuy"
+                  onClick={(e) => handleBuyVariant(activePass, 1, e)}
+                  disabled={loading}
+                >
+                  <span>{loading ? "Memuat…" : "Beli sekarang"}</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>,
+        document.body
+      );
+    })()}
 
     {activeTestimonial && createPortal(
       <div

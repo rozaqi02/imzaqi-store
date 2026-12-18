@@ -60,3 +60,5 @@
 @import "./css/mobile-store.css";
 /* Shared depth for the catalog, purchasing controls and navigation. */
 @import "./css/storefront-depth.css";
+/* Unified Neumorphic Depth pass across Home, Flash Sale and Product Detail. */
+@import "./css/storefront-neumorphic-upgrade.css";

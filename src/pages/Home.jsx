@@ -481,7 +481,15 @@ export default function Home() {
                         </div>
                       </div>
                       <span className="home-howCard-toggleHint" aria-hidden="true">
-                        {isOpen ? "Tutup detail ▲" : "Detail langkah ▼"}
+                        <span>{isOpen ? "Tutup detail" : "Detail langkah"}</span>
+                        <ChevronDown
+                          size={14}
+                          aria-hidden="true"
+                          style={{
+                            transform: isOpen ? "rotate(180deg)" : "none",
+                            transition: "transform 0.2s ease",
+                          }}
+                        />
                       </span>
                     </div>
                   </button>
@@ -543,7 +551,7 @@ export default function Home() {
                 <input
                   type="search"
                   className="input faq-searchInput"
-                  placeholder="Cari: QRIS, ID order, promo..."
+                  placeholder="Cari: QRIS, ID order, promo…"
                   value={faqQuery}
                   onChange={(e) => setFaqQuery(e.target.value)}
                   aria-label="Cari FAQ"

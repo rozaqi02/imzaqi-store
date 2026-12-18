@@ -86,7 +86,9 @@ export default function FlashSaleBanner({ products = [], compact = false, initia
   const chooseAdjacent = direction => setSelectedId(offers[(selectedIndex + direction + offers.length) % offers.length].id);
 
   if (compact) return (
-    <section className="fss-strip" aria-labelledby={titleId}>
+    <section className="fss-strip fss-ticketPass" aria-labelledby={titleId}>
+      <span className="fss-notch fss-notch--left" aria-hidden="true" />
+      <span className="fss-notch fss-notch--right" aria-hidden="true" />
       <div className="fss-main">
         <div
           className="fss-icon"

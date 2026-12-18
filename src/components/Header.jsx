@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Moon, Shield, SunMedium } from "lucide-react";
+import { ChevronLeft, Moon, Shield, SunMedium } from "lucide-react";
 import { isNavItemActive, SITE_DESKTOP_NAV } from "../lib/siteNav";
 import { prefetchRoute } from "../lib/routePrefetch";
 import { handleViewTransitionLinkClick } from "../lib/viewTransition";
@@ -74,6 +75,27 @@ export default function Header() {
     return window.location.pathname === "/";
   });
   const [pillStyle, setPillStyle] = useState({ left: 0, top: 0, width: 0, height: 0, opacity: 0 });
+  const [productMorph, setProductMorph] = useState(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const onProductMorph = (event) => {
+      const detail = event?.detail;
+      if (detail && detail.active && detail.name) {
+        setProductMorph(detail);
+      } else {
+        setProductMorph(null);
+      }
+    };
+    window.addEventListener("imzaqi:product-header-morph", onProductMorph);
+    return () => window.removeEventListener("imzaqi:product-header-morph", onProductMorph);
+  }, []);
+
+  useEffect(() => {
+    if (!location.pathname.startsWith("/produk/") || location.pathname.length <= "/produk/".length) {
+      setProductMorph(null);
+    }
+  }, [location.pathname]);
 
   const updatePill = useCallback(() => {
     const nav = navRef.current;
@@ -199,12 +221,47 @@ export default function Header() {
     <>
       <header
         ref={headerRef}
-        className={`header is-shrunk${isHome ? "" : " header--store"}${overDarkHero ? " is-over-dark-hero" : ""}`}
+        className={`header is-shrunk${isHome ? "" : " header--store"}${overDarkHero ? " is-over-dark-hero" : ""}${productMorph ? " is-product-morph" : ""}`}
       >
         <PromoTicker />
         <div className="container header-inner">
+          {productMorph ? (
+            <>
+              <button
+                type="button"
+                className="header-morphBack"
+                onClick={() => {
+                  if (typeof productMorph.onBack === "function") productMorph.onBack();
+                  else navigate("/produk");
+                }}
+                aria-label="Kembali ke katalog"
+              >
+                <ChevronLeft size={20} strokeWidth={2.4} aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="header-morphProduct"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                aria-label={`${productMorph.name} — gulir ke atas`}
+              >
+                <span className="header-morphIcon" aria-hidden="true">
+                  {productMorph.icon ? (
+                    <img src={productMorph.icon} alt="" decoding="async" />
+                  ) : (
+                    <span>{String(productMorph.name || "P").slice(0, 1).toUpperCase()}</span>
+                  )}
+                </span>
+                <span className="header-morphText">
+                  <strong className="header-morphName">{productMorph.name}</strong>
+                  <span className="header-morphBrand">imzaqi.store</span>
+                </span>
+              </button>
+            </>
+          ) : null}
+
           <Link to="/" className="brand" aria-label="Beranda Imzaqi Store">
-            <StoreLogo className="brand-img" width="36" height="36" />
+            <StoreLogo className="brand-img" alt="" />
           </Link>
 
           {!isCompactNav ? (
@@ -272,7 +329,15 @@ export default function Header() {
           </div>
         </div>
       </header>
-
+      {!isOnAdminRoute && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className={`viewport-edgeScrim viewport-edgeScrim--bottom${overDarkHero ? " is-over-dark-hero" : ""}`}
+              aria-hidden="true"
+            />,
+            document.body
+          )
+        : null}
     </>
   );
 }

@@ -4,10 +4,12 @@ import {
   Bot,
   Film,
   GraduationCap,
+  LayoutGrid,
   Music4,
   Palette,
   Sparkles,
   Smartphone,
+  Tv,
 } from "lucide-react";
 
 export const PRODUCT_CATEGORIES = [
@@ -21,11 +23,36 @@ export const PRODUCT_CATEGORIES = [
   { key: "other", label: "Lainnya", icon: Sparkles },
 ];
 
-/** Storefront catalog pills - only two shop lines */
+/** Storefront catalog pills - two shop lines (used in filter sheet & sidebar) */
 export const CATALOG_LINE_FILTERS = [
   { key: "app_premium", label: "App Premium", icon: Smartphone },
   { key: "academic", label: "Jasa Akademik", icon: BookOpen },
 ];
+
+/** Student-intent quick filter rail for Katalog (mahasiswa mental model) */
+export const STUDENT_INTENT_FILTERS = [
+  { key: "all", label: "Semua", icon: LayoutGrid },
+  { key: "ai_tugas", label: "AI & Tugas", icon: Bot },
+  { key: "hiburan", label: "Nonton & Musik", icon: Tv },
+  { key: "desain", label: "Desain", icon: Palette },
+  { key: "academic", label: "Akademik", icon: BookOpen },
+];
+
+const INTENT_CATEGORY_MAP = {
+  ai_tugas: ["ai", "tools", "learning"],
+  hiburan: ["streaming", "music"],
+  desain: ["design"],
+};
+
+export function getCatalogFilterLabel(key) {
+  const k = String(key || "").trim().toLowerCase();
+  return (
+    STUDENT_INTENT_FILTERS.find((item) => item.key === k)?.label ||
+    CATALOG_LINE_FILTERS.find((item) => item.key === k)?.label ||
+    PRODUCT_CATEGORIES.find((item) => item.key === k)?.label ||
+    key
+  );
+}
 
 function inferCategoryFromName(name) {
   const n = String(name || "").toLowerCase();
@@ -128,10 +155,21 @@ export function matchesCatalogLineFilters(product, cats = []) {
   if (!Array.isArray(cats) || cats.length === 0) return true;
   const line = resolveCatalogLine(product);
   const fine = resolveProductCategory(product).key;
+  const lowerName = String(product?.name || "").toLowerCase();
 
   return cats.some((key) => {
     const k = String(key || "").toLowerCase();
+    if (k === "all") return true;
     if (k === "app_premium" || k === "academic") return k === line;
+    if (k === "desain") {
+      return (
+        line === "app_premium" &&
+        (fine === "design" || /capcut|alight|canva|figma|adobe|photoshop|illustrator|lightroom/.test(lowerName))
+      );
+    }
+    if (INTENT_CATEGORY_MAP[k]) {
+      return line === "app_premium" && INTENT_CATEGORY_MAP[k].includes(fine);
+    }
     return line === "app_premium" && fine === k;
   });
 }

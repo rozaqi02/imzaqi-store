@@ -24,9 +24,12 @@ const ICONS = {
   "/testimoni": MessageSquareQuote,
 };
 
-function isBottomNavHidden(pathname) {
+function isBottomNavHidden(pathname, isPhone = false) {
   if (isFunnelPath(pathname)) return true;
   if (pathname.startsWith("/admin")) return true;
+  if (isPhone && pathname.startsWith("/produk/") && pathname.length > "/produk/".length) {
+    return true;
+  }
   return false;
 }
 
@@ -49,7 +52,7 @@ export default function BottomNav() {
   });
   const navRef = useRef(null);
   const isHome = location.pathname === "/";
-  const hidden = !showBottomNav || isBottomNavHidden(location.pathname);
+  const hidden = !showBottomNav || isBottomNavHidden(location.pathname, isPhone);
   const activeIndex = useMemo(
     () => SITE_BOTTOM_NAV.findIndex((item) => isNavItemActive(location.pathname, item.to)),
     [location.pathname]

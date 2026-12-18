@@ -8,53 +8,10 @@ import { ORDER_PROCESSING_ESTIMATE } from "../lib/storefrontService";
 import { prefetchRoute } from "../lib/routePrefetch";
 import { handleViewTransitionLinkClick } from "../lib/viewTransition";
 
-function TrophyOneBadge() {
+function RankOneBadge() {
   return (
-    <span className="home-rankTrophy" aria-hidden="true">
-      <svg viewBox="0 0 44 44" width="44" height="44" fill="none">
-        <defs>
-          <linearGradient id="imzTrophyCup" x1="10" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#fde047" />
-            <stop offset="50%" stopColor="#f59e0b" />
-            <stop offset="100%" stopColor="#b45309" />
-          </linearGradient>
-          <linearGradient id="imzTrophyStem" x1="16" y1="28" x2="28" y2="39" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#f59e0b" />
-            <stop offset="100%" stopColor="#92400e" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M13 10H8.5C7.12 10 6 11.12 6 12.5V15.5C6 18.26 8.24 20.5 11 20.5H13.5"
-          stroke="#f59e0b"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M31 10H35.5C36.88 10 38 11.12 38 12.5V15.5C38 18.26 35.76 20.5 33 20.5H30.5"
-          stroke="#f59e0b"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M12.5 7.5H31.5V17.5C31.5 23.02 27.25 27.5 22 27.5C16.75 27.5 12.5 23.02 12.5 17.5V7.5Z"
-          fill="url(#imzTrophyCup)"
-          stroke="#fef08a"
-          strokeWidth="1.2"
-        />
-        <path d="M19.5 27.5H24.5V33H19.5V27.5Z" fill="url(#imzTrophyStem)" />
-        <rect x="14" y="33" width="16" height="4.5" rx="2.25" fill="url(#imzTrophyStem)" stroke="#fde68a" strokeWidth="0.9" />
-        <text
-          x="22"
-          y="20.2"
-          textAnchor="middle"
-          fill="#451a03"
-          fontSize="11.5"
-          fontWeight="900"
-          fontFamily="var(--font-mono, monospace)"
-        >
-          #1
-        </text>
-      </svg>
+    <span className="home-rankNum home-rankNum--one" aria-hidden="true">
+      #1
     </span>
   );
 }
@@ -129,7 +86,7 @@ export default function ProductTile({ product, rank, ranked = false, layout = "l
         {ranked && rank ? (
           <div className="home-rankSlot">
             {rank === 1 ? (
-              <TrophyOneBadge />
+              <RankOneBadge />
             ) : (
               <span className="home-rankNum" aria-hidden="true">#{rank}</span>
             )}

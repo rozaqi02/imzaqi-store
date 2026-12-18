@@ -70,26 +70,28 @@ const desktopDrawerVariants = {
   },
 };
 
+const mobileBackdropVariants = {
+  hidden:  { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } },
+  exit:    { opacity: 0, transition: { duration: 0.18, ease: [0.32, 0.72, 0, 1] } },
+};
+
 const mobileDrawerVariants = {
-  hidden:  { y: "100%", opacity: 0.72, scale: 0.992 },
+  hidden:  { y: "100%", opacity: 0.88 },
   visible: {
     y: 0,
     opacity: 1,
-    scale: 1,
     transition: {
-      y: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-      opacity: { duration: 0.3, ease: "easeOut" },
-      scale: { duration: 0.52, ease: [0.22, 1, 0.36, 1] },
+      y: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+      opacity: { duration: 0.16, ease: "easeOut" },
     },
   },
   exit: {
     y: "100%",
-    opacity: 0.68,
-    scale: 0.994,
+    opacity: 0.85,
     transition: {
-      y: { duration: 0.46, ease: [0.32, 0.72, 0, 1] },
-      opacity: { duration: 0.34, ease: "easeIn" },
-      scale: { duration: 0.38, ease: "easeInOut" },
+      y: { duration: 0.2, ease: [0.32, 0.72, 0, 1] },
+      opacity: { duration: 0.16, ease: "easeIn" },
     },
   },
 };
@@ -255,10 +257,10 @@ export default function Checkout() {
       }
 
       nav("/", { replace: true });
-    }, isMotionOff ? 100 : 460);
+    }, isMotionOff ? 100 : isMobileSheet ? 210 : 460);
 
     return () => window.clearTimeout(timer);
-  }, [backgroundLocation, closing, isMotionOff, nav]);
+  }, [backgroundLocation, closing, isMobileSheet, isMotionOff, nav]);
 
   async function onApplyPromo() {
     const raw = String(code || "").trim();
@@ -790,6 +792,8 @@ export default function Checkout() {
         visible: { opacity: 1, transition: { duration: 0.1 } },
         exit: { opacity: 0, transition: { duration: 0.1 } },
       }
+    : isMobileSheet
+    ? mobileBackdropVariants
     : backdropVariants;
 
   const drawerClass = isMobileSheet

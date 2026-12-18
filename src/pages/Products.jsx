@@ -31,7 +31,9 @@ import { formatIDR, getCatalogPriceRange, getProductIconTone, formatCatalogPlanS
 import { buildStoreInsights } from "../lib/storeInsights";
 import {
   CATALOG_LINE_FILTERS,
+  STUDENT_INTENT_FILTERS,
   countCatalogLines,
+  getCatalogFilterLabel,
   matchesCatalogLineFilters,
   resolveCatalogLine,
 } from "../lib/productCategories";
@@ -49,8 +51,6 @@ import {
   isCatalogProductLink,
   slugFromCatalogProductLink,
 } from "../hooks/useScrollMemory";
-
-const CATEGORIES = CATALOG_LINE_FILTERS;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // "Produk baru" = ditambahkan dalam N hari terakhir.
@@ -87,10 +87,6 @@ function CatalogSort({ value, onChange, inSheet = false }) {
       <span className="catalog-sortArrow" aria-hidden="true"><ChevronDown size={14} /></span>
     </div>
   );
-}
-
-function inferCategory(product) {
-  return resolveCatalogLine(product);
 }
 
 function clamp(n, min, max) {
@@ -200,7 +196,7 @@ function FilterPanel({
             <span className="catalog-filterLabel">Kategori</span>
           </header>
           <div className="catalog-chipGrid">
-            {CATEGORIES.map((category) => {
+            {CATALOG_LINE_FILTERS.map((category) => {
               const Icon = category.icon;
               const active = cats.includes(category.key);
               const count = categoryCounts[category.key] || 0;
@@ -605,7 +601,7 @@ export default function Products() {
         _maxPrice: priceRange.maxPrice,
         _stock: totalStock ?? 0,
         _sold: vars.reduce((sum, variant) => sum + Number(variant?.sold_count || 0), 0),
-        _category: inferCategory(product),
+        _category: resolveCatalogLine(product),
         _createdAtTs: toTime(product?.created_at),
         _latestRestockTs: latestRestockTs,
       };
@@ -700,16 +696,6 @@ export default function Products() {
   function setSoloCategory(key) {
     setCats((prev) => (prev.length === 1 && prev[0] === key ? [] : [key]));
   }
-
-  const applyBudgetCap = useCallback((cap) => {
-    if (priceBounds.max <= 0) return;
-    const nextBounds = {
-      min: priceBounds.min,
-      max: Math.max(priceBounds.min, Math.min(priceBounds.max, cap)),
-    };
-    setPrice(nextBounds);
-    setLocalPrice(nextBounds);
-  }, [priceBounds.max, priceBounds.min]);
 
   function resetFilters() {
     setQuery("");
@@ -831,31 +817,26 @@ export default function Products() {
     () => countCatalogLines((products || []).filter((p) => p?.is_active !== false)),
     [products]
   );
-  const freshnessCounts = useMemo(() => {
-    const now = Date.now();
-    const newCutoff = now - NEW_PRODUCT_DAYS * DAY_MS;
-    const restockCutoff = now - RESTOCK_DAYS * DAY_MS;
-    const active = (enriched || []).filter((item) => item?.is_active !== false);
-    return {
-      newProducts: active.filter((item) => Number(item?._createdAtTs || 0) >= newCutoff).length,
-      restocked: active.filter((item) => item._latestRestockTs >= restockCutoff).length,
-    };
-  }, [enriched]);
   const quickFilters = useMemo(
     () =>
-      CATALOG_LINE_FILTERS.map((line) => {
-        const Icon = line.icon;
-        const count = catalogLineCounts[line.key] || 0;
+      STUDENT_INTENT_FILTERS.map((intent) => {
+        const Icon = intent.icon;
+        const isAll = intent.key === "all";
+        const active = isAll
+          ? cats.length === 0
+          : cats.length === 1 && cats[0] === intent.key;
         return {
-          key: line.key,
-          label: line.label,
-          count,
+          key: intent.key,
+          label: intent.label,
           Icon,
-          active: cats.length === 1 && cats[0] === line.key,
-          onClick: () => setSoloCategory(line.key),
+          active,
+          onClick: () => {
+            if (isAll) setCats([]);
+            else setSoloCategory(intent.key);
+          },
         };
       }),
-    [cats, catalogLineCounts]
+    [cats]
   );
 
   const activeSummaryTags = useMemo(() => {
@@ -863,13 +844,13 @@ export default function Products() {
     const trimmedQuery = String(query || "").trim();
 
     if (trimmedQuery) {
-      const queryPreview = trimmedQuery.length > 20 ? `${trimmedQuery.slice(0, 20).trimEnd()}...` : trimmedQuery;
+      const queryPreview = trimmedQuery.length > 20 ? `${trimmedQuery.slice(0, 20).trimEnd()}…` : trimmedQuery;
       tags.push({ key: "query", label: `Cari: "${queryPreview}"`, onRemove: () => setQuery("") });
     }
 
     if (cats.length) {
       const categoryLabels = cats
-        .map((key) => CATEGORIES.find((item) => item.key === key)?.label || key)
+        .map((key) => getCatalogFilterLabel(key))
         .filter(Boolean);
       if (categoryLabels.length <= 2) {
         tags.push({ key: "categories", label: `Kategori: ${categoryLabels.join(", ")}`, onRemove: () => setCats([]) });
@@ -1126,21 +1107,18 @@ export default function Products() {
           </CatalogFilterSidebar>
 
           <div className="catalog-content">
-            <div className="catalog-quickFilters" aria-label="Kategori toko">
-              <button type="button" className={`catalog-quickChip catalog-quickChip--stockToggle${inStockOnly ? " active" : ""}`} aria-pressed={inStockOnly} onClick={() => setInStockOnly(value => !value)}>
-                <PackageCheck size={18} aria-hidden="true" /> Tersedia
-              </button>
+            <div className="catalog-quickFilters catalog-intentRail" role="group" aria-label="Kategori cepat">
               {quickFilters.map((item) => {
                 const Icon = item.Icon;
                 return (
                   <button
                     key={item.key}
                     type="button"
-                    className={`catalog-quickChip${item.active ? " active" : ""}`}
+                    className={`catalog-quickChip catalog-intentChip${item.active ? " active" : ""}`}
                     onClick={item.onClick}
                     aria-pressed={item.active}
                   >
-                    {Icon ? <Icon size={18} aria-hidden="true" /> : null}
+                    {Icon ? <Icon size={15} strokeWidth={2.2} aria-hidden="true" /> : null}
                     <span>{item.label}</span>
                   </button>
                 );
@@ -1153,7 +1131,7 @@ export default function Products() {
               <div className={`catalog-contentMeta${isFiltering ? " is-filtering" : ""}`}>
                 <strong>
                   {loading ? (
-                    "..."
+                    "…"
                   ) : (
                     filtered.length.toLocaleString("id-ID")
                   )}
@@ -1337,7 +1315,7 @@ export default function Products() {
                     Reset
                   </button>
                   <button type="button" className="btn catalog-sheetApply" onClick={closeFilters}>
-                    {loading ? "Memuat..." : `Lihat ${filtered.length} produk`}
+                    {loading ? "Memuat…" : `Lihat ${filtered.length} produk`}
                   </button>
                 </div>
               </div>
@@ -1438,8 +1416,8 @@ const ProductCardMemo = memo(function ProductCard({ product, view, location, nav
 
         <div className="catalog-cardMeta">
           <span>
-            <Layers3 size={13} />
-            <span>{product._vars?.length || 0} varian</span>
+            <Layers3 size={12} aria-hidden="true" />
+            <span>{product._vars?.length || 0} paket</span>
           </span>
         </div>
       </div>
