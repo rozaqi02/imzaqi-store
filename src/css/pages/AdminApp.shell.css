@@ -2213,9 +2213,6 @@ html[data-theme="light"] .admin-page .admin-priorityBoard {
 }
 
 /* FlowAssist + legacy topbar off (toolbar is enough) */
-.admin-page .admin-flowAssist {
-  display: none !important;
-}
 
 .admin-page.admin-page--app .admin-topbar {
   display: none !important;

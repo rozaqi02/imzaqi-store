@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Pesta Perayaan (sparkle_celebration)">
+  <title>Imzi Pesta Perayaan (sparkle_celebration)</title>
+  <defs>
+    <clipPath id="sc-body-clip">
+      <path d="M 250 156 C 186 158, 148 214, 148 286 C 148 356, 184 406, 254 406 C 324 406, 360 356, 354 284 C 348 212, 312 154, 250 156 Z"/>
+    </clipPath>
+    <clipPath id="sc-hat-clip">
+      <path d="M -52 14 L 0 -98 L 52 14 C 24 24, -24 24, -52 14 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5, 11.5)">
+    <!-- Strictly 4 crisp celebratory confetti pieces (balanced, zero tangents!) -->
+    <g id="confetti">
+      <!-- 1. Coral tilted capsule top-left -->
+      <rect x="64" y="114" width="26" height="14" rx="6" transform="rotate(-28 77 121)" fill="#FF6363" stroke="#17263C" stroke-width="8"/>
+      <!-- 2. Yellow circle bottom-left -->
+      <circle cx="84" cy="368" r="12" fill="#FFBF36" stroke="#17263C" stroke-width="8"/>
+      <!-- 3. Yellow diamond top-right (nudged clear of right arm!) -->
+      <path d="M 438 124 L 456 142 L 438 160 L 420 142 Z" fill="#FFBF36" stroke="#17263C" stroke-width="8"/>
+      <!-- 4. Coral little triangle confetti bottom-right -->
+      <path d="M 416 346 L 444 334 L 436 364 Z" fill="#FF6363" stroke="#17263C" stroke-width="8"/>
+    </g>
+
+    <!-- Both arms flung joyfully high in mid-air leap! -->
+    <g id="arms">
+      <path d="M 164 268 C 126 244, 98 212, 90 184 C 84 162, 108 148, 124 164 C 136 176, 146 196, 160 214"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 338 262 C 374 238, 404 206, 412 178 C 418 156, 394 142, 378 158 C 366 170, 356 190, 342 208"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Feet joyfully tucked/kicked outward mid-leap -->
+    <g id="feet">
+      <path d="M 192 384 C 166 406, 152 436, 174 448 C 194 458, 218 434, 224 398 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 314 384 C 340 406, 354 436, 332 448 C 312 458, 288 434, 282 398 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Body gently stretched upward in joyful jump (-3 deg tilt) -->
+    <g id="body" transform="rotate(-3 252 280)">
+      <path d="M 250 156 C 186 158, 148 214, 148 286 C 148 356, 184 406, 254 406 C 324 406, 360 356, 354 284 C 348 212, 312 154, 250 156 Z" fill="#00A66A"/>
+      <g clip-path="url(#sc-body-clip)">
+        <path d="M 224 152 L 348 182 L 336 206 L 214 172 Z" fill="#008755"/>
+      </g>
+      <path d="M 186 212 C 196 196, 210 184, 226 179" fill="none" stroke="#69E6AD" stroke-width="13.5"/>
+      <path d="M 250 156 C 186 158, 148 214, 148 286 C 148 356, 184 406, 254 406 C 324 406, 360 356, 354 284 C 348 212, 312 154, 250 156 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Face (joyful crescent eyes + cheerful compact open smile) -->
+    <g id="face" transform="rotate(-3 252 280)">
+      <path d="M 174 294 L 198 296" fill="none" stroke="#69E6AD" stroke-width="12.5"/>
+      <path d="M 310 296 L 334 294" fill="none" stroke="#69E6AD" stroke-width="12.5"/>
+      <path d="M 190 266 C 198 248, 218 248, 226 266" fill="none" stroke="#17263C" stroke-width="11"/>
+      <path d="M 278 266 C 286 248, 306 248, 314 266" fill="none" stroke="#17263C" stroke-width="11"/>
+      <path d="M 234 286 C 238 312, 268 312, 272 286 Z" fill="#17263C" stroke="#17263C" stroke-width="7"/>
+      <path d="M 244 298 C 250 304, 258 304, 262 298" fill="none" stroke="#FF6363" stroke-width="7"/>
+    </g>
+
+    <!-- Party Hat tilted precariously off-right as if almost slipping off -->
+    <g id="prop-party-hat" transform="translate(292, 152) rotate(24)">
+      <g clip-path="url(#sc-hat-clip)">
+        <rect x="-60" y="-110" width="120" height="140" fill="#FFBF36"/>
+        <rect x="-64" y="-34" width="128" height="32" fill="#FF6363"/>
+      </g>
+      <path d="M -52 14 L 0 -98 L 52 14 C 24 24, -24 24, -52 14 Z"
+        fill="none" stroke="#17263C" stroke-width="13.5"/>
+      <circle cx="0" cy="-104" r="18" fill="#FF6363" stroke="#17263C" stroke-width="12.5"/>
+    </g>
+  </g>
+</svg>

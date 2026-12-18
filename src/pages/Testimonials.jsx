@@ -8,10 +8,10 @@ import {
 } from "lucide-react";
 import { fetchTestimonials, peekActiveTestimonials } from "../lib/api";
 import { formatTestimonialDate } from "../lib/format";
-import { PRODUCT_CATEGORIES, resolveTestimonialCategory } from "../lib/productCategories";
+import { PRODUCT_CATEGORIES } from "../lib/productCategories";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useDialogA11y } from "../hooks/useDialogA11y";
-import { buildStoreInsights } from "../lib/storeInsights";
+import { enrichTestimonial, matchesReview, groupReviews, reviewLink } from "../lib/testimonials";
 import { warn } from "../lib/log";
 
 function ReviewImage({ src, alt, eager = false, isViewer = false }) {
@@ -56,67 +56,29 @@ function ReviewImage({ src, alt, eager = false, isViewer = false }) {
   );
 }
 
-function parseStructuredCaption(caption) {
-  const raw = String(caption || "").trim();
-  if (!raw) return {};
-  const result = {};
-  const ratingMatch = raw.match(/^\[([1-5])\/5\]\s*/);
-  let rest = raw;
-  if (ratingMatch) {
-    result.rating = Number(ratingMatch[1]);
-    rest = rest.slice(ratingMatch[0].length);
-  }
-  const adminMatch = rest.match(/^(.*)\s*·\s*Dari\s+([^(]+?)(?:\s*\(([^)]+)\))?\s*$/i);
-  if (adminMatch) {
-    result.cleanCaption = adminMatch[1].replace(/^["“]|["”]$/g, "").trim();
-    result.customerName = adminMatch[2].trim();
-    if (adminMatch[3]) result.productName = adminMatch[3].trim();
-    return result;
-  }
-  const reviewMatch = rest.match(/^"([^"]+)"\s*,\s*([^()]+?)(?:\s*\(#([A-Z0-9-]+)\))?\s*$/i);
-  if (reviewMatch) {
-    result.cleanCaption = reviewMatch[1].trim();
-    result.customerName = reviewMatch[2].trim();
-    return result;
-  }
-  return result;
-}
-
-function enrichTestimonial(item) {
-  if (!item || typeof item !== "object") return item;
-  const parsed = parseStructuredCaption(item.caption);
-  const productName = String(item.product_name || parsed.productName || "").trim();
-  const categoryMeta = resolveTestimonialCategory({
-    ...item,
-    product_name: productName,
-  });
-
-  return {
-    ...item,
-    display_caption: parsed.cleanCaption || String(item.caption || "").trim(),
-    product_name: productName,
-    customer_name: String(item.customer_name || parsed.customerName || "").trim(),
-    rating: Number(item.rating || parsed.rating || 0) || null,
-    category_meta: categoryMeta,
-    category_key: categoryMeta?.key || "uncategorized",
-    category_label: categoryMeta?.label || "",
-  };
-}
-
 export default function Testimonials() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialCategoryParam = String(searchParams.get("kategori") || "").trim().toLowerCase();
   const initialProductParam = String(searchParams.get("produk") || "").trim();
-  const hasValidInitialCategory =
+  const hasValidInitialCategory = !initialProductParam && !searchParams.has("produk_id") && (
     initialCategoryParam === "uncategorized" ||
-    PRODUCT_CATEGORIES.some((cat) => cat.key === initialCategoryParam);
+    PRODUCT_CATEGORIES.some((cat) => cat.key === initialCategoryParam)
+  );
 
   const [initial] = useState(peekActiveTestimonials);
   const [loading, setLoading] = useState(!initial);
   const [items, setItems] = useState(() => (initial || []).map(enrichTestimonial));
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
-  const [q, setQ] = useState(() => initialProductParam);
+  const productId = searchParams.get("produk_id");
+  const [q, setQ] = useState("");
+  const clearProduct = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("kategori");
+    next.delete("produk_id");
+    next.delete("produk");
+    setSearchParams(next, { replace: true });
+  };
   const [categoryFilter, setCategoryFilter] = useState(
     hasValidInitialCategory ? initialCategoryParam : "all"
   );
@@ -149,11 +111,14 @@ export default function Testimonials() {
     return () => { alive = false; };
   }, [initial, retry]);
 
-  const insights = useMemo(() => buildStoreInsights({ testimonials: items }), [items]);
+  const scoped = useMemo(() => {
+    if (!productId && !initialProductParam) return items;
+    return items.filter(item => matchesReview(item, { id: productId, name: initialProductParam }));
+  }, [items, productId, initialProductParam]);
 
   const categoryTabs = useMemo(() => {
     const counts = { uncategorized: 0 };
-    for (const item of items) {
+    for (const item of scoped) {
       if (item.category_key === "uncategorized") {
         counts.uncategorized += 1;
       } else {
@@ -171,12 +136,12 @@ export default function Testimonials() {
 
     if (activeCategories.length === 0) return [];
 
-    const tabs = [{ key: "all", label: "Semua", icon: null, count: items.length }, ...activeCategories];
+    const tabs = [{ key: "all", label: "Semua", icon: null, count: scoped.length }, ...activeCategories];
     if (counts.uncategorized > 0) {
       tabs.push({ key: "uncategorized", label: "Umum", icon: Tag, count: counts.uncategorized });
     }
     return tabs;
-  }, [items]);
+  }, [scoped]);
 
   useEffect(() => {
     if (
@@ -188,30 +153,41 @@ export default function Testimonials() {
     }
   }, [categoryTabs, categoryFilter]);
 
-  const filtered = useMemo(() => items.filter((item) => {
+  const filtered = useMemo(() => scoped.filter((item) => {
     if (categoryFilter !== "all" && item.category_key !== categoryFilter) return false;
     const searchable = `${item.product_name || ""} ${item.category_label || ""} ${item.customer_name || ""} ${item.caption || ""}`.toLowerCase();
     return !q.trim() || searchable.includes(q.trim().toLowerCase());
-  }), [items, q, categoryFilter]);
+  }), [scoped, q, categoryFilter]);
 
   const hasSearchableMeta = useMemo(
-    () => categoryTabs.length > 0 || insights.captionedTestimonialsCount > 0 || items.some((item) => Boolean(item.product_name)),
-    [categoryTabs.length, insights.captionedTestimonialsCount, items]
+    () => categoryTabs.length > 0 || items.some((item) => item.product_name || item.caption || item.customer_name),
+    [categoryTabs.length, items]
   );
 
   const verifiedStories = useMemo(
-    () => items.filter((item) => item.is_verified && item.caption?.trim()).slice(0, 3),
-    [items]
+    () => filtered.filter(item => !item.textOnly && item.is_verified && item.display_caption).slice(0, 3),
+    [filtered]
   );
 
-  const shown = filtered.slice(0, limit);
+  const albums = useMemo(() => {
+    if (productId || initialProductParam) return filtered.map(item => ({ item, count: 1 }));
+    return groupReviews(filtered);
+  }, [filtered, productId, initialProductParam]);
+  const shown = albums.slice(0, limit);
   const active = activeIdx >= 0 ? filtered[activeIdx] : null;
   const resetFilters = () => {
+    clearProduct();
     setQ("");
     setCategoryFilter("all");
   };
 
-  useEffect(() => { setLimit(9); setActiveIdx(-1); }, [categoryFilter, q]);
+  useEffect(() => {
+    if (productId || initialProductParam) {
+      document.querySelector(".reviews-hero")?.scrollIntoView?.({ block: "start" });
+    }
+  }, [productId, initialProductParam]);
+
+  useEffect(() => { setLimit(9); setActiveIdx(-1); }, [categoryFilter, q, initialProductParam, productId]);
   useDialogA11y({ open: Boolean(active), containerRef: dialogRef, onClose: closeViewer });
   useEffect(() => {
     if (!active) return undefined;
@@ -244,7 +220,7 @@ export default function Testimonials() {
         active.rating ? `Rating ${active.rating}/5` : "",
         active.customer_name,
         formatTestimonialDate(active.purchased_at),
-        active.display_caption && (active.product_name || active.category_label) ? active.display_caption : "",
+        !active.textOnly && active.display_caption && (active.product_name || active.category_label) ? active.display_caption : "",
       ].filter(Boolean)
     : [];
 
@@ -259,9 +235,15 @@ export default function Testimonials() {
                 {loading ? "Memuat galeri…" : error ? "Galeri belum tersedia" : `${filtered.length} testimoni`}
               </span>
             </div>
-            <p>Bukti transaksi dan pengalaman asli pembeli di Imzaqi Store.</p>
+            <p>Pilih produk untuk membaca pengalaman pembeli.</p>
           </div>
+          <img src="/mascots/sparkle_celebration.png" alt="" className="support-mascot" />
         </header>
+        {(productId || initialProductParam) && (
+          <button type="button" className="review-selection" onClick={resetFilters}>
+            {initialProductParam || scoped[0]?.product_name || "Produk pilihan"} <X size={15} /> Semua produk
+          </button>
+        )}
 
         {verifiedStories.length ? (
           <section className="reviews-verifiedStories" aria-labelledby="verified-stories-title">
@@ -305,7 +287,7 @@ export default function Testimonials() {
               </p>
             )}
 
-            {categoryTabs.length > 0 && (
+            {!productId && !initialProductParam && categoryTabs.length > 0 && (
               <div className="reviews-filters" role="group" aria-label="Filter kategori paket produk">
                 {categoryTabs.map((cat) => {
                   const Icon = cat.icon;
@@ -362,7 +344,7 @@ export default function Testimonials() {
           ) : (
             <>
               <div className="reviews-grid">
-                {shown.map((item, idx) => {
+                {shown.map(({ item, count }, idx) => {
                   const CategoryIcon = item.category_meta?.icon || null;
                   const cardTitle =
                     item.product_name ||
@@ -370,52 +352,62 @@ export default function Testimonials() {
                     item.display_caption ||
                     "Testimoni pelanggan";
                   const subtitleParts = [
-                    item.product_name || item.category_label ? item.display_caption : "",
+                    !item.textOnly && (item.product_name || item.category_label) ? item.display_caption : "",
                     item.customer_name,
                     formatTestimonialDate(item.purchased_at),
                   ].filter(Boolean);
                   const ariaLabel = `Buka testimoni ${idx + 1}${cardTitle !== "Testimoni pelanggan" ? `: ${cardTitle}` : ""}`;
 
                   return (
-                    <button
-                      className="reviews-card"
-                      type="button"
-                      key={item.id}
-                      onClick={() => setActiveIdx(idx)}
-                      aria-label={ariaLabel}
-                    >
-                      <span className="reviews-image">
-                        <ReviewImage
-                          key={item.image_url}
-                          src={item.image_url}
-                          alt={cardTitle !== "Testimoni pelanggan" ? `Testimoni ${cardTitle}` : `Screenshot testimoni ${idx + 1}`}
-                        />
-                        <span className="reviews-zoom" aria-hidden="true"><ZoomIn size={17} /></span>
-                      </span>
-                      <span className="reviews-cardCopy">
-                        <span className="reviews-cardLabel">
-                          <span className="reviews-cardBadge">
-                            {item.is_verified ? <BadgeCheck size={14} aria-hidden="true" /> : CategoryIcon ? <CategoryIcon size={13} aria-hidden="true" /> : null}
-                            <span>
-                              {item.category_label
-                                ? `${item.category_label.toUpperCase()}${item.rating ? ` · ${item.rating}/5` : ""}`
-                                : item.is_verified
-                                  ? `TERVERIFIKASI${item.rating ? ` · ${item.rating}/5` : ""}`
-                                  : `TESTIMONI ${String(idx + 1).padStart(2, "0")}${item.rating ? ` · ${item.rating}/5` : ""}`}
-                            </span>
-                          </span>
-                          <ArrowUpRight size={16} />
+                    <article className="review-album" key={item.id}>
+                      <button
+                        className="reviews-card"
+                        type="button"
+                        onClick={() => setActiveIdx(filtered.indexOf(item))}
+                        aria-label={ariaLabel}
+                      >
+                        <span className="reviews-image">
+                          {item.textOnly ? (
+                            <span className="review-textOnly">{item.rating} / 5 ★<span>{item.display_caption || "Penilaian pembeli"}</span></span>
+                          ) : <ReviewImage
+                            key={item.image_url}
+                            eager={idx < 3}
+                            src={item.image_url}
+                            alt={cardTitle !== "Testimoni pelanggan" ? `Testimoni ${cardTitle}` : `Screenshot testimoni ${idx + 1}`}
+                          />}
+                          <span className="reviews-zoom" aria-hidden="true"><ZoomIn size={17} /></span>
                         </span>
-                        <strong>{cardTitle}</strong>
-                        {subtitleParts.length ? <small>{subtitleParts.join(" · ")}</small> : null}
-                      </span>
-                    </button>
+                        <span className="reviews-cardCopy">
+                          <span className="reviews-cardLabel">
+                            <span className="reviews-cardBadge">
+                              {item.is_verified ? <BadgeCheck size={14} aria-hidden="true" /> : CategoryIcon ? <CategoryIcon size={13} aria-hidden="true" /> : null}
+                              <span>
+                                {item.category_label
+                                  ? `${item.category_label.toUpperCase()}${item.rating ? ` · ${item.rating}/5` : ""}`
+                                  : item.is_verified
+                                    ? `TERVERIFIKASI${item.rating ? ` · ${item.rating}/5` : ""}`
+                                    : `TESTIMONI ${String(idx + 1).padStart(2, "0")}${item.rating ? ` · ${item.rating}/5` : ""}`}
+                              </span>
+                            </span>
+                            <ArrowUpRight size={16} />
+                          </span>
+                          <strong>{cardTitle}</strong>
+                          {subtitleParts.length ? <small>{subtitleParts.join(" · ")}</small> : null}
+                        </span>
+                      </button>
+                      {count > 1 && (
+                        <Link className="review-albumLink" to={reviewLink(item.product_id, item.product_name)}
+                          onClick={() => { setQ(""); setCategoryFilter("all"); }}>
+                          Lihat {count} testimoni <ArrowUpRight size={15} />
+                        </Link>
+                      )}
+                    </article>
                   );
                 })}
               </div>
-              {shown.length < filtered.length && (
+              {shown.length < albums.length && (
                 <div className="reviews-more">
-                  <p>{shown.length} dari {filtered.length} testimoni</p>
+                  <p>{shown.length} dari {albums.length} {albums.length === filtered.length ? "testimoni" : "album"}</p>
                   <button
                     className="reviews-button reviews-button--secondary"
                     type="button"
@@ -455,13 +447,15 @@ export default function Testimonials() {
               </button>
             </div>
             <div className="reviews-viewerImage">
-              <ReviewImage
+              {active.textOnly ? (
+                <div className="review-textOnly">{active.rating} / 5 ★<span>{active.display_caption || "Penilaian pembeli"}</span></div>
+              ) : <ReviewImage
                 key={active.image_url}
                 src={active.image_url}
                 alt={activeHeadline !== "Testimoni pelanggan" ? `Testimoni ${activeHeadline}` : "Screenshot testimoni pelanggan"}
                 eager
                 isViewer
-              />
+              />}
             </div>
             <div className="reviews-viewerFoot">
               <div>

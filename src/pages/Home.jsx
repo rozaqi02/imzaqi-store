@@ -132,7 +132,6 @@ export default function Home() {
   const [loading, setLoading] = useState(() => readSeededProducts().length === 0);
   const [salesSummary, setSalesSummary] = useState(null);
   const [promos, setPromos] = useState([]);
-  const [settings, setSettings] = useState(null);
   const [flashSaleMap, setFlashSaleMap] = useState(() => new Map());
   const [error, setError] = useState("");
   
@@ -195,7 +194,6 @@ export default function Home() {
           fetchActiveFlashSales({ useCache: true }).catch(() => []),
         ]);
         if (!alive) return;
-        setSettings(settingsData || {});
         const nextFlash = new Map();
         (flashSales || []).forEach((sale) => {
           if (sale?.variant_id) nextFlash.set(sale.variant_id, sale.discount_percent);
@@ -341,7 +339,6 @@ export default function Home() {
                     ranked={hasSalesRanking}
                     layout="list"
                     disableTilt={true}
-                    disableFlip={true}
                     overrideSold={sold}
                     flashSaleMap={flashSaleMap}
                     eager={true}
@@ -383,7 +380,6 @@ export default function Home() {
                       layout="list"
                       disableTilt={true}
                       flashSaleMap={flashSaleMap}
-                      disableFlip={true}
                       eager={true}
                     />
                   </div>
@@ -592,4 +588,3 @@ export default function Home() {
     </div>
   );
 }
-

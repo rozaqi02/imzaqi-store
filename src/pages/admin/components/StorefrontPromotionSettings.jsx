@@ -3,7 +3,7 @@ import { Bell, BookOpen, Check, CircleHelp, LoaderCircle, Megaphone, Monitor, Sa
 import { useToast } from "../../../context/ToastContext";
 import { upsertSetting } from "../../../lib/api";
 import { isAcademicProduct, resolveProductCategory } from "../../../lib/productCategories";
-import { BANNER_COLORS, BANNER_GRAPHICS, BANNER_ICONS, BANNER_LINK_STYLES, BANNER_STYLES, BANNER_TYPES, normalizePromotion, productPromotionCopy, readyFlashPromotions, resolveBannerCopy, resolvePromotionCopy, validatePromotion } from "../../../lib/storefrontPromotions";
+import { BANNER_COLORS, BANNER_GRAPHICS, BANNER_ICONS, BANNER_LINK_STYLES, BANNER_STYLES, BANNER_TYPES, PROMOTION_DEFAULTS, normalizePromotion, productPromotionCopy, readyFlashPromotions, resolveBannerCopy, resolvePromotionCopy, validatePromotion } from "../../../lib/storefrontPromotions";
 import BannerGraphic from "../../../components/BannerGraphic";
 import { MASCOTS_ENABLED } from "../../../lib/featureFlags";
 import AdminPicker from "./AdminPicker";
@@ -114,7 +114,6 @@ export default function StorefrontPromotionSettings({ settings = {}, products = 
   const active = useMemo(() => products.filter(p => p.is_active !== false), [products]);
   const productOptions = useMemo(() => active.map(p => ({ value: String(p.id), label: p.name, icon: p.icon_url, description: resolveProductCategory(p).label })), [active]);
   const popupProduct = active.find(p => String(p.id) === popup.draft.product_id);
-  const bannerProduct = active.find(p => String(p.id) === banner.draft.product_id);
   const popupCopy = resolvePromotionCopy(popup.draft, popupProduct), bannerCopy = resolveBannerCopy(banner.draft, products, flashSales, now);
   const popupErrors = validatePromotion("new_product_popup", popup.draft, products);
   const serviceErrors = validatePromotion("service_banner", serviceBanner.draft, products);
@@ -183,7 +182,7 @@ export default function StorefrontPromotionSettings({ settings = {}, products = 
       <ChannelHeader icon={ShieldCheck} title="Banner info layanan" subtitle="Informasi garansi, kecepatan proses, atau metode pembayaran (banner info layanan toko)." editor={serviceBanner} label="banner info layanan"/>
       <div className="sps-editorLayout"><div className="sps-editor">
         <div className="sps-step"><span>1</span><h4>Tulis pesan informasi</h4></div>
-        <TextField label="Pesan banner" field="text" editor={serviceBanner} placeholder="Proses 5–30 menit · Garansi replace · Checkout QRIS" hint="Pesan ringkas yang menginfokan layanan toko ke pelanggan." error={serviceErrors.text} maxLength={160}/>
+        <TextField label="Pesan banner" field="text" editor={serviceBanner} placeholder={PROMOTION_DEFAULTS.service_banner.text} hint="Pesan ringkas yang menginfokan layanan toko ke pelanggan." error={serviceErrors.text} maxLength={160}/>
 
         <div className="sps-step"><span>2</span><h4>Pilih gaya tampilan banner</h4></div>
         <div className="sps-styleChoices" role="group" aria-label="Gaya tampilan banner info layanan">
@@ -286,7 +285,7 @@ export default function StorefrontPromotionSettings({ settings = {}, products = 
           <TextField label="Tujuan saat banner diklik" field="link" editor={serviceBanner} placeholder="/produk" hint="Kosongkan untuk mengarah ke katalog (/produk)." error={serviceErrors.link} maxLength={500}/>
         </div></details>
         {serviceErrors.link && <p className="sps-error" role="alert">Tautan banner belum valid. Periksa bagian Sesuaikan label & tautan.</p>}
-      </div><aside className="sps-preview" aria-label="Pratinjau banner info layanan"><div className="sps-previewLabel">Pratinjau <span>{previewStatus(serviceBanner)}</span></div><div className="sps-bannerStage"><div className={`promo-ticker promo-ticker--service promo-ticker--color-${serviceBanner.draft.color || "green"} promo-ticker--style-${serviceBanner.draft.banner_style || "minimal_border"}`}><p className="promo-tickerItem"><BannerIcon name={serviceBanner.draft.icon} />{serviceBanner.draft.badge ? <span className="promo-tickerBadge">{serviceBanner.draft.badge}</span> : null}<span className={`promo-tickerLink promo-tickerLink--${serviceBanner.draft.link_style || "underline"}`}>{serviceBanner.draft.text || "Proses 5–30 menit · Garansi replace · Checkout QRIS"}</span><BannerGraphic name={serviceBanner.draft.graphic || "shield_star"} height={20} /></p><span className="sps-previewClose" aria-hidden="true"><X size={14} strokeWidth={2.4}/></span></div><div className="sps-navbarSample"><strong>IMZAQI STORE</strong><span>Beranda · Katalog</span></div><div className="sps-pageSample"><span/><span/><span/></div></div><p>{serviceBanner.draft.enabled ? <>Pelanggan dapat menutup banner. Klik pada pesannya akan membuka <strong>{serviceBanner.draft.link || "/produk"}</strong>.</> : "Banner ini nonaktif dan tidak akan ditampilkan di toko."}</p></aside></div>
+      </div><aside className="sps-preview" aria-label="Pratinjau banner info layanan"><div className="sps-previewLabel">Pratinjau <span>{previewStatus(serviceBanner)}</span></div><div className="sps-bannerStage"><div className={`promo-ticker promo-ticker--service promo-ticker--color-${serviceBanner.draft.color || "green"} promo-ticker--style-${serviceBanner.draft.banner_style || "minimal_border"}`}><p className="promo-tickerItem"><BannerIcon name={serviceBanner.draft.icon} />{serviceBanner.draft.badge ? <span className="promo-tickerBadge">{serviceBanner.draft.badge}</span> : null}<span className={`promo-tickerLink promo-tickerLink--${serviceBanner.draft.link_style || "underline"}`}>{serviceBanner.draft.text || PROMOTION_DEFAULTS.service_banner.text}</span><BannerGraphic name={serviceBanner.draft.graphic || "shield_star"} height={20} /></p><span className="sps-previewClose" aria-hidden="true"><X size={14} strokeWidth={2.4}/></span></div><div className="sps-navbarSample"><strong>IMZAQI STORE</strong><span>Beranda · Katalog</span></div><div className="sps-pageSample"><span/><span/><span/></div></div><p>{serviceBanner.draft.enabled ? <>Pelanggan dapat menutup banner. Klik pada pesannya akan membuka <strong>{serviceBanner.draft.link || "/produk"}</strong>.</> : "Banner ini nonaktif dan tidak akan ditampilkan di toko."}</p></aside></div>
       <SaveRow editor={serviceBanner} name="banner info layanan" invalid={Object.keys(serviceErrors).length > 0}/>
     </article>
 

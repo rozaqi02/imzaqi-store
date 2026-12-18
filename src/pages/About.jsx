@@ -1,25 +1,27 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Clock, MessageCircle, QrCode, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, Clock, MessageCircle, QrCode, ShieldCheck, Zap } from "lucide-react";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { STORE_WHATSAPP } from "../lib/productCategories";
+import { ORDER_PROCESSING_ESTIMATE, ORDER_PROCESSING_NOTE, SUPPORT_HOURS } from "../lib/storefrontService";
+import BannerGraphic from "../components/BannerGraphic";
 import "../css/pages/About.css";
 
 const PILLARS = [
   {
     icon: Zap,
-    title: "Proses Cepat 5–15 Menit",
-    desc: "Pesanan yang sudah dibayar via QRIS dan dilaporkan langsung masuk antrean admin saat jam operasional.",
+    title: `Estimasi Proses ${ORDER_PROCESSING_ESTIMATE}`,
+    desc: ORDER_PROCESSING_NOTE,
   },
   {
     icon: ShieldCheck,
-    title: "Garansi Resmi Sesuai Paket",
-    desc: "Setiap varian mencantumkan durasi, ketentuan penggunaan, dan cakupan garansi secara transparan sebelum checkout.",
+    title: "Garansi Sesuai Paket",
+    desc: "Cek masa aktif dan keterangan garansi pada paket sebelum memesan.",
   },
   {
     icon: QrCode,
-    title: "QRIS & Pelacakan Real-Time",
-    desc: "Kode pesanan dan ID transaksi tercatat rapi supaya kamu bisa memantau status kapan saja dari halaman Status.",
+    title: "Pembayaran dan Status Pesanan",
+    desc: "Bayar lewat QRIS, konfirmasikan pembayaran, lalu simpan ID untuk melacak pesanan.",
   },
 ];
 
@@ -35,22 +37,26 @@ export default function About() {
     <div className="about-page">
       <div className="container about-shell">
         <header className="about-hero">
-          <span className="about-kicker">
-            <Sparkles size={13} aria-hidden="true" /> Profil Toko Resmi
-          </span>
-          <h1 className="about-title">Akses aplikasi premium & layanan digital ramah pelajar.</h1>
-          <p className="about-sub">
-            imzaqi.store dikelola langsung dengan standar layanan yang jelas: harga jujur tanpa biaya tersembunyi,
-            instruksi aktivasi terstruktur, dan dukungan garansi sesuai paket yang kamu pilih.
-          </p>
-          <div className="about-actions">
-            <Link className="btn btn-primary" to="/produk">
-              Lihat Katalog <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-            <Link className="btn btn-ghost" to="/faq">
-              Baca FAQ & Garansi
-            </Link>
+          <div className="about-heroCopy">
+            <h1 className="about-title">Tentang Imzaqi Store</h1>
+            <p className="about-sub">
+              Imzaqi Store menyediakan langganan aplikasi dan jasa akademik. Cek pilihan paket dan garansinya di katalog.
+            </p>
+            <div className="about-actions">
+              <Link className="btn btn-primary" to="/produk">
+                Lihat Katalog <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              <Link className="btn btn-ghost" to="/faq">
+                Baca FAQ & Garansi
+              </Link>
+            </div>
           </div>
+          <BannerGraphic
+            name="imzaqi_mascot_wave"
+            alwaysVisible
+            height={null}
+            className="support-mascot about-heroMascot"
+          />
         </header>
 
         <section className="about-grid" aria-label="Standar layanan">
@@ -71,11 +77,11 @@ export default function About() {
         <section className="about-slaPanel" aria-label="Jam operasional dan kontak">
           <div className="about-slaCopy">
             <strong>Jam Operasional & Verifikasi Pembayaran</strong>
-            <span>Order masuk di luar jam layanan tetap aman tersimpan dan diproses di antrean paling awal.</span>
+            <span>Pesanan di luar jam layanan diproses saat admin kembali bertugas.</span>
           </div>
           <div className="about-slaMeta">
             <span className="about-metaPill">
-              <Clock size={14} aria-hidden="true" /> 08.00 – 22.00 WIB
+              <Clock size={14} aria-hidden="true" /> {SUPPORT_HOURS}
             </span>
             <a className="btn btn-ghost" href={waUrl} target="_blank" rel="noreferrer">
               <MessageCircle size={15} aria-hidden="true" /> Hubungi Admin

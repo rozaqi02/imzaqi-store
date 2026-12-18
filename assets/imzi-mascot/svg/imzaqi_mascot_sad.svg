@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Duduk Sedih (imzaqi_mascot_sad)">
+  <title>Imzi Duduk Sedih (imzaqi_mascot_sad)</title>
+  <defs>
+    <clipPath id="isad-body-clip">
+      <path d="M 252 146 C 178 148, 130 208, 124 286 C 118 362, 166 416, 258 416 C 348 416, 394 364, 388 288 C 382 210, 326 144, 252 146 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(256, 256) scale(1.120) translate(-255.5, -294.0)">
+    <g id="body">
+      <path d="M 252 146 C 178 148, 130 208, 124 286 C 118 362, 166 416, 258 416 C 348 416, 394 364, 388 288 C 382 210, 326 144, 252 146 Z" fill="#00A66A"/>
+      <!-- Tight flat overlap shadow strictly beneath clasped hands & sitting base -->
+      <g clip-path="url(#isad-body-clip)">
+        <path d="M 164 368 C 206 378, 306 378, 348 368 L 358 424 L 154 424 Z" fill="#008755"/>
+      </g>
+      <path d="M 180 198 C 192 182, 208 170, 226 165" fill="none" stroke="#69E6AD" stroke-width="14"/>
+      <path d="M 252 146 C 178 148, 130 208, 124 286 C 118 362, 166 416, 258 416 C 348 416, 394 364, 388 288 C 382 210, 326 144, 252 146 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <g id="feet">
+      <path d="M 152 386 C 148 420, 178 448, 214 442 C 234 438, 236 412, 214 394 C 198 380, 174 376, 152 386 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 360 386 C 364 420, 334 448, 298 442 C 278 438, 276 412, 298 394 C 314 380, 338 376, 360 386 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <g id="arms-together">
+      <path d="M 152 320 C 160 358, 196 382, 236 378 C 250 376, 254 354, 240 344 C 222 332, 198 330, 182 314"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 360 320 C 352 358, 316 382, 276 378 C 262 376, 258 354, 272 344 C 290 332, 314 330, 330 314"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <g id="face">
+      <path d="M 162 280 L 186 284" fill="none" stroke="#69E6AD" stroke-width="12.5"/>
+      <path d="M 326 284 L 350 280" fill="none" stroke="#69E6AD" stroke-width="12.5"/>
+      <path d="M 192 256 C 202 268, 222 268, 230 258" fill="none" stroke="#17263C" stroke-width="11"/>
+      <path d="M 282 258 C 290 268, 310 268, 320 256" fill="none" stroke="#17263C" stroke-width="11"/>
+      <path d="M 196 234 C 206 230, 216 226, 224 220" fill="none" stroke="#17263C" stroke-width="9"/>
+      <path d="M 316 234 C 306 230, 296 226, 288 220" fill="none" stroke="#17263C" stroke-width="9"/>
+      <path d="M 244 288 C 252 278, 266 278, 274 288" fill="none" stroke="#17263C" stroke-width="10"/>
+    </g>
+  </g>
+</svg>

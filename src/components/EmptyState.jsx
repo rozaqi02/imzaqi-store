@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import BannerGraphic from "./BannerGraphic";
-import { MASCOTS_ENABLED } from "../lib/featureFlags";
 
 export default function EmptyState({
   title,
@@ -14,15 +13,13 @@ export default function EmptyState({
 }) {
   // Support mascot, string icons, and React elements (e.g. lucide icons)
   const isElement = React.isValidElement(icon);
-  // Saat maskot dinonaktifkan, EmptyState harus jatuh ke `icon` agar kotaknya
-  // tidak kosong melompong.
-  const showMascot = MASCOTS_ENABLED && Boolean(mascot);
+  const showMascot = Boolean(mascot);
 
   return (
     <div className="empty">
       <div className={`empty-icon${isElement ? " empty-icon-component" : ""}${showMascot ? " empty-icon-mascot" : ""}`} aria-hidden="true">
         {showMascot ? (
-          <BannerGraphic name={mascot} height={56} className="empty-mascotGraphic" />
+          <BannerGraphic name={mascot} height={76} alwaysVisible className="empty-mascotGraphic" />
         ) : (
           icon ?? "[]"
         )}

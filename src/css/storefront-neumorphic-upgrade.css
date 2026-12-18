@@ -211,8 +211,13 @@
       radial-gradient(ellipse 64% 52% at 50% 49%, rgba(5, 30, 26, 0.92) 0%, rgba(7, 36, 31, 0.74) 48%, transparent 100%) !important;
   }
 
-  /* Remove neon glow drop-shadow slop on headline text */
+  /* Solid clean white second headline line ("gak harus mahal.") without neon gradient */
   html[data-theme] body .home-page .hx-hero .hx-headline-gradient {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: #ffffff !important;
+    color: #ffffff !important;
     filter: none !important;
   }
 
@@ -1343,8 +1348,254 @@
     gap: 10px;
   }
 
+  .pdx-packHeadControls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    line-height: 1;
+  }
+
+  .pdx-packBadgeAnchor {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Tactile Neumorphic Ceramic Icon Medallion (Exact optical twin of .pdx-passRadio!) */
+  .pdx-packSignalBadge {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 180ms ease;
+  }
+
+  /* 1. Terlaris — Oranye-Koral Api (matches --depth-key-shadow 3D lip exactly) */
+  .pdx-packSignalBadge--terlaris {
+    background: linear-gradient(155deg, #ff7a59 0%, #ea4335 62%, #d93025 100%);
+    border-color: rgba(153, 27, 27, 0.54);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.44),
+      inset 0 -2px 1px rgba(127, 29, 29, 0.24),
+      0 2px 0 #991b1b,
+      1px 5px 8px rgba(153, 27, 27, 0.22);
+  }
+
+  /* 2. Paling Hemat — Biru Cerah (matches --depth-key-shadow 3D lip exactly) */
+  .pdx-packSignalBadge--hemat {
+    background: linear-gradient(155deg, #38bdf8 0%, #0284c7 62%, #0369a1 100%);
+    border-color: rgba(7, 89, 133, 0.54);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.44),
+      inset 0 -2px 1px rgba(12, 74, 110, 0.24),
+      0 2px 0 #075985,
+      1px 5px 8px rgba(3, 105, 161, 0.22);
+  }
+
+  /* 3. Flash Sale — Kuning Emas Petir (matches --depth-key-shadow 3D lip exactly) */
+  .pdx-packSignalBadge--flash {
+    background: linear-gradient(155deg, #ffe066 0%, #f59e0b 62%, #d97706 100%);
+    border-color: rgba(146, 64, 14, 0.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.56),
+      inset 0 -2px 1px rgba(120, 53, 15, 0.24),
+      0 2px 0 #92400e,
+      1px 5px 8px rgba(180, 83, 9, 0.22);
+  }
+
+  /* 4. Full Garansi — Ungu Royal Perisai (matches --depth-key-shadow 3D lip exactly) */
+  .pdx-packSignalBadge--garansi {
+    background: linear-gradient(155deg, #a78bfa 0%, #7c3aed 62%, #6d28d9 100%);
+    border-color: rgba(76, 29, 149, 0.54);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.44),
+      inset 0 -2px 1px rgba(76, 29, 149, 0.24),
+      0 2px 0 #4c1d95,
+      1px 5px 8px rgba(91, 33, 182, 0.22);
+  }
+
+  /* 5. Stok Tipis — Rose / Pink-Magenta (matches --depth-key-shadow 3D lip exactly) */
+  .pdx-packSignalBadge--stok_tipis {
+    background: linear-gradient(155deg, #fb7185 0%, #e11d48 62%, #be123c 100%);
+    border-color: rgba(136, 19, 55, 0.54);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.44),
+      inset 0 -2px 1px rgba(136, 19, 55, 0.24),
+      0 2px 0 #881337,
+      1px 5px 8px rgba(159, 18, 57, 0.22);
+  }
+
+  .pdx-packBadgeSvg {
+    display: block;
+    width: 13px;
+    height: 13px;
+    filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.16));
+  }
+
+  .pdx-packCard:hover .pdx-packSignalBadge {
+    transform: translateY(-1px) scale(1.06);
+  }
+
+  /* Tactile Neumorphic Speech Bubble pointing straight at the Icon Badge (first 6s) */
+  .pdx-badgeBubble {
+    position: absolute;
+    right: calc(100% + 9px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--depth-face);
+    border: 1px solid var(--depth-edge);
+    box-shadow: var(--depth-lift);
+    color: var(--depth-ink);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: pdxBadgeBubbleLifecycle 6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .pdx-badgeBubble::after {
+    content: "";
+    position: absolute;
+    right: -4px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    background: inherit;
+    border-top: 1px solid;
+    border-right: 1px solid;
+    border-color: inherit;
+    transform: translateY(-50%) rotate(45deg);
+    border-radius: 1px;
+  }
+
+  .pdx-badgeBubble--terlaris {
+    background: linear-gradient(145deg, #fff4f1, #ffe5de);
+    color: #c23124;
+    border-color: rgba(234, 67, 53, 0.34);
+  }
+
+  .pdx-badgeBubble--hemat {
+    background: linear-gradient(145deg, #f0f9ff, #dff2fe);
+    color: #0369a1;
+    border-color: rgba(2, 132, 199, 0.34);
+  }
+
+  .pdx-badgeBubble--flash {
+    background: linear-gradient(145deg, #fffbeb, #fef0c7);
+    color: #b45309;
+    border-color: rgba(245, 158, 11, 0.42);
+  }
+
+  .pdx-badgeBubble--garansi {
+    background: linear-gradient(145deg, #f5f3ff, #ebe5ff);
+    color: #6d28d9;
+    border-color: rgba(124, 58, 237, 0.34);
+  }
+
+  .pdx-badgeBubble--stok_tipis {
+    background: linear-gradient(145deg, #fff1f2, #ffe0e5);
+    color: #be123c;
+    border-color: rgba(225, 29, 72, 0.34);
+  }
+
+  html[data-theme="dark"] .pdx-badgeBubble--terlaris {
+    background: linear-gradient(145deg, #3a211e, #2b1816);
+    color: #ff9c8a;
+    border-color: rgba(255, 122, 89, 0.42);
+  }
+
+  html[data-theme="dark"] .pdx-badgeBubble--hemat {
+    background: linear-gradient(145deg, #172d3a, #11222c);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.42);
+  }
+
+  html[data-theme="dark"] .pdx-badgeBubble--flash {
+    background: linear-gradient(145deg, #382c15, #292010);
+    color: #fde047;
+    border-color: rgba(250, 204, 21, 0.42);
+  }
+
+  html[data-theme="dark"] .pdx-badgeBubble--garansi {
+    background: linear-gradient(145deg, #2b2042, #201832);
+    color: #c4b5fd;
+    border-color: rgba(167, 139, 250, 0.42);
+  }
+
+  html[data-theme="dark"] .pdx-badgeBubble--stok_tipis {
+    background: linear-gradient(145deg, #3b1c26, #2b131b);
+    color: #fda4af;
+    border-color: rgba(251, 113, 133, 0.42);
+  }
+
+  @keyframes pdxBadgeBubbleLifecycle {
+    0% {
+      opacity: 0;
+      transform: translate(6px, -50%) scale(0.92);
+    }
+    7% {
+      opacity: 1;
+      transform: translate(0, -50%) scale(1);
+    }
+    91% {
+      opacity: 1;
+      transform: translate(0, -50%) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(5px, -50%) scale(0.94);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pdx-badgeBubble {
+      animation: none;
+    }
+  }
+
+  /* Tactile Pass Radio visible on BOTH Desktop & Mobile */
   .pdx-passRadio {
-    display: none;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: var(--depth-bed);
+    border: 1px solid var(--depth-edge);
+    box-shadow: var(--depth-inset);
+    color: transparent;
+    transition: background 160ms ease, box-shadow 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+
+  .pdx-passRadio.is-selected {
+    background: var(--depth-key);
+    border-color: rgba(4, 74, 70, 0.54);
+    box-shadow: var(--depth-key-shadow);
+    color: #ffffff;
   }
 
   .pdx-pricePerDay {
@@ -1595,26 +1846,38 @@
     }
 
     /* Tactile Pass Card selection & progressive disclosure on mobile */
-    .pdx-passRadio {
-      display: inline-grid;
-      place-items: center;
+    .pdx-packHeadControls {
+      gap: 7px;
+    }
+
+    .pdx-packBadgeAnchor {
       flex: 0 0 22px;
       width: 22px;
       height: 22px;
-      margin-top: 2px;
-      border-radius: 999px;
-      background: var(--depth-bed);
-      border: 1px solid var(--depth-edge);
-      box-shadow: var(--depth-inset);
-      color: transparent;
-      transition: background 160ms ease, box-shadow 160ms ease, color 160ms ease, border-color 160ms ease;
     }
 
-    .pdx-passRadio.is-selected {
-      background: var(--depth-key);
-      border-color: rgba(4, 74, 70, 0.54);
-      box-shadow: var(--depth-key-shadow);
-      color: #ffffff;
+    .pdx-packSignalBadge {
+      flex: 0 0 22px;
+      width: 22px;
+      height: 22px;
+    }
+
+    .pdx-packBadgeSvg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .pdx-badgeBubble {
+      right: calc(100% + 7px);
+      padding: 3.5px 8px;
+      font-size: 10px;
+    }
+
+    .pdx-passRadio {
+      flex: 0 0 22px;
+      width: 22px;
+      height: 22px;
+      margin-top: 0;
     }
 
     .pdx-variantsSection .pdx-packCard:not(.pdx-skeletonPackCard) {
@@ -2732,18 +2995,25 @@
   }
 
   /* Dark & Over-Dark-Hero circular controls */
-  :is(html[data-theme="dark"] .header, .header.is-over-dark-hero) .theme-toggle {
+  html[data-theme="dark"] body .header .theme-toggle,
+  html[data-theme] body .header.is-over-dark-hero .theme-toggle {
     background: linear-gradient(155deg, #101513, #1c2421 88%) !important;
-    border-color: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
     box-shadow:
       inset 2px 3px 5px rgba(0, 0, 0, 0.72),
       inset -1px -1px 2px rgba(255, 255, 255, 0.08),
-      0 1px 0 rgba(255, 255, 255, 0.18) !important;
+      0 1px 0 rgba(255, 255, 255, 0.14) !important;
   }
 
-  :is(html[data-theme="dark"] .header, .header.is-over-dark-hero) :is(.header-cart, .header-iconAction, .theme-toggle .theme-toggleThumb) {
+  html[data-theme="dark"] body .header .theme-toggle .theme-toggleGlyph,
+  html[data-theme] body .header.is-over-dark-hero .theme-toggle .theme-toggleGlyph {
+    color: rgba(240, 245, 242, 0.68) !important;
+  }
+
+  html[data-theme="dark"] body .header :is(.header-cart, .header-iconAction, .theme-toggle .theme-toggleThumb),
+  html[data-theme] body .header.is-over-dark-hero :is(.header-cart, .header-iconAction, .theme-toggle .theme-toggleThumb) {
     background: linear-gradient(150deg, #394440, #2a3431 64%, #252d2b) !important;
-    border-color: rgba(255, 255, 255, 0.14) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
     color: #f0f5f2 !important;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.2),
@@ -2751,7 +3021,8 @@
       2px 3px 5px rgba(0, 0, 0, 0.52) !important;
   }
 
-  :is(html[data-theme="dark"] .header, .header.is-over-dark-hero) .theme-toggle .theme-toggleThumb svg {
+  html[data-theme="dark"] body .header .theme-toggle .theme-toggleThumb svg,
+  html[data-theme] body .header.is-over-dark-hero .theme-toggle .theme-toggleThumb svg {
     color: #f0f5f2 !important;
     stroke: #f0f5f2 !important;
   }

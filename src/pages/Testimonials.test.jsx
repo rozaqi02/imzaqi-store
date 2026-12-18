@@ -109,3 +109,17 @@ it("adapts cleanly when all testimonials omit category, product, and caption (op
   expect(screen.queryByRole("group", { name: "Filter kategori paket produk" })).not.toBeInTheDocument();
   expect(screen.getByText("Ketuk screenshot untuk melihat bukti transaksi lebih jelas.")).toBeVisible();
 });
+
+it("opens a product album using IDs and keeps other products out of the viewer", async () => {
+  fetchTestimonials.mockResolvedValue([
+    { id: "1", product_id: "a", product_name: "Zoom", image_url: "/a.png" },
+    { id: "2", product_id: "a", product_name: "Zoom lama", image_url: "/b.png" },
+    { id: "3", product_id: "b", product_name: "Zoom", image_url: "/c.png" },
+  ]);
+  openPage();
+  fireEvent.click(await screen.findByRole("link", { name: "Lihat 2 testimoni" }));
+  expect(screen.getByRole("status")).toHaveTextContent("2 testimoni");
+  expect(screen.getAllByRole("button", { name: /^Buka testimoni/ })).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: /Semua produk/ }));
+  expect(screen.getByRole("status")).toHaveTextContent("3 testimoni");
+});

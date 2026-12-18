@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" width="1600" height="1080">
+  <defs>
+    <clipPath id="clip-front">
+      <path d="M 156 172 C 94 172, 56 226, 52 298 C 48 370, 88 424, 162 426 C 242 428, 282 374, 276 298 C 270 226, 224 172, 156 172 Z"/>
+    </clipPath>
+    <clipPath id="clip-34">
+      <path d="M 464 172 C 406 174, 370 228, 368 298 C 366 372, 404 426, 474 426 C 548 426, 588 372, 580 296 C 572 224, 526 170, 464 172 Z"/>
+    </clipPath>
+    <clipPath id="clip-side">
+      <path d="M 762 174 C 712 174, 682 228, 680 298 C 678 370, 712 424, 772 426 C 836 428, 864 374, 856 298 C 848 226, 814 174, 762 174 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1600" height="1080" fill="#F7F8F5"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1600" height="104" fill="#17263C"/>
+  <text x="52" y="54" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" fill="#FFF8E8">IMZI — Character Model &amp; Style Reference Sheet</text>
+  <text x="52" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#69E6AD">Imzaqi Store 2D Mascot Series · Flat Hand-Inked Vector · Artboard 512 × 512 · Outer 14.5u / Face 10u</text>
+
+  <!-- ================================================================== -->
+  <!-- SECTION 1: TURNAROUND (Front · 3/4 · Side)                         -->
+  <!-- ================================================================== -->
+  <rect x="44" y="130" width="912" height="444" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="72" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#17263C">1. SILUET &amp; TURNAROUND (Kacang Hijau Gembul Bawah · Pipi Asimetris · Tanpa Leher)</text>
+
+  <!-- Proportion guide lines -->
+  <g stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 6">
+    <line x1="72" y1="212" x2="928" y2="212"/>
+    <line x1="72" y1="336" x2="928" y2="336"/>
+    <line x1="72" y1="466" x2="928" y2="466"/>
+    <line x1="72" y1="516" x2="928" y2="516"/>
+  </g>
+  <text x="896" y="206" font-family="Consolas, monospace" font-size="11" fill="#64748B">TOP</text>
+  <text x="888" y="330" font-family="Consolas, monospace" font-size="11" fill="#64748B">EYES</text>
+  <text x="888" y="460" font-family="Consolas, monospace" font-size="11" fill="#64748B">BASE</text>
+  <text x="888" y="510" font-family="Consolas, monospace" font-size="11" fill="#64748B">FEET</text>
+
+  <!-- FRONT VIEW -->
+  <g transform="translate(56, 40)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Feet -->
+    <path d="M 106 410 C 96 436, 98 470, 122 474 C 142 477, 152 452, 150 420 Z" fill="#00A66A" stroke="#17263C" stroke-width="12"/>
+    <path d="M 190 416 C 190 448, 202 476, 224 472 C 244 468, 244 438, 232 412 Z" fill="#00A66A" stroke="#17263C" stroke-width="12"/>
+    <!-- Arms -->
+    <path d="M 60 302 C 30 314, 24 344, 42 360 C 56 372, 78 364, 84 344" fill="#00A66A" stroke="#17263C" stroke-width="12"/>
+    <path d="M 270 300 C 300 312, 306 342, 288 358 C 274 370, 252 362, 246 342" fill="#00A66A" stroke="#17263C" stroke-width="12"/>
+    <!-- Body (right cheek gently fuller) -->
+    <path d="M 156 172 C 94 172, 56 226, 52 298 C 48 370, 88 424, 162 426 C 242 428, 282 374, 276 298 C 270 226, 224 172, 156 172 Z" fill="#00A66A"/>
+    <g clip-path="url(#clip-front)">
+      <path d="M 88 408 C 128 418, 198 418, 242 406 L 256 436 L 74 436 Z" fill="#008755"/>
+    </g>
+    <!-- Signature upper-left mint stroke -->
+    <path d="M 96 222 C 106 204, 122 194, 138 190" fill="none" stroke="#69E6AD" stroke-width="12"/>
+    <path d="M 156 172 C 94 172, 56 226, 52 298 C 48 370, 88 424, 162 426 C 242 428, 282 374, 276 298 C 270 226, 224 172, 156 172 Z" fill="none" stroke="#17263C" stroke-width="12"/>
+    <!-- Face -->
+    <path d="M 84 316 L 106 319" fill="none" stroke="#69E6AD" stroke-width="11"/>
+    <path d="M 222 318 L 244 315" fill="none" stroke="#69E6AD" stroke-width="11"/>
+    <ellipse cx="122" cy="294" rx="9" ry="11.5" fill="#17263C"/>
+    <ellipse cx="204" cy="294" rx="9" ry="11.5" fill="#17263C"/>
+    <path d="M 154 316 C 161 325, 175 325, 182 315" fill="none" stroke="#17263C" stroke-width="8.5"/>
+    <text x="164" y="514" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#17263C">Tampak Depan</text>
+  </g>
+
+  <!-- THREE-QUARTER VIEW -->
+  <g transform="translate(56, 40)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Back arm peeking right -->
+    <path d="M 564 294 C 594 300, 606 328, 592 346 C 580 360, 560 354, 552 338" fill="#00A66A" stroke="#17263C" stroke-width="12"/>
+    <!-- Feet -->
+    <path d="M 424 412 C 414 438, 418 470, 442 474 C 462 476, 470 450, 466 420 Z" fill="#00A66A" stroke="#17263C" stroke-width="12"/>
+    <path d="M 502 414 C 506 446, 520 474, 542 468 C 562 462, 558 432, 542 408 Z" fill="#00A66A" stroke="#17263C" stroke-width="12"/>
+    <!-- Body -->
+    <path d="M 464 172 C 406 174, 370 228, 368 298 C 366 372, 404 426, 474 426 C 548 426, 588 372, 580 296 C 572 224, 526 170, 464 172 Z" fill="#00A66A"/>
+    <g clip-path="url(#clip-34)">
+      <path d="M 380 306 C 408 310, 424 334, 418 364 C 412 384, 386 388, 366 374 Z" fill="#008755"/>
+    </g>
+    <!-- Signature upper-left mint stroke -->
+    <path d="M 408 222 C 418 204, 434 194, 450 190" fill="none" stroke="#69E6AD" stroke-width="12"/>
+    <path d="M 464 172 C 406 174, 370 228, 368 298 C 366 372, 404 426, 474 426 C 548 426, 588 372, 580 296 C 572 224, 526 170, 464 172 Z" fill="none" stroke="#17263C" stroke-width="12"/>
+    <!-- Front arm overlapping torso -->
+    <path d="M 386 306 C 362 322, 366 356, 388 366 C 406 374, 424 360, 424 342 C 424 328, 414 316, 402 316" fill="#00A66A" stroke="#17263C" stroke-width="12"/>
+    <!-- Face shifted right for 3/4 turn -->
+    <path d="M 426 316 L 448 318" fill="none" stroke="#69E6AD" stroke-width="11"/>
+    <path d="M 544 312 L 562 310" fill="none" stroke="#69E6AD" stroke-width="11"/>
+    <ellipse cx="464" cy="294" rx="9" ry="11.5" fill="#17263C"/>
+    <ellipse cx="536" cy="292" rx="8.2" ry="11.5" fill="#17263C"/>
+    <path d="M 498 314 C 505 324, 518 323, 524 313" fill="none" stroke="#17263C" stroke-width="8.5"/>
+    <text x="476" y="514" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#17263C">Tiga Perempat (3/4)</text>
+  </g>
+
+  <!-- SIDE VIEW -->
+  <g transform="translate(56, 40)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Back foot -->
+    <path d="M 738 412 C 730 442, 740 472, 764 470 C 782 468, 784 442, 774 416 Z" fill="#008755" stroke="#17263C" stroke-width="12"/>
+    <!-- Front foot -->
+    <path d="M 762 414 C 760 446, 776 474, 804 470 C 824 467, 822 440, 802 414 Z" fill="#00A66A" stroke="#17263C" stroke-width="12"/>
+    <!-- Body (bean side profile, plump belly front-right) -->
+    <path d="M 762 174 C 712 174, 682 228, 680 298 C 678 370, 712 424, 772 426 C 836 428, 864 374, 856 298 C 848 226, 814 174, 762 174 Z" fill="#00A66A"/>
+    <g clip-path="url(#clip-side)">
+      <path d="M 730 304 C 756 306, 774 330, 770 364 C 766 384, 742 388, 722 372 Z" fill="#008755"/>
+    </g>
+    <path d="M 714 224 C 724 206, 738 195, 752 192" fill="none" stroke="#69E6AD" stroke-width="12"/>
+    <path d="M 762 174 C 712 174, 682 228, 680 298 C 678 370, 712 424, 772 426 C 836 428, 864 374, 856 298 C 848 226, 814 174, 762 174 Z" fill="none" stroke="#17263C" stroke-width="12"/>
+    <!-- Side arm hanging cleanly on torso -->
+    <path d="M 744 300 C 734 328, 744 366, 766 368 C 784 370, 794 348, 786 322 C 782 308, 770 298, 758 298" fill="#00A66A" stroke="#17263C" stroke-width="12"/>
+    <!-- Profile eye, blush, tiny side smile -->
+    <path d="M 812 314 L 832 312" fill="none" stroke="#69E6AD" stroke-width="11"/>
+    <ellipse cx="826" cy="292" rx="8" ry="11.5" fill="#17263C"/>
+    <path d="M 838 318 C 845 322, 851 320, 855 314" fill="none" stroke="#17263C" stroke-width="8.5"/>
+    <text x="770" y="514" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#17263C">Tampak Samping</text>
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- SECTION 2: COLOR PALETTE & LINE WEIGHTS (Top Right)                -->
+  <!-- ================================================================== -->
+  <rect x="980" y="130" width="576" height="444" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="1008" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#17263C">2. PALET WARNA &amp; KETEBALAN GARIS</text>
+
+  <!-- Swatches row 1: Core -->
+  <g transform="translate(1008, 190)">
+    <text x="0" y="14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#64748B">WARNA UTAMA KARAKTER</text>
+    <rect x="0" y="28" width="116" height="64" rx="14" fill="#00A66A" stroke="#17263C" stroke-width="4"/>
+    <text x="58" y="112" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#17263C">#00A66A</text>
+    <text x="58" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748B">Zamrud Tubuh</text>
+
+    <rect x="134" y="28" width="116" height="64" rx="14" fill="#008755" stroke="#17263C" stroke-width="4"/>
+    <text x="192" y="112" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#17263C">#008755</text>
+    <text x="192" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748B">Bayangan Tumpuk</text>
+
+    <rect x="268" y="28" width="116" height="64" rx="14" fill="#17263C" stroke="#17263C" stroke-width="4"/>
+    <text x="326" y="112" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#17263C">#17263C</text>
+    <text x="326" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748B">Tinta Navy</text>
+
+    <rect x="402" y="28" width="116" height="64" rx="14" fill="#69E6AD" stroke="#17263C" stroke-width="4"/>
+    <text x="460" y="112" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#17263C">#69E6AD</text>
+    <text x="460" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748B">Pipi &amp; Sapuan</text>
+  </g>
+
+  <!-- Swatches row 2: Accents -->
+  <g transform="translate(1008, 336)">
+    <text x="0" y="14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#64748B">AKSEN PROPERTI (MAKS. 1–2 PER POSE)</text>
+    <rect x="0" y="28" width="160" height="54" rx="14" fill="#FFF8E8" stroke="#17263C" stroke-width="4"/>
+    <text x="80" y="102" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#17263C">#FFF8E8 · Krem</text>
+
+    <rect x="178" y="28" width="160" height="54" rx="14" fill="#FFBF36" stroke="#17263C" stroke-width="4"/>
+    <text x="258" y="102" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#17263C">#FFBF36 · Kuning</text>
+
+    <rect x="356" y="28" width="162" height="54" rx="14" fill="#FF6363" stroke="#17263C" stroke-width="4"/>
+    <text x="437" y="102" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#17263C">#FF6363 · Koral</text>
+  </g>
+
+  <!-- Line Weights Guide -->
+  <g transform="translate(1008, 466)" stroke-linecap="round">
+    <text x="0" y="10" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#64748B">KETEBALAN GARIS (ARTBOARD 512 × 512)</text>
+    <line x1="6" y1="40" x2="180" y2="40" stroke="#17263C" stroke-width="14.5"/>
+    <text x="200" y="45" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#17263C">14.5u — Kontur luar tubuh &amp; properti utama</text>
+    <line x1="6" y1="74" x2="180" y2="74" stroke="#17263C" stroke-width="10"/>
+    <text x="200" y="79" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#17263C">9.5–10u — Ekspresi wajah &amp; detail dalam</text>
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- SECTION 3: EYES & EXPRESSIONS (Bottom Left)                        -->
+  <!-- ================================================================== -->
+  <rect x="44" y="598" width="760" height="438" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="72" y="636" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#17263C">3. VARIASI MATA &amp; EKSPRESI WAJAH</text>
+
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Expr 1: Default Oval + Shy Smile -->
+    <g transform="translate(76, 666)">
+      <rect width="160" height="156" rx="22" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <path d="M 24 94 L 46 97" stroke="#69E6AD" stroke-width="11"/>
+      <path d="M 114 97 L 136 94" stroke="#69E6AD" stroke-width="11"/>
+      <ellipse cx="48" cy="70" rx="9" ry="12" fill="#17263C"/>
+      <ellipse cx="112" cy="70" rx="9" ry="12" fill="#17263C"/>
+      <path d="M 72 90 C 78 99, 90 99, 96 90" fill="none" stroke="#17263C" stroke-width="9"/>
+      <text x="80" y="182" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Oval Ramah / Malu</text>
+    </g>
+
+    <!-- Expr 2: Crescent Joyful -->
+    <g transform="translate(256, 666)">
+      <rect width="160" height="156" rx="22" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <path d="M 22 96 L 44 98" stroke="#69E6AD" stroke-width="11"/>
+      <path d="M 116 98 L 138 96" stroke="#69E6AD" stroke-width="11"/>
+      <path d="M 34 74 C 42 58, 56 58, 64 74" fill="none" stroke="#17263C" stroke-width="10"/>
+      <path d="M 96 74 C 104 58, 118 58, 126 74" fill="none" stroke="#17263C" stroke-width="10"/>
+      <path d="M 62 88 C 68 112, 92 112, 98 88 Z" fill="#17263C" stroke="#17263C" stroke-width="6"/>
+      <path d="M 70 100 C 76 105, 84 105, 90 100" fill="none" stroke="#FF6363" stroke-width="6.5"/>
+      <text x="80" y="182" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Mata Sabit Ceria</text>
+    </g>
+
+    <!-- Expr 3: Side Glance / Proud -->
+    <g transform="translate(436, 666)">
+      <rect width="160" height="156" rx="22" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <path d="M 32 94 L 54 96" stroke="#69E6AD" stroke-width="11"/>
+      <path d="M 122 92 L 142 89" stroke="#69E6AD" stroke-width="11"/>
+      <ellipse cx="64" cy="70" rx="9" ry="12" fill="#17263C"/>
+      <ellipse cx="122" cy="68" rx="9" ry="12" fill="#17263C"/>
+      <path d="M 86 90 C 96 99, 110 97, 118 87" fill="none" stroke="#17263C" stroke-width="9"/>
+      <text x="80" y="182" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Melirik Bangga</text>
+    </g>
+
+    <!-- Expr 4: Small O-Mouth / Thrilled -->
+    <g transform="translate(616, 666)">
+      <rect width="160" height="156" rx="22" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <path d="M 24 94 L 46 96" stroke="#69E6AD" stroke-width="11"/>
+      <path d="M 114 96 L 136 94" stroke="#69E6AD" stroke-width="11"/>
+      <ellipse cx="50" cy="68" rx="10" ry="13" fill="#17263C"/>
+      <ellipse cx="110" cy="68" rx="10" ry="13" fill="#17263C"/>
+      <ellipse cx="82" cy="96" rx="10" ry="12.5" fill="#17263C"/>
+      <text x="80" y="182" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Mulut O Antusias</text>
+    </g>
+
+    <!-- Bottom row: Calm confident + Soft sad -->
+    <g transform="translate(166, 868)">
+      <rect width="260" height="114" rx="20" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <path d="M 46 72 L 68 74" stroke="#69E6AD" stroke-width="10"/>
+      <path d="M 192 74 L 214 72" stroke="#69E6AD" stroke-width="10"/>
+      <ellipse cx="86" cy="52" rx="8.5" ry="11" fill="#17263C"/>
+      <ellipse cx="174" cy="52" rx="8.5" ry="11" fill="#17263C"/>
+      <path d="M 118 68 C 128 74, 138 74, 148 66" fill="none" stroke="#17263C" stroke-width="8.5"/>
+      <text x="130" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Tenang &amp; Percaya Diri</text>
+    </g>
+
+    <g transform="translate(466, 868)">
+      <rect width="260" height="114" rx="20" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <path d="M 46 74 L 68 76" stroke="#69E6AD" stroke-width="10"/>
+      <path d="M 192 76 L 214 74" stroke="#69E6AD" stroke-width="10"/>
+      <path d="M 72 56 C 80 65, 94 65, 102 57" fill="none" stroke="#17263C" stroke-width="9.5"/>
+      <path d="M 158 57 C 166 65, 180 65, 188 56" fill="none" stroke="#17263C" stroke-width="9.5"/>
+      <path d="M 76 38 L 98 30" fill="none" stroke="#17263C" stroke-width="7.5"/>
+      <path d="M 184 38 L 162 30" fill="none" stroke="#17263C" stroke-width="7.5"/>
+      <path d="M 118 78 C 125 69, 137 69, 144 78" fill="none" stroke="#17263C" stroke-width="8.5"/>
+      <text x="130" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Kecewa Imut (Tanpa Tangis Berlebih)</text>
+    </g>
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- SECTION 4: HANDS & FEET ANATOMY (Bottom Right)                     -->
+  <!-- ================================================================== -->
+  <rect x="828" y="598" width="728" height="438" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="856" y="636" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#17263C">4. BENTUK TANGAN (MITTEN + 1 IBU JARI) &amp; KAKI BIJI</text>
+
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Hand 1: Open / Waving mitten -->
+    <g transform="translate(868, 672)">
+      <rect width="152" height="148" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+      <path d="M 42 114 C 58 96, 78 66, 94 42 C 106 24, 128 36, 118 58 C 110 74, 102 92, 86 116" fill="#00A66A" stroke="#17263C" stroke-width="11"/>
+      <path d="M 72 64 C 60 54, 48 64, 56 76 C 60 82, 68 84, 74 82" fill="#00A66A" stroke="#17263C" stroke-width="11"/>
+      <text x="76" y="172" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Melambai</text>
+    </g>
+
+    <!-- Hand 2: Gripping with 1 thumb bump -->
+    <g transform="translate(1038, 672)">
+      <rect width="152" height="148" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+      <!-- Prop bar -->
+      <rect x="84" y="24" width="24" height="100" rx="10" fill="#FFBF36" stroke="#17263C" stroke-width="9"/>
+      <!-- Mitten gripping bar with thumb on top -->
+      <path d="M 38 78 C 38 56, 62 48, 86 52 C 104 54, 110 72, 106 90 C 102 108, 76 114, 54 108 C 40 104, 38 92, 38 78 Z" fill="#00A66A" stroke="#17263C" stroke-width="11"/>
+      <path d="M 68 54 C 74 36, 96 36, 96 54" fill="#00A66A" stroke="#17263C" stroke-width="11"/>
+      <text x="76" y="172" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Menggenggam</text>
+    </g>
+
+    <!-- Hand 3: Pointing -->
+    <g transform="translate(1208, 672)">
+      <rect width="152" height="148" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+      <path d="M 32 94 C 52 84, 72 64, 108 46 C 122 39, 132 54, 118 66 C 106 76, 96 82, 86 92 C 88 106, 70 118, 52 112" fill="#00A66A" stroke="#17263C" stroke-width="11"/>
+      <text x="76" y="172" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Menunjuk</text>
+    </g>
+
+    <!-- Hand 4: Clenched fist (Success) -->
+    <g transform="translate(1378, 672)">
+      <rect width="152" height="148" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+      <path d="M 48 114 C 48 92, 46 66, 56 48 C 66 32, 98 32, 106 50 C 114 68, 106 94, 96 114" fill="#00A66A" stroke="#17263C" stroke-width="11"/>
+      <path d="M 56 64 C 66 56, 86 58, 92 70" fill="none" stroke="#17263C" stroke-width="9"/>
+      <text x="76" y="172" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Mengepal Lega</text>
+    </g>
+
+    <!-- Feet variations row -->
+    <g transform="translate(868, 868)">
+      <rect width="662" height="114" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+      <!-- Standing -->
+      <path d="M 44 34 C 34 60, 38 92, 60 94 C 78 96, 86 72, 82 40 Z" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <path d="M 106 38 C 106 70, 118 96, 138 92 C 156 88, 156 60, 142 34 Z" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <text x="94" y="138" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Berdiri Mantap</text>
+
+      <!-- Running / Tiptoe -->
+      <path d="M 244 48 C 218 68, 212 94, 232 98 C 248 102, 266 84, 276 58 Z" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <path d="M 314 38 C 330 62, 356 82, 372 70 C 386 58, 372 34, 344 26 Z" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <text x="304" y="138" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Berlari / Melompat</text>
+
+      <!-- Pigeon-toed Sad -->
+      <path d="M 468 44 C 464 74, 492 98, 524 92 C 542 88, 542 64, 522 50 Z" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <path d="M 616 44 C 620 74, 592 98, 560 92 C 542 88, 542 64, 562 50 Z" fill="#00A66A" stroke="#17263C" stroke-width="10"/>
+      <text x="542" y="138" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#17263C">Mengarah ke Dalam (Sedih)</text>
+    </g>
+  </g>
+</svg>

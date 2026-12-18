@@ -36,13 +36,10 @@ export const STUDENT_INTENT_FILTERS = [
   { key: "hiburan", label: "Nonton & Musik", icon: Tv },
   { key: "desain", label: "Desain", icon: Palette },
   { key: "academic", label: "Akademik", icon: BookOpen },
+  { key: "utilitas", label: "Utilitas", icon: Blocks },
 ];
 
-const INTENT_CATEGORY_MAP = {
-  ai_tugas: ["ai", "tools", "learning"],
-  hiburan: ["streaming", "music"],
-  desain: ["design"],
-};
+const STUDY_TOOLS = new Set(["scribd", "turnitin", "zoom-pro"]);
 
 export function getCatalogFilterLabel(key) {
   const k = String(key || "").trim().toLowerCase();
@@ -157,6 +154,7 @@ export function matchesCatalogLineFilters(product, cats = []) {
   const fine = resolveProductCategory(product).key;
   const lowerName = String(product?.name || "").toLowerCase();
 
+  const studyTool = fine === "tools" && STUDY_TOOLS.has(product?.slug);
   return cats.some((key) => {
     const k = String(key || "").toLowerCase();
     if (k === "all") return true;
@@ -167,9 +165,9 @@ export function matchesCatalogLineFilters(product, cats = []) {
         (fine === "design" || /capcut|alight|canva|figma|adobe|photoshop|illustrator|lightroom/.test(lowerName))
       );
     }
-    if (INTENT_CATEGORY_MAP[k]) {
-      return line === "app_premium" && INTENT_CATEGORY_MAP[k].includes(fine);
-    }
+    if (k === "ai_tugas") return fine === "ai" || fine === "learning" || studyTool;
+    if (k === "utilitas") return fine === "tools" && !studyTool;
+    if (k === "hiburan") return fine === "streaming" || fine === "music";
     return line === "app_premium" && fine === k;
   });
 }

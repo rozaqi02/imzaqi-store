@@ -280,16 +280,6 @@ html[data-theme="light"] .modal .admin-order-adminNote {
   z-index: 1;
 }
 
-.admin-flowAssist {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--adm-border);
-  background: var(--adm-surface-soft);
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.72);
-}
-
 /* Charts & data viz - emerald tokens */
 .admin-page .admin-chartBar.orders,
 .admin-page .admin-progress span.orders {

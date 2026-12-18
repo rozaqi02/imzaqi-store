@@ -1,3 +1,4 @@
+import { enrichTestimonial, matchesReview, reviewLink } from "../lib/testimonials";
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
@@ -36,6 +37,8 @@ import { useToast } from "../context/ToastContext";
 import { asVariantList, formatGuaranteeLabel, formatIDR, formatTestimonialDate, getCatalogPriceRange, getProductIconTone, isKnownOutOfStock, normalizeProductRecord, packDisplayName } from "../lib/format";
 import { usePageMeta } from "../hooks/usePageMeta";
 import EmptyState from "../components/EmptyState";
+import BannerGraphic from "../components/BannerGraphic";
+import { isAcademicProduct } from "../lib/productCategories";
 import { useAdaptiveMotion } from "../hooks/useAdaptiveMotion";
 import { useDeviceCapability } from "../hooks/useIsMobile";
 import { PHONE_LAYOUT_MEDIA } from "../lib/breakpoints";
@@ -396,6 +399,91 @@ function ProductDescription({ text }) {
   );
 }
 
+const PACK_BADGE_BUBBLE_MS = 6000;
+
+function PackBadgeGraphic({ type }) {
+  switch (type) {
+    case "terlaris":
+      return (
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" className="pdx-packBadgeSvg">
+          <path
+            d="M3.4 16.8h17.2l1.2-9.2-5.1 3.5L12 4.8 7.3 11.1 2.2 7.6l1.2 9.2Z"
+            fill="#FFFFFF"
+          />
+          <rect x="4" y="18.2" width="16" height="2.4" rx="1.2" fill="#FFD24C" />
+        </svg>
+      );
+    case "hemat":
+      return (
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="pdx-packBadgeSvg">
+          <path
+            d="M11.6 3.2H5.8A2.6 2.6 0 0 0 3.2 5.8v5.8c0 .7.3 1.4.8 1.9l7.7 7.7a2.4 2.4 0 0 0 3.4 0l6.1-6.1a2.4 2.4 0 0 0 0-3.4L13.5 4a2.6 2.6 0 0 0-1.9-.8Z"
+            fill="#FFFFFF"
+          />
+          <circle cx="8" cy="8" r="1.7" fill="#0284C7" />
+          <path
+            d="M11.6 15.8 16.2 11.2"
+            stroke="#0284C7"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <circle cx="11.9" cy="11.8" r="1.25" fill="#0284C7" />
+          <circle cx="15.9" cy="15.2" r="1.25" fill="#0284C7" />
+        </svg>
+      );
+    case "flash":
+      return (
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="pdx-packBadgeSvg">
+          <path
+            d="M13.9 2.4 5.4 13.2h5.5l-1.3 8.4 9-10.8h-5.6l.9-8.4Z"
+            fill="#17263C"
+          />
+        </svg>
+      );
+    case "garansi":
+      return (
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="pdx-packBadgeSvg">
+          <path
+            d="M12 2.6 19.2 5.5v5.8c0 4.7-3 8.4-7.2 10.1-4.2-1.7-7.2-5.4-7.2-10.1V5.5L12 2.6Z"
+            fill="#FFFFFF"
+          />
+          <path
+            d="m12 7.2 1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4L12 7.2Z"
+            fill="#FFBF36"
+          />
+        </svg>
+      );
+    case "stok_tipis":
+      return (
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="pdx-packBadgeSvg">
+          <path
+            d="M6.8 3.6h10.4M6.8 20.4h10.4"
+            stroke="#FFFFFF"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M8.4 4.2v2.4c0 1.8 1.5 3.3 3.6 4.6-2.1 1.3-3.6 2.8-3.6 4.6v4h7.2v-4c0-1.8-1.5-3.3-3.6-4.6 2.1-1.3 3.6-2.8 3.6-4.6V4.2H8.4Z"
+            fill="#FFFFFF"
+          />
+          <path d="M9.7 18.6c0-1.3 1-2.2 2.3-2.8 1.3.6 2.3 1.5 2.3 2.8H9.7Z" fill="#E11D48" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
+function resolvePackBadge({ out, flashDiscount, isTopSeller, isRecommended, guaranteeLabel, stock }) {
+  if (out) return null;
+  if (flashDiscount && flashDiscount > 0) return { type: "flash", label: "Flash Sale" };
+  if (isTopSeller) return { type: "terlaris", label: "Terlaris" };
+  if (isRecommended) return { type: "hemat", label: "Paling Hemat" };
+  if (guaranteeLabel && /penuh|full/i.test(guaranteeLabel)) return { type: "garansi", label: "Full Garansi" };
+  if (Number.isFinite(stock) && stock > 0 && stock <= 3) return { type: "stok_tipis", label: "Stok Tipis" };
+  return null;
+}
+
 const VariantCard = React.memo(({
   product,
   variant,
@@ -408,6 +496,7 @@ const VariantCard = React.memo(({
   flashDiscount,
   effectivePrice,
   descriptionBody,
+  showBadgeBubble = false,
   onAdd,
   onBuy,
   adminUrl,
@@ -439,15 +528,44 @@ const VariantCard = React.memo(({
 
   const pricePerMonth = getPricePerMonth(variant, effectivePrice);
   const pricePerDay = !pricePerMonth ? getPricePerDay(variant, effectivePrice) : null;
+  const packBadge = resolvePackBadge({
+    out,
+    flashDiscount,
+    isTopSeller,
+    isRecommended,
+    guaranteeLabel,
+    stock,
+  });
 
   const cardChildren = (
     <>
       <div className="pdx-packHead">
         <div className="pdx-packHeadRow">
           <h3 className="pdx-packName">{packDisplayName(variant, siblingVariants)}</h3>
-          <span className={`pdx-passRadio${isSelected ? " is-selected" : ""}`} aria-hidden="true">
-            {isSelected ? <Check size={12} strokeWidth={3} /> : null}
-          </span>
+          <div className="pdx-packHeadControls">
+            {packBadge ? (
+              <span className="pdx-packBadgeAnchor">
+                {showBadgeBubble ? (
+                  <span
+                    className={`pdx-badgeBubble pdx-badgeBubble--${packBadge.type}`}
+                    aria-hidden="true"
+                  >
+                    {packBadge.label}
+                  </span>
+                ) : null}
+                <span
+                  className={`pdx-packSignalBadge pdx-packSignalBadge--${packBadge.type}`}
+                  title={packBadge.label}
+                  aria-label={packBadge.label}
+                >
+                  <PackBadgeGraphic type={packBadge.type} />
+                </span>
+              </span>
+            ) : null}
+            <span className={`pdx-passRadio${isSelected ? " is-selected" : ""}`} aria-hidden="true">
+              {isSelected ? <Check size={12} strokeWidth={3} /> : null}
+            </span>
+          </div>
         </div>
 
         {factItems.length ? (
@@ -738,6 +856,16 @@ export default function ProductDetail() {
   const [selectedVariantId, setSelectedVariantId] = useState(null);
   const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
   const [soldOutOpen, setSoldOutOpen] = useState(false);
+  const [showBadgeBubbles, setShowBadgeBubbles] = useState(true);
+
+  useEffect(() => {
+    setShowBadgeBubbles(true);
+    if (loading || !product) return undefined;
+    const timer = window.setTimeout(() => {
+      setShowBadgeBubbles(false);
+    }, PACK_BADGE_BUBBLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [slug, loading, product?.id]);
   const [downloadingPricelist, setDownloadingPricelist] = useState(false);
   const billboardRef = useRef(null);
   const isPhone = usePhoneViewport();
@@ -952,19 +1080,10 @@ export default function ProductDetail() {
 
   const productTestimonials = useMemo(() => {
     if (!product || !Array.isArray(testimonials) || testimonials.length === 0) return [];
-    const productNameLower = String(product.name || "").trim().toLowerCase();
-    return testimonials.filter((item) => {
-      if (!item?.image_url) return false;
-      if (item.product_id && String(item.product_id) === String(product.id)) return true;
-      const itemProductName = String(item.product_name || "").trim().toLowerCase();
-      if (productNameLower && itemProductName === productNameLower) return true;
-      if (productNameLower && item.caption) {
-        return String(item.caption).toLowerCase().includes(`(${productNameLower})`);
-      }
-      return false;
-    });
+    return testimonials.map(enrichTestimonial).filter(item => item?.image_url && matchesReview(item, product));
   }, [product, testimonials]);
 
+  const featuredReview = productTestimonials.find(item => !item.textOnly && item.is_verified && item.display_caption);
   const activeTestimonial =
     previewTestimonialIdx >= 0 ? productTestimonials[previewTestimonialIdx] || null : null;
 
@@ -1222,6 +1341,7 @@ export default function ProductDetail() {
           <div className="container">
             <div className="card pad">
               <EmptyState
+                mascot="imzaqi_mascot_sad"
                 icon="?"
                 title="Produk tidak ditemukan"
                 description={error || "Produk gak tersedia."}
@@ -1310,7 +1430,12 @@ export default function ProductDetail() {
                         {soldTotal} terjual
                       </span>
                       <span className="pdx-heroStat" title={guaranteePreview}>
-                        <ShieldCheck size={13} />
+                        <BannerGraphic
+                          name={isAcademicProduct(product) ? "academic_grad" : "shield_star"}
+                          alwaysVisible
+                          height={20}
+                          className="pdx-guaranteeMascot"
+                        />
                         {guaranteePreview}
                       </span>
                     </div>
@@ -1422,6 +1547,7 @@ export default function ProductDetail() {
                   {displayedVariants.length === 0 ? (
                     <div className="pdx-emptyCard">
                       <EmptyState
+                        mascot="imzaqi_mascot_sad"
                         icon="-"
                         title={variants.length === 0 ? "Belum ada paket" : "Tidak ada paket di kategori ini"}
                         description={
@@ -1466,6 +1592,7 @@ export default function ProductDetail() {
                           flashDiscount={flashDiscount}
                           effectivePrice={effectivePrice}
                           descriptionBody={descriptionBody}
+                          showBadgeBubble={showBadgeBubbles}
                           onAdd={handleAdd}
                           onBuy={handleBuyVariant}
                           adminUrl={adminWhatsAppUrl}
@@ -1526,12 +1653,17 @@ export default function ProductDetail() {
                 <h2 id="pdx-testimoni-title" className="pdx-sectionTitle">Lihat Testimoni {product.name}</h2>
                 <p className="pdx-testimoniDesc">
                   {productTestimonials.length > 0
-                    ? `${productTestimonials.length} bukti transaksi ${product.name} dari pembeli. Klik foto untuk lihat full.`
+                    ? "Ketuk untuk memperbesar dan membaca ulasan."
                     : `Belum ada testimoni khusus ${product.name}. Kamu tetap bisa cek ulasan produk lainnya.`}
                 </p>
               </div>
             </div>
 
+            {featuredReview && (
+              <blockquote className="pdx-reviewQuote">“{featuredReview.display_caption}”
+                <footer>{featuredReview.customer_name || "Pembeli terverifikasi"}</footer>
+              </blockquote>
+            )}
             {productTestimonials.length > 0 ? (
               <div className="pdx-testimoniGrid">
                 {productTestimonials.slice(0, 4).map((item, idx) => {
@@ -1544,16 +1676,17 @@ export default function ProductDetail() {
                       onClick={() => setPreviewTestimonialIdx(idx)}
                       aria-label={`Perbesar testimoni ${product.name} ${idx + 1}${dateLabel ? ` (${dateLabel})` : ""}`}
                     >
-                      <img
+                      {item.textOnly ? (
+                        <span className="review-textOnly">{item.rating} / 5 ★<span>{item.display_caption || "Penilaian pembeli"}</span></span>
+                      ) : <img
                         src={item.image_url}
                         alt={`Testimoni ${product.name}${dateLabel ? ` · ${dateLabel}` : ""}`}
                         loading="lazy"
                         decoding="async"
-                      />
-                      <span className="pdx-testimoniThumbZoom" aria-hidden="true">
-                        <ZoomIn size={15} />
+                      />}
+                      <span className="pdx-testimoniThumbDate">
+                        {dateLabel || "Lihat ulasan"} <ZoomIn size={16} aria-hidden="true" />
                       </span>
-                      {dateLabel ? <span className="pdx-testimoniThumbDate">{dateLabel}</span> : null}
                     </button>
                   );
                 })}
@@ -1561,9 +1694,9 @@ export default function ProductDetail() {
             ) : null}
 
             <div className="pdx-testimoniFoot">
-              <Link className="btn pdx-testimoniCta" to="/testimoni">
+              <Link className="btn pdx-testimoniCta" to={productTestimonials.length ? reviewLink(product.id, product.name) : "/testimoni"}>
                 <Images size={16} aria-hidden="true" />
-                <span>Lihat Testimoni Semua Produk</span>
+                <span>{productTestimonials.length ? `Lihat ${productTestimonials.length} testimoni ${product.name}` : "Lihat Testimoni Semua Produk"}</span>
                 <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             </div>
@@ -1689,14 +1822,19 @@ export default function ProductDetail() {
             </button>
           </div>
           <div className="reviews-viewerImage">
-            <img
+            {activeTestimonial.textOnly ? (
+              <div className="review-textOnly">{activeTestimonial.rating} / 5 ★<span>{activeTestimonial.display_caption || "Penilaian pembeli"}</span></div>
+            ) : <img
               src={activeTestimonial.image_url}
               alt={`Testimoni penuh ${product.name}`}
-            />
+            />}
           </div>
           <div className="reviews-viewerFoot">
             <div>
               <p>{product.name}</p>
+              {!activeTestimonial.textOnly && activeTestimonial.display_caption && (
+                <p>{activeTestimonial.display_caption}</p>
+              )}
               {formatTestimonialDate(activeTestimonial.purchased_at) ? (
                 <span className="reviews-verifiedMeta">
                   Dibeli {formatTestimonialDate(activeTestimonial.purchased_at)}

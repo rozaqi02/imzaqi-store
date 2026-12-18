@@ -8,10 +8,6 @@ export function setCatalogProductsCache(data) {
   products = Array.isArray(data) ? data : null;
 }
 
-export function hasCatalogProductsCache() {
-  return Array.isArray(products) && products.length > 0;
-}
-
 export function saleDiscounts(sales) {
   const discounts = new Map();
   for (const sale of sales || []) {

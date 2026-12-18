@@ -1,4 +1,5 @@
 import React from "react";
+import StoreLogo from "./StoreLogo";
 import { ShieldCheck } from "lucide-react";
 import "../css/pages/AdminGate.css";
 
@@ -9,7 +10,7 @@ export default function AdminLoader({ verifying = false }) {
           <div className="admin-gate-card">
             <div className="admin-gate-brand">
               <span className="admin-gate-logoWrap">
-                <img className="admin-gate-logo" src="/icon.png" alt="" />
+                <StoreLogo className="admin-gate-logo" alt="" />
                 <span className="admin-gate-ring" aria-hidden="true" />
               </span>
               <div className="admin-gate-brandCopy">

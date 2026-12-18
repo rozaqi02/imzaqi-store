@@ -16,30 +16,64 @@ Cek sudah masuk:
 SELECT * FROM public.admin_users;
 ```
 
-## Struktur migration (source of truth)
+Setelah insert ke `admin_users`, **logout lalu login ulang** di `/admin`.
 
-| File | Isi | Status |
-|---|---|---|
-| `migrations/0001_baseline.sql` | Skema tabel (17 tabel) + **15 RPC** sinkron dengan database produksi live (`create_order_with_stock_check`, `get_order_public`, `validate_promo`, analytics, `is_admin`, dll.) | Baseline historis |
-| `migrations/0002_hardening.sql` | Unique `promo_claims(visitor_id, code)` + index pendukung & `buyer_email` | Aditif, idempotent |
-| `migrations/0007_security_and_stock_hardening.sql` | Hardening RLS produksi (`is_admin()` SECURITY DEFINER, tutup semua policy `allow_*`), perbaikan bug +2× double-restore stok, validasi harga/promo/total server-side, kunci RPC analitik & legacy | ✅ DITERAPKAN di produksi |
-| `migrations/0008_stage2_features_cleanup_and_business.sql` | `funnel_events` + `get_funnel_summary` (`jsonb`), `report_order_payment`, kolom testimoni & `referral_code`, hapus sampah `/__vitals/*` + retention helper, fondasi HPP (`variant_costs`), masa aktif/renewal H-3, & `admin_audit_logs` | ✅ DITERAPKAN di produksi (sumber bug `id` ambiguous sudah dipatch juga) |
-| `migrations/0009_fix_create_order_ambiguous_id.sql` | Hotfix RPC `create_order_with_stock_check`: kualifikasi alias tabel (`pv`, `pc`, `pcl`) agar `WHERE pv.id = v_variant.id` tidak error `42702: column reference "id" is ambiguous` | Siap dijalankan di SQL Editor |
-| `migrations/0010_testimonials_product_category.sql` | Tambah kolom opsional `product_id` & `category` beserta index pada `public.testimonials` | Siap dijalankan di SQL Editor |
+## Riwayat migrasi
 
-> Catatan: migration lama bernomor `001`–`004` yang dulu tercantum di dokumen
-> ini **tidak pernah ada** di repo, jadi referensinya dihapus.
+| File | Cakupan |
+|---|---|
+| `0001_baseline.sql` | Rekonstruksi awal tabel dan fungsi RPC |
+| `0002_funnel_objects.sql` | Analitik funnel |
+| `0002_hardening.sql` | Indeks pendukung dan keunikan klaim promo pada tahap awal |
+| `0003_stock_and_order_enhancements.sql` | Reservasi stok dan checkout |
+| `0004_fix_order_closed_and_status_transitions.sql` | Transisi status dan pelepasan reservasi |
+| `0005_sync_improvements.sql` | Funnel, restock, testimoni, referral, dan pelaporan pembayaran |
+| `0006_sync_get_order_public.sql` | Bentuk respons cek status pesanan |
+| `0007_security_and_stock_hardening.sql` | RLS, hak akses RPC, harga server-side, dan pelepasan stok |
+| `0008_stage2_features_cleanup_and_business.sql` | Funnel, pembayaran, HPP, perpanjangan, dan audit admin |
+| `0009_fix_create_order_ambiguous_id.sql` | Perbaikan referensi kolom ambigu di RPC checkout |
+| `0010_testimonials_product_category.sql` | Produk dan kategori opsional pada testimoni |
+| `0011_database_integrity_cleanup.sql` | Keunikan kode pesanan, batas nilai katalog dan transaksi, serta indeks duplikat |
+| `0012_storefront_catalog_accuracy.sql` | Waktu penambahan stok, ringkasan penjualan beranda, dan perapian deskripsi ChatGPT |
 
-### Verifikasi sebelum menerapkan ke produksi
+Skema tabel yang dikirim untuk peninjauan berisi 21 tabel `public`. Riwayat repo
+juga mendefinisikan `restock_requests` pada `0005`, sementara tabel itu tidak
+tercantum di skema kiriman. Gunakan [verify_production.sql](verify_production.sql)
+untuk memeriksa tabel, RLS, RPC, indeks, dan constraint di proyek Supabase yang
+sedang dipakai. Baseline direkonstruksi dari versi sebelumnya dan dapat menimpa
+definisi fungsi live. Riwayat juga punya dua file dengan versi `0002`, sehingga
+perlu rekonsiliasi riwayat sebelum menjalankan seluruh rantai melalui CLI.
 
-```bash
-supabase db dump --schema public -f prod_schema.sql
-# bandingkan definisi fungsi di prod_schema.sql vs 0001_baseline.sql
+## Penerapan migrasi 0011
+
+1. Jalankan bagian 10 dari [verify_production.sql](verify_production.sql) di SQL
+   Editor pada salinan database. `duplicate_order_code_groups` harus `0` agar
+   indeks unik bisa dibuat. Jika ada benturan, cocokkan kode dengan transaksi
+   aslinya sebelum mengubah data.
+2. Jalankan [0011_database_integrity_cleanup.sql](migrations/0011_database_integrity_cleanup.sql)
+   sekali di salinan tersebut dan cek alur checkout serta perubahan stok. Indeks
+   unik dibangun dalam transaksi dan bisa menahan penulisan ke `orders`. Pilih
+   waktu sepi jika menerapkannya di produksi.
+3. Setelah penerapan, cek bagian 6 untuk `orders_order_code_upper_uidx` dan bagian
+   7 untuk empat `CHECK` baru. `CHECK` langsung berlaku untuk `INSERT` dan
+   `UPDATE`. Jika pemeriksaan data lama terkait sudah `0`, validasi constraint
+   berikut agar PostgreSQL mencatat bahwa seluruh baris sudah lolos.
+
+```sql
+alter table public.product_variants validate constraint product_variants_nonnegative_values_check;
+alter table public.order_items validate constraint order_items_price_qty_check;
+alter table public.promo_codes validate constraint promo_codes_nonnegative_usage_check;
+alter table public.flash_sales validate constraint flash_sales_valid_period_check;
 ```
 
-Baseline memakai `CREATE TABLE IF NOT EXISTS` (no-op di produksi) tetapi
-`CREATE OR REPLACE FUNCTION` (AKAN menimpa body fungsi live). Jadi jalankan
-baseline hanya setelah diff, atau hanya pada environment baru / disaster
-recovery.
+Pesanan lama dengan `order_code` bernilai `NULL` tetap didukung. Checkout
+menyimpan snapshot item di `orders.items` untuk tampilan dan pemulihan stok,
+serta di `order_items` untuk data seperti HPP dan masa aktif paket.
 
-Setelah insert ke `admin_users`, **logout lalu login ulang** di `/admin`.
+## Penerapan migrasi 0012
+
+Jalankan [0012_storefront_catalog_accuracy.sql](migrations/0012_storefront_catalog_accuracy.sql)
+sebelum menerbitkan frontend. `restocked_at` mulai terisi saat admin menambah
+stok melalui aplikasi. Stok awal dan perubahan sebelum migrasi tidak memiliki
+catatan restock. Beranda menghitung semua pesanan untuk angka total, dan memakai
+pesanan berstatus `done` untuk menyusun daftar Terlaris.

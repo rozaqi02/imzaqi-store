@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { copyToClipboard } from "../../utils/clipboard";
+import BannerGraphic from "../../components/BannerGraphic";
 import {
   extractCredentials,
   formatDateShort,
@@ -48,6 +49,13 @@ export default function StatusHeroCard({
   const isReported = statusKey === "paid_reported";
   const isCancelledOrExpired = statusKey === "cancelled" || statusKey === "expired";
   const isDone = statusKey === "done";
+  const stageMascotName = isDone
+    ? "imzaqi_mascot_success"
+    : isCancelledOrExpired
+      ? "imzaqi_mascot_sad"
+      : isAwaitingPayment
+        ? "qris_wallet"
+        : "rocket_speed";
 
   const createdDateLabel = formatDateShort(order?.created_at);
   const reportedDateLabel = order?.payment_reported_at ? formatDateShort(order.payment_reported_at) : "";
@@ -67,6 +75,21 @@ export default function StatusHeroCard({
   return (
     <article className="st-card st-heroCard">
       <div className="st-heroTop">
+        <div className="st-heroState" aria-live="polite">
+          <div className={`st-statePill is-${statusMeta.tone}`}>
+            <StatusIcon size={15} aria-hidden="true" />
+            <span>{prettyStatus(order.status)}</span>
+          </div>
+          {reservationCountdown ? (
+            <span
+              className={`st-expiryChip${reservationCountdown.isExpired ? " is-expired" : ""}`}
+              role="status"
+            >
+              <Clock3 size={12} aria-hidden="true" />
+              <span>{reservationCountdown.label}</span>
+            </span>
+          ) : null}
+        </div>
         <div className="st-heroIdentity">
           <span className="st-kicker">ID Pesanan</span>
           <div className="st-orderCodeRow">
@@ -110,21 +133,7 @@ export default function StatusHeroCard({
           </div>
         </div>
 
-        <div className="st-heroState">
-          <div className={`st-statePill is-${statusMeta.tone}`}>
-            <StatusIcon size={15} aria-hidden="true" />
-            <span>{prettyStatus(order.status)}</span>
-          </div>
-          {reservationCountdown ? (
-            <span
-              className={`st-expiryChip${reservationCountdown.isExpired ? " is-expired" : ""}`}
-              role="status"
-            >
-              <Clock3 size={12} aria-hidden="true" />
-              <span>{reservationCountdown.label}</span>
-            </span>
-          ) : null}
-        </div>
+
       </div>
 
       {/* Compact Horizontal Progress Rail */}
@@ -158,24 +167,32 @@ export default function StatusHeroCard({
 
       {/* Stage Focus Box: Single primary message & contextual next action */}
       <div className={`st-stageFocus is-${statusMeta.tone}`}>
-        <div className="st-stageLead">
-          <p className="st-stageSubtitle">{statusMeta.subtitle}</p>
-          {isReported && (reportedDateLabel || order.late_payment_report) ? (
-            <div className="st-stageBadges">
-              {reportedDateLabel ? (
-                <span className="st-stageBadge">
-                  <Clock3 size={11} aria-hidden="true" />
-                  Dilaporkan {reportedDateLabel}
-                </span>
-              ) : null}
-              {order.late_payment_report ? (
-                <span className="st-stageBadge is-warn">
-                  <ShieldAlert size={11} aria-hidden="true" />
-                  Lewat batas waktu
-                </span>
-              ) : null}
-            </div>
-          ) : null}
+        <div className="st-stageLeadRow">
+          <div className="st-stageLead">
+            <p className="st-stageSubtitle">{statusMeta.subtitle}</p>
+            {isReported && (reportedDateLabel || order.late_payment_report) ? (
+              <div className="st-stageBadges">
+                {reportedDateLabel ? (
+                  <span className="st-stageBadge">
+                    <Clock3 size={11} aria-hidden="true" />
+                    Dilaporkan {reportedDateLabel}
+                  </span>
+                ) : null}
+                {order.late_payment_report ? (
+                  <span className="st-stageBadge is-warn">
+                    <ShieldAlert size={11} aria-hidden="true" />
+                    Lewat batas waktu
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          <BannerGraphic
+            name={stageMascotName}
+            alwaysVisible
+            height={null}
+            className="st-stageMascot"
+          />
         </div>
 
         {order.admin_note ? (
@@ -251,7 +268,7 @@ export default function StatusHeroCard({
                 <small>
                   {order.payment_proof_url
                     ? "Klik foto untuk memperbesar, atau ganti bila keliru."
-                    : "Screenshot JPG/PNG/WebP dikompresi otomatis."}
+                    : "JPG, PNG, atau WebP."}
                 </small>
               </div>
             </div>

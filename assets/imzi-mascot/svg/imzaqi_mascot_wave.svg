@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Melambai Malu-malu (imzaqi_mascot_wave)">
+  <title>Imzi Melambai Malu-malu (imzaqi_mascot_wave)</title>
+  <defs>
+    <clipPath id="iw-body-clip">
+      <path d="M 238 126 C 170 128, 128 184, 126 258 C 124 334, 164 390, 246 392 C 330 394, 374 338, 368 260 C 362 186, 312 124, 238 126 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(-33.5, -28.5)">
+    <g id="arm-wave">
+      <path d="M 342 252 C 378 232, 412 198, 424 166 C 434 142, 412 122, 390 134 C 374 142, 362 162, 346 184 C 336 198, 326 210, 314 220"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 442 128 C 454 142, 456 160, 448 176" fill="none" stroke="#17263C" stroke-width="10"/>
+      <path d="M 462 142 C 470 154, 470 168, 464 180" fill="none" stroke="#69E6AD" stroke-width="9.5"/>
+    </g>
+
+    <g id="feet">
+      <path d="M 186 376 C 174 404, 176 440, 202 444 C 224 448, 234 422, 230 386 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 278 382 C 288 416, 310 444, 334 434 C 354 426, 348 394, 322 370 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <g id="body" transform="rotate(7 250 300)">
+      <path d="M 238 126 C 170 128, 128 184, 126 258 C 124 334, 164 390, 246 392 C 330 394, 374 338, 368 260 C 362 186, 312 124, 238 126 Z" fill="#00A66A"/>
+      <g clip-path="url(#iw-body-clip)">
+        <path d="M 118 262 C 144 266, 166 286, 170 316 C 172 336, 152 350, 128 344 Z" fill="#008755"/>
+      </g>
+      <path d="M 174 180 C 184 162, 202 150, 218 146" fill="none" stroke="#69E6AD" stroke-width="14"/>
+      <path d="M 238 126 C 170 128, 128 184, 126 258 C 124 334, 164 390, 246 392 C 330 394, 374 338, 368 260 C 362 186, 312 124, 238 126 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <g id="arm-rest">
+      <path d="M 136 270 C 110 286, 108 322, 130 336 C 148 348, 172 336, 178 318 C 182 304, 172 288, 158 290"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <g id="face" transform="rotate(7 250 300)">
+      <path d="M 158 272 L 184 276" fill="none" stroke="#69E6AD" stroke-width="13"/>
+      <path d="M 310 270 L 336 266" fill="none" stroke="#69E6AD" stroke-width="13"/>
+      <ellipse cx="206" cy="242" rx="10.5" ry="13.5" fill="#17263C"/>
+      <ellipse cx="298" cy="240" rx="10.5" ry="13.5" fill="#17263C"/>
+      <path d="M 244 266 C 252 277, 268 277, 276 266" fill="none" stroke="#17263C" stroke-width="10"/>
+    </g>
+  </g>
+</svg>

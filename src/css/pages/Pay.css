@@ -1661,3 +1661,31 @@ html[data-theme="dark"] .pay-statePill.live {
     padding-bottom: calc(var(--site-bottom-nav-offset, 84px) + 36px);
   }
 }
+
+.pay-shell-top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pay-heroMascot {
+  width: clamp(72px, 9.5vw, 98px);
+  height: clamp(72px, 9.5vw, 98px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(3px 6px 4px #00493222);
+}
+
+.pay-successMascot {
+  display: block;
+  margin: 0 auto 8px;
+  filter: drop-shadow(2px 4px 4px #00493224);
+}
+
+.pay-qrisFailedMascot {
+  display: block;
+  margin: 0 auto 6px;
+}

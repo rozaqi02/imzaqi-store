@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Perisai Bintang (shield_star)">
+  <title>Imzi Perisai Bintang (shield_star)</title>
+  <defs>
+    <clipPath id="ss-body-clip">
+      <path d="M 176 112 C 112 114, 72 168, 70 242 C 68 318, 108 372, 180 374 C 254 376, 292 320, 286 244 C 280 170, 240 110, 176 112 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(256, 256) scale(0.988) translate(-259.0, -282.5)">
+    <!-- Feet planted firmly & steadily -->
+    <g id="feet">
+      <path d="M 114 360 C 102 390, 104 430, 130 434 C 152 438, 164 410, 160 372 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 204 364 C 204 398, 216 434, 240 430 C 262 426, 264 394, 248 362 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Left arm resting calmly at side -->
+    <g id="arm-left">
+      <path d="M 78 264 C 48 276, 44 312, 66 326 C 82 336, 104 324, 106 302"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Body standing tall & confident -->
+    <g id="body">
+      <path d="M 176 112 C 112 114, 72 168, 70 242 C 68 318, 108 372, 180 374 C 254 376, 292 320, 286 244 C 280 170, 240 110, 176 112 Z" fill="#00A66A"/>
+      <!-- Tight overlap shadow strictly behind shield left edge -->
+      <g clip-path="url(#ss-body-clip)">
+        <path d="M 248 206 L 302 204 L 302 384 L 244 384 Z" fill="#008755"/>
+      </g>
+      <path d="M 116 164 C 126 146, 142 135, 158 131" fill="none" stroke="#69E6AD" stroke-width="13.5"/>
+      <path d="M 176 112 C 112 114, 72 168, 70 242 C 68 318, 108 372, 180 374 C 254 376, 292 320, 286 244 C 280 170, 240 110, 176 112 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Face (100% clear! Calm assured oval eyes + steady confident smile) -->
+    <g id="face">
+      <path d="M 102 246 L 124 248" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <path d="M 218 244 L 238 242" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <ellipse cx="142" cy="218" rx="10" ry="13" fill="#17263C"/>
+      <ellipse cx="216" cy="218" rx="10" ry="13" fill="#17263C"/>
+      <path d="M 168 242 C 178 251, 192 250, 202 240" fill="none" stroke="#17263C" stroke-width="10"/>
+    </g>
+
+    <!-- Sturdy Shield with bold Yellow Star -->
+    <g id="prop-shield" transform="translate(358, 314) rotate(3)">
+      <path d="M 0 -128 C 40 -110, 84 -104, 104 -102 L 102 -18 C 100 62, 52 114, 0 140 C -52 114, -100 62, -102 -18 L -104 -102 C -84 -104, -40 -110, 0 -128 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 0 -100 C 30 -86, 64 -81, 78 -80 L 76 -18 C 74 44, 38 84, 0 108 C -38 84, -74 44, -76 -18 L -78 -80 C -64 -81, -30 -86, 0 -100 Z"
+        fill="#FFF8E8" stroke="#17263C" stroke-width="11"/>
+      <path d="M 0 -58 L 16 -18 L 58 -15 L 25 12 L 36 54 L 0 28 L -36 54 L -25 12 L -58 -15 L -16 -18 Z"
+        fill="#FFBF36" stroke="#17263C" stroke-width="11"/>
+    </g>
+
+    <!-- Right mitten gripping left side of shield (lowered cleanly below Imzi's smile!) -->
+    <g id="arm-shield">
+      <path d="M 248 258 C 232 260, 226 284, 238 302 C 248 316, 272 316, 282 300 C 288 290, 286 276, 276 270 C 282 258, 270 244, 256 252 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+  </g>
+</svg>

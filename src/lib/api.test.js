@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, it, expect, vi } from "vitest";
-import { csvEscapeValue, buildOrdersCSV, checkStockAvailability, fetchTopSellingData } from "./api";
+import { fetchTestimonials, csvEscapeValue, buildOrdersCSV, checkStockAvailability, fetchTopSellingData } from "./api";
 import { supabase } from "./supabaseClient";
 
 vi.mock("./supabaseClient", () => ({
@@ -118,4 +118,19 @@ describe("public storefront reads", () => {
     expect(select).toHaveBeenCalledTimes(2);
     clearPublicCache("settings");
   });
+});
+
+it("shows every active testimonial and leaves inactive rows available for admin moderation", async () => {
+  const rows = [{ id: "a", is_active: true }, { id: "b", is_active: true }, { id: "c", is_active: false }];
+  function query() {
+    return {
+      data: rows, error: null,
+      select() { return this; },
+      order() { return this; },
+      eq(key, value) { return { data: rows.filter(row => row[key] === value), error: null }; },
+    };
+  }
+  supabase.from.mockReturnValueOnce(query()).mockReturnValueOnce(query());
+  expect(await fetchTestimonials({ useCache: false })).toEqual(rows.slice(0, 2));
+  expect(await fetchTestimonials({ includeInactive: true, useCache: false })).toEqual(rows);
 });

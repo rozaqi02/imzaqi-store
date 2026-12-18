@@ -490,7 +490,6 @@ button.admin-loginSubmit:active:not(:disabled) {
   .adm-statPill,
   .admin-categoryTag,
   .admin-orderStatusMenu,
-  .admin-flowAssist,
   .admin-form-grid--modal .admin-icon-preview
 ),
 .admin-loginForm .input {

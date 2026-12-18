@@ -30,15 +30,12 @@ import {
   TrendingUp,
   Users,
   Wallet,
-  Volume2,
-  VolumeX,
   X,
 } from "lucide-react";
 
 import Modal from "../../components/Modal";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import EmptyState from "../../components/EmptyState";
-import FlowAssist from "../../components/FlowAssist";
 import { checkAdminAccess } from "../../lib/adminAuth";
 import { isFunnelBackendAvailable } from "../../lib/funnelAnalytics";
 import {
@@ -49,7 +46,6 @@ import {
 import { AdminSidebar, AdminTopbar, AdminMobileNav } from "./components/AdminNav";
 import VirtualList from "./components/VirtualList";
 import AdminOrderListItem from "./components/AdminOrderListItem";
-import AdminPicker from "./components/AdminPicker";
 import TestimonialsPane from "./panes/TestimonialsPane";
 import SettingsPane from "./panes/SettingsPane";
 import MarketingPane from "./panes/MarketingPane";
@@ -64,7 +60,6 @@ import {
   ORDER_SELECT_LIST,
   ORDER_SELECT_LIST_FALLBACK,
   REALTIME_TOAST_DEBOUNCE_MS,
-  STOCK_THIN_BELOW,
   isThinStock,
   statusFilterForBucket,
 } from "./adminPerf";
@@ -120,7 +115,6 @@ const ALLOWED_CATEGORIES = new Set(["streaming", "music", "tools", "ai", "design
 
 import {
   CATEGORY_OPTIONS,
-  StatusBadge,
   buildWhatsAppLink,
   buildWhatsAppActionLink,
   formatAdminDate,
@@ -134,7 +128,6 @@ import {
   normalizeWhatsApp,
   prettyCategory,
   toDateKeyWIB,
-  toLocalDatetimeInput,
 } from "./adminUtils";
 
 const BUCKET_ICONS = "product-icons"; // public
@@ -212,8 +205,6 @@ export default function AdminDashboard() {
   const [promoClaims, setPromoClaims] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [flashSales, setFlashSales] = useState([]);
-  const [flashForm, setFlashForm] = useState({ variant_id: "", discount_percent: "", starts_at: "", ends_at: "" });
-  const [flashFormOpen, setFlashFormOpen] = useState(false);
   const [settings, setSettings] = useState({});
   const [storePulse, setStorePulse] = useState({
     total_views: 0,
@@ -688,7 +679,7 @@ export default function AdminDashboard() {
     // Auto-release expired reservations to eliminate ghost stock (Recommendation No. 1)
     autoReleaseExpiredOrders().catch(() => {});
 
-    const [nextOrders, nextClaims] = await Promise.all([
+    const [nextOrders] = await Promise.all([
       loadOrdersAndPulse({ append: false, bucket: orderBucket }),
       loadedRef.current.claims && !force
         ? Promise.resolve(promoClaims)
@@ -1297,39 +1288,6 @@ export default function AdminDashboard() {
     storePulse.total_views,
     testimonials,
   ]);
-
-  const dashboardStats = useMemo(() => {
-    return [
-      {
-        key: "revenue",
-        label: `Revenue ${analyticsWindow}`,
-        value: formatIDR(analyticsSummary.revenueWindow),
-        helper: `${new Intl.NumberFormat("id-ID").format(analyticsSummary.doneOrders)} order sukses`,
-        icon: Wallet,
-      },
-      {
-        key: "pipeline",
-        label: "Butuh tindak lanjut",
-        value: `${orderDbStats.loaded ? orderDbStats.live : orders.filter((order) => LIVE_ORDER_STATUSES.has(String(order.status || "pending"))).length}`,
-        helper: formatIDR(analyticsSummary.pipelineValue),
-        icon: ClipboardList,
-      },
-      {
-        key: "traffic",
-        label: "Views hari ini",
-        value: new Intl.NumberFormat("id-ID").format(storePulse.today_views || 0),
-        helper: `${new Intl.NumberFormat("id-ID").format(storePulse.today_orders || analyticsSummary.todayOrders)} order masuk`,
-        icon: Eye,
-      },
-      {
-        key: "stock",
-        label: "Stok menipis",
-        value: `${analyticsSummary.stockAlerts.length}`,
-        helper: analyticsSummary.stockAlerts.length ? "Perlu restock" : "Semua aman",
-        icon: AlertTriangle,
-      },
-    ];
-  }, [analyticsSummary, analyticsWindow, orderDbStats.live, orderDbStats.loaded, orders, storePulse.today_orders, storePulse.today_views]);
 
   const orderStats = useMemo(() => {
     // Prefer exact DB totals so page size (40) never clips KPI numbers
@@ -2541,7 +2499,7 @@ export default function AdminDashboard() {
 
       const payload = urls.map((u) => ({
         image_url: u,
-        caption: null,
+        ...submission.review,
         product_id: productId || null,
         product_name: resolvedProductName || null,
         category: resolvedCategory || null,
@@ -2556,7 +2514,7 @@ export default function AdminDashboard() {
         usedLegacyFallback = true;
         const fallbackPayload = urls.map((u) => ({
           image_url: u,
-          caption: null,
+          ...submission.review,
           product_name: resolvedProductName || null,
           purchased_at: purchasedAt,
           is_active: true,
@@ -2601,7 +2559,9 @@ export default function AdminDashboard() {
         if ("is_active" in patch) fallbackPatch.is_active = patch.is_active;
         if ("product_name" in patch) fallbackPatch.product_name = patch.product_name;
         if ("purchased_at" in patch) fallbackPatch.purchased_at = patch.purchased_at;
-        if ("caption" in patch) fallbackPatch.caption = patch.caption;
+        for (const key of ["caption", "rating", "is_verified"]) {
+          if (key in patch) fallbackPatch[key] = patch[key];
+        }
         if (Object.keys(fallbackPatch).length === 0) {
           toast.remove(tid);
           toast.warning("Kolom kategori/product_id belum tersedia di database. Jalankan migration 0010.");
@@ -2834,9 +2794,58 @@ export default function AdminDashboard() {
                   <div>
                     <h2 className="admin-overviewMainTitle">Ringkasan Operasional</h2>
                     <span className="admin-overviewMainSub">
-                      Pantauan omzet, antrean pesanan, dan performa katalog real-time.
+                      Pilih antrean untuk membuka detail dan mengambil tindakan.
                     </span>
                   </div>
+                </div>
+
+                <div className="admin-actionShortcuts">
+                  <button
+                    type="button"
+                    className={`admin-actionShortcut${orderStats.live > 0 ? " is-highlight" : ""}`}
+                    onClick={() => {
+                      setOrderBucket("attention");
+                      handleSelectTab("orders");
+                    }}
+                  >
+                    <span className="admin-actionShortcutIcon"><ClipboardList size={16} /></span>
+                    <span className="admin-actionShortcutLabel">Pesanan Perlu Aksi</span>
+                    <strong className="admin-actionShortcutCount">{orderStats.live}</strong>
+                  </button>
+
+                  <button type="button" className="admin-actionShortcut"
+                    onClick={() => {
+                      setOrderBucket("paid_reported");
+                      handleSelectTab("orders");
+                    }}>
+                    <span className="admin-actionShortcutIcon"><Wallet size={16} /></span>
+                    <span className="admin-actionShortcutLabel">Cek pembayaran</span>
+                    <strong className="admin-actionShortcutCount">{orderStats.paidReported}</strong>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`admin-actionShortcut${analyticsSummary.stockAlerts.length > 0 ? " is-warn" : ""}`}
+                    onClick={openLowStockProducts}
+                  >
+                    <span className="admin-actionShortcutIcon"><AlertTriangle size={16} /></span>
+                    <span className="admin-actionShortcutLabel">Stok Kritis</span>
+                    <strong className="admin-actionShortcutCount">{analyticsSummary.stockAlerts.length}</strong>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="admin-actionShortcut"
+                    onClick={() => handleSelectTab("flashsale")}
+                  >
+                    <span className="admin-actionShortcutIcon"><TrendingUp size={16} /></span>
+                    <span className="admin-actionShortcutLabel">Flash Sale Aktif</span>
+                    <strong className="admin-actionShortcutCount">{liveFlashCount}</strong>
+                  </button>
+                </div>
+
+                <div className="admin-period">
+                  <h3>Performa toko</h3>
                   <div className="admin-chipRow" role="group" aria-label="Pilih rentang waktu">
                     {ANALYTICS_WINDOWS.map((option) => (
                       <button
@@ -2850,7 +2859,6 @@ export default function AdminDashboard() {
                     ))}
                   </div>
                 </div>
-
                 <div className="admin-kpiStrip">
                   <div className="admin-kpiCard">
                     <div className="admin-kpiTop">
@@ -2858,7 +2866,7 @@ export default function AdminDashboard() {
                       <span className="admin-kpiIcon is-emerald" aria-hidden="true"><Wallet size={16} /></span>
                     </div>
                     <strong className="admin-kpiValue">{formatIDR(analyticsSummary.revenueWindow)}</strong>
-                    <span className="admin-kpiSub">{analyticsSummary.doneOrders} transaksi selesai</span>
+                    <span className="admin-kpiSub">{analyticsSummary.doneOrders} selesai sepanjang waktu</span>
                   </div>
                   <div className="admin-kpiCard">
                     <div className="admin-kpiTop">
@@ -2884,41 +2892,6 @@ export default function AdminDashboard() {
                     <strong className="admin-kpiValue">{formatPercent(analyticsSummary.conversionRatio, 1)}</strong>
                     <span className="admin-kpiSub">{formatCompactNumber(storePulse.total_views)} total tayangan</span>
                   </div>
-                </div>
-
-                <div className="admin-actionShortcuts">
-                  <button
-                    type="button"
-                    className={`admin-actionShortcut${orderStats.live > 0 ? " is-highlight" : ""}`}
-                    onClick={() => {
-                      setOrderBucket("attention");
-                      handleSelectTab("orders");
-                    }}
-                  >
-                    <span className="admin-actionShortcutIcon"><ClipboardList size={16} /></span>
-                    <span className="admin-actionShortcutLabel">Pesanan Perlu Aksi</span>
-                    <strong className="admin-actionShortcutCount">{orderStats.live}</strong>
-                  </button>
-
-                  <button
-                    type="button"
-                    className={`admin-actionShortcut${analyticsSummary.stockAlerts.length > 0 ? " is-warn" : ""}`}
-                    onClick={openLowStockProducts}
-                  >
-                    <span className="admin-actionShortcutIcon"><AlertTriangle size={16} /></span>
-                    <span className="admin-actionShortcutLabel">Stok Kritis</span>
-                    <strong className="admin-actionShortcutCount">{analyticsSummary.stockAlerts.length}</strong>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="admin-actionShortcut"
-                    onClick={() => handleSelectTab("flashsale")}
-                  >
-                    <span className="admin-actionShortcutIcon"><TrendingUp size={16} /></span>
-                    <span className="admin-actionShortcutLabel">Flash Sale Aktif</span>
-                    <strong className="admin-actionShortcutCount">{liveFlashCount}</strong>
-                  </button>
                 </div>
 
                 <div className="admin-overviewGrid">
@@ -3762,6 +3735,11 @@ export default function AdminDashboard() {
                           onClick={() => setOrderBucket("attention")}
                         >
                           Perlu Aksi {orderStats.live > 0 ? `(${orderStats.live})` : ""}
+                        </button>
+                        <button type="button"
+                          className={orderBucket === "paid_reported" ? "admin-chip active" : "admin-chip"}
+                          onClick={() => setOrderBucket("paid_reported")}>
+                          Cek pembayaran ({orderStats.paidReported})
                         </button>
                         <button
                           type="button"
@@ -4894,4 +4872,3 @@ export default function AdminDashboard() {
     </div>
   );
 }
-

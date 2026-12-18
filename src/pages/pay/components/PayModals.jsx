@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { Check, CheckCircle2, Copy, PackageSearch, ShieldCheck, X } from "lucide-react";
@@ -6,7 +6,9 @@ import { useDialogA11y } from "../../../hooks/useDialogA11y";
 import { copyToClipboard } from "../../../utils/clipboard";
 import { formatIDR } from "../../../lib/format";
 import { fireConfetti } from "../../../components/Confetti";
+import BannerGraphic from "../../../components/BannerGraphic";
 import { STORE_WHATSAPP } from "../../../lib/productCategories";
+import { ORDER_PROCESSING_ESTIMATE, ORDER_PROCESSING_NOTE, SUPPORT_HOURS } from "../../../lib/storefrontService";
 
 const COPY_TIMEOUT_MS = 1800;
 
@@ -17,7 +19,6 @@ function WhatsAppIcon({ size = 18 }) {
     </svg>
   );
 }
-const QRIS_EXPIRY_MS = 30 * 60 * 1000; // 30 menit
 
 export function QRISSkeleton() {
   return (
@@ -154,7 +155,7 @@ export function OrderSuccessModal({ open, orderCode, statusUrl, adminWaUrl, onCl
             </span>
             <div>
               <div className="modal-title">Pembayaran terkirim</div>
-              <div className="modal-sub">Admin cek paling lama 30 menit (layanan 08.00–22.00 WIB).</div>
+              <div className="modal-sub">Estimasi pemeriksaan pembayaran {ORDER_PROCESSING_ESTIMATE} ({SUPPORT_HOURS}).</div>
             </div>
           </div>
           <button className="pay-successClose" type="button" onClick={onClose} aria-label="Tutup">
@@ -164,6 +165,12 @@ export function OrderSuccessModal({ open, orderCode, statusUrl, adminWaUrl, onCl
 
         <div className="modal-body">
           <div className="pay-successHero">
+            <BannerGraphic
+              name="imzaqi_mascot_success"
+              alwaysVisible
+              height={76}
+              className="pay-successMascot"
+            />
             <div className="pay-successKicker">ID order kamu</div>
             <div className="pay-successCodeRow">
               <div className="pay-successCode" style={{ whiteSpace: "nowrap" }}>{orderCode}</div>
@@ -265,7 +272,7 @@ export function ConfirmPaymentModal({ open, onConfirm, onCancel, total, items, i
     : "Sudah transfer sesuai nominal";
   const declarationDesc = isFree
     ? "Order gratis tanpa transfer. Admin akan langsung menyiapkan akun kamu."
-    : `Pembayaran ${formatIDR(total)} sudah selesai via m-banking / e-wallet. Admin akan mengecek pembayaran dan memproses pesanan dalam 5 sampai 30 menit.`;
+    : `Pembayaran ${formatIDR(total)} dilaporkan. ${ORDER_PROCESSING_NOTE}`;
 
   return createPortal(
     <div className="modal-backdrop pay-overlay pay-confirmOverlay" onMouseDown={onCancel} role="presentation">
@@ -339,42 +346,4 @@ export function ConfirmPaymentModal({ open, onConfirm, onCancel, total, items, i
     </div>,
     document.body
   );
-}
-
-export function useQrisTimer(active) {
-  const TOTAL_MS = QRIS_EXPIRY_MS;
-  const [remaining, setRemaining] = useState(TOTAL_MS);
-  const startRef = useRef(null);
-
-  useEffect(() => {
-    if (!active) {
-      setRemaining(TOTAL_MS);
-      startRef.current = null;
-      return;
-    }
-    startRef.current = Date.now();
-    setRemaining(TOTAL_MS);
-
-    const id = setInterval(() => {
-      const elapsed = Date.now() - startRef.current;
-      const left = Math.max(0, TOTAL_MS - elapsed);
-      setRemaining(left);
-      if (left === 0) clearInterval(id);
-    }, 1000);
-
-    return () => clearInterval(id);
-  }, [active, TOTAL_MS]);
-
-  const minutes = Math.floor(remaining / 60000);
-  const seconds = Math.floor((remaining % 60000) / 1000);
-  const expired = remaining === 0;
-  const urgent = remaining <= 5 * 60 * 1000 && remaining > 0;
-  const label = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-
-  const reset = useCallback(() => {
-    startRef.current = Date.now();
-    setRemaining(TOTAL_MS);
-  }, [TOTAL_MS]);
-
-  return { label, expired, urgent, remaining, reset };
 }

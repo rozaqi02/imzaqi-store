@@ -1,5 +1,5 @@
 /**
- * Admin performance helpers - page sizes, select shapes, empty memo stubs, debounce.
+ * Admin performance helpers - page sizes, select shapes, empty memo stubs.
  * Keep AdminDashboard lean; domain load flags live in the dashboard component.
  */
 
@@ -75,44 +75,4 @@ export function statusFilterForBucket(orderBucket) {
   if (orderBucket === "attention") return { type: "in", values: liveStatusesArray() };
   if (orderBucket === "cancelled") return { type: "in", values: ["cancelled", "expired"] };
   return { type: "eq", value: orderBucket };
-}
-
-export function debounceLeadingTrailing(fn, waitMs) {
-  let timer = null;
-  let lastArgs = null;
-  let pending = false;
-
-  const flush = () => {
-    timer = null;
-    if (pending && lastArgs) {
-      pending = false;
-      const args = lastArgs;
-      lastArgs = null;
-      fn(...args);
-    }
-  };
-
-  return (...args) => {
-    lastArgs = args;
-    if (!timer) {
-      fn(...args);
-      timer = setTimeout(flush, waitMs);
-      pending = false;
-      lastArgs = null;
-    } else {
-      pending = true;
-    }
-  };
-}
-
-/** Simple trailing debounce. */
-export function debounce(fn, waitMs) {
-  let timer = null;
-  return (...args) => {
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => {
-      timer = null;
-      fn(...args);
-    }, waitMs);
-  };
 }

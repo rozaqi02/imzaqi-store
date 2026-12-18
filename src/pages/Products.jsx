@@ -35,7 +35,6 @@ import {
   countCatalogLines,
   getCatalogFilterLabel,
   matchesCatalogLineFilters,
-  resolveCatalogLine,
 } from "../lib/productCategories";
 import { clearSearchHistory, getSearchHistory, pushSearchHistory } from "../lib/searchHistory";
 import { useDialogA11y } from "../hooks/useDialogA11y";
@@ -164,6 +163,7 @@ function FilterPanel({
   newOnly,
   setNewOnly,
   restockOnly,
+  restockAvailable,
   setRestockOnly,
   priceBounds,
   price,
@@ -250,21 +250,23 @@ function FilterPanel({
             </span>
           </label>
 
-          <label className="catalog-toggleItem" htmlFor={restockToggleId}>
-            <span className="catalog-toggleItemText">
-              <span className="catalog-toggleItemTitle">Stok ditambah</span>
-              <span className="catalog-toggleItemHint">{`Dalam ${RESTOCK_DAYS} hari terakhir`}</span>
-            </span>
-            <span className="catalog-toggle">
-              <input
-                id={restockToggleId}
-                type="checkbox"
-                checked={restockOnly}
-                onChange={(e) => setRestockOnly(e.target.checked)}
-              />
-              <span className="catalog-toggleUi" aria-hidden="true" />
-            </span>
-          </label>
+          {restockAvailable && (
+            <label className="catalog-toggleItem" htmlFor={restockToggleId}>
+              <span className="catalog-toggleItemText">
+                <span className="catalog-toggleItemTitle">Stok ditambah</span>
+                <span className="catalog-toggleItemHint">{`Dalam ${RESTOCK_DAYS} hari terakhir`}</span>
+              </span>
+              <span className="catalog-toggle">
+                <input
+                  id={restockToggleId}
+                  type="checkbox"
+                  checked={restockOnly}
+                  onChange={(e) => setRestockOnly(e.target.checked)}
+                />
+                <span className="catalog-toggleUi" aria-hidden="true" />
+              </span>
+            </label>
+          )}
         </div>
       </section>
 
@@ -601,12 +603,18 @@ export default function Products() {
         _maxPrice: priceRange.maxPrice,
         _stock: totalStock ?? 0,
         _sold: vars.reduce((sum, variant) => sum + Number(variant?.sold_count || 0), 0),
-        _category: resolveCatalogLine(product),
         _createdAtTs: toTime(product?.created_at),
         _latestRestockTs: latestRestockTs,
       };
     });
   }, [products, flashSaleMap]);
+
+  const restockAvailable = enriched.some((p) =>
+    p._vars.some((v) => Object.hasOwn(v, "restocked_at"))
+  );
+  useEffect(() => {
+    if (enriched.length && !restockAvailable) setRestockOnly(false);
+  }, [enriched.length, restockAvailable]);
 
   const priceBounds = useMemo(() => {
     const minPrices = enriched.map((item) => item._minPrice).filter((value) => Number.isFinite(value) && value > 0);
@@ -1092,6 +1100,7 @@ export default function Products() {
               setInStockOnly={setInStockOnly}
               newOnly={newOnly}
               setNewOnly={setNewOnly}
+              restockAvailable={restockAvailable}
               restockOnly={restockOnly}
               setRestockOnly={setRestockOnly}
               priceBounds={priceBounds}
@@ -1198,6 +1207,7 @@ export default function Products() {
               ) : error ? (
                 <div className="card pad catalog-emptyResult" style={{ gridColumn: "1 / -1" }}>
                   <EmptyState
+                    mascot="imzaqi_mascot_sad"
                     icon="!"
                     title="Produk belum bisa dimuat"
                     description={error}
@@ -1210,6 +1220,7 @@ export default function Products() {
               ) : filtered.length === 0 ? (
                 <div className="card pad catalog-emptyResult" style={{ gridColumn: "1 / -1" }}>
                   <EmptyState
+                    mascot="imzaqi_mascot_sad"
                     icon={<PackageSearch size={32} strokeWidth={2} />}
                     title="Produk belum ditemukan"
                     description={
@@ -1296,6 +1307,7 @@ export default function Products() {
                     setInStockOnly={setInStockOnly}
                     newOnly={newOnly}
                     setNewOnly={setNewOnly}
+                    restockAvailable={restockAvailable}
                     restockOnly={restockOnly}
                     setRestockOnly={setRestockOnly}
                     priceBounds={priceBounds}

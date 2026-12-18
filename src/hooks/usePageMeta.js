@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 const SITE_URL = "https://imzaqi.store";
-const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image-v2.jpg`;
+const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image-v3.jpg`;
 
 function resolveAbsoluteUrl(url) {
   if (!url) return DEFAULT_OG_IMAGE;
@@ -71,7 +71,7 @@ export function usePageMeta({ title, description, ogImage } = {}) {
     upsertMeta('meta[property="og:url"]', { property: "og:url", content: nextUrl });
     upsertMeta('meta[property="og:image"]', { property: "og:image", content: nextImage });
     const imageAlt = nextImage === DEFAULT_OG_IMAGE
-      ? "Imzaqi Store: Premium. Budget aman. Langganan premium, harga pelajar."
+      ? "Imzaqi Store: Langganan premium gak harus mahal. Budget aman, harga pelajar."
       : nextTitle;
     upsertMeta('meta[property="og:image:alt"]', { property: "og:image:alt", content: imageAlt });
     if (nextImage === DEFAULT_OG_IMAGE) {

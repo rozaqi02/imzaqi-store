@@ -1516,3 +1516,84 @@ html[data-theme="dark"] .oh-statusPill.is-reported {
     animation: none;
   }
 }
+
+.status-page .st-lookupIntro {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 22px;
+  border: 1px solid var(--brand-line);
+  border-radius: 22px;
+  background: radial-gradient(circle at 5% 10%, #27cf8726, transparent 65%), var(--skeu-panel-bg);
+  box-shadow: var(--skeu-panel-shadow);
+}
+.st-lookupIntro img { object-fit: contain; filter: drop-shadow(3px 6px 4px #00493226); }
+.st-lookupIntro strong { font: 800 20px var(--font-headline); color: var(--st-text); }
+.st-lookupIntro p { margin: 5px 0 0; font-size: 14px; line-height: 1.5; color: var(--st-muted); }
+.st-switchOrder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 9px;
+  background: transparent;
+  border: 0;
+  color: var(--st-text);
+  font: 700 13px var(--font-sans);
+  cursor: pointer;
+}
+.status-page .st-layout .st-search--compact { padding: 0 12px; }
+.status-page .st-search--compact:has(.st-searchRow) { padding-bottom: 14px; }
+.status-page .st-heroCard .st-heroState { order: 1; }
+.status-page .st-stageFocus { box-shadow: var(--skeu-inset-shadow); }
+.status-page .st-reviewForm { overflow-wrap: anywhere; }
+.status-page .st-reviewForm [role="alert"] { color: var(--danger); }
+.status-page .st-reviewForm select { width: 100%; margin-top: 6px; }
+@media (min-width: 850px) {
+  .status-page .st-landingState { grid-template-columns: 2fr 3fr; align-items: center; }
+  .status-page .st-landingState > :is(.st-recent,.st-searchSupport) { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .status-page .st-heroCard .st-heroState { order: -1; }
+  .status-page .st-heroCard { gap: 10px; padding: 14px; }
+  .status-page .st-stageFocus { padding: 12px; gap: 10px; }
+  .status-page .st-heroCard .st-paymentBar { gap: 10px; padding-top: 10px; }
+  .status-page .st-heroTop { gap: 10px; }
+  .status-page .st-lookupIntro { gap: 12px; padding: 14px; }
+  .st-lookupIntro img { width: 68px; height: 68px; }
+  .st-lookupIntro strong { font-size: 17px; }
+  .st-lookupIntro p { font-size: 13px; }
+}
+
+.st-stageLeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.st-stageLeadRow .st-stageLead {
+  min-width: 0;
+  flex: 1;
+}
+
+.st-stageMascot {
+  width: clamp(60px, 8vw, 78px);
+  height: clamp(60px, 8vw, 78px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(2px 5px 4px #00493222);
+}
+
+.st-reviewPromptLead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.st-reviewMascot {
+  flex-shrink: 0;
+  filter: drop-shadow(1px 3px 3px #00493220);
+}

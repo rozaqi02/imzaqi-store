@@ -67,7 +67,7 @@ export function getStatusMeta(orderOrStatus) {
   return {
     tone,
     icon: Clock3,
-    subtitle: "Selesaikan pembayaran QRIS lalu kirim/unggah bukti bayar agar segera diproses.",
+    subtitle: "Bayar lewat QRIS, lalu kirim bukti pembayaran.",
   };
 }
 

@@ -29,10 +29,14 @@ it("allows uploading testimonials with optional product/category and auto-syncs 
   const fakeFile = new File(["img"], "bukti.png", { type: "image/png" });
   fireEvent.change(fileInput, { target: { files: [fakeFile] } });
 
+  fireEvent.change(screen.getByLabelText("Kutipan asli pembeli"), { target: { value: "Langsung aktif" } });
+  fireEvent.change(screen.getByLabelText("Rating pembeli"), { target: { value: "4" } });
+  fireEvent.click(screen.getByLabelText("Bukti pembelian sudah saya verifikasi"));
   // Upload without product/category (optional)
   fireEvent.click(screen.getByRole("button", { name: "Upload" }));
   await waitFor(() => expect(onAdd).toHaveBeenCalledTimes(1));
   expect(onAdd.mock.calls[0][0]).toMatchObject({
+    review: { caption: "Langsung aktif", rating: 4, is_verified: true },
     productId: null,
     productName: null,
     category: null,
@@ -84,6 +88,7 @@ it("filters by category and lets admin edit or clear category/product/date via m
   fireEvent.click(screen.getByRole("button", { name: "Simpan" }));
 
   await waitFor(() => expect(onUpdate).toHaveBeenCalledWith("t2", {
+    caption: null, rating: null, is_verified: false,
     product_id: null,
     product_name: null,
     category: "streaming",
@@ -171,4 +176,17 @@ it("supports pasting images via Ctrl+V and Tempel gambar button", async () => {
     configurable: true,
     value: originalClipboard,
   });
+});
+
+it("keeps the original product name when moderating a legacy review without a catalog match", async () => {
+  const onUpdate = vi.fn().mockResolvedValue(true);
+  render(<TestimonialsPane products={[]} testimonials={[
+    { id: "old", product_name: "Paket lama", caption: "Sudah aktif", rating: 5, image_url: "/proof.png" }
+  ]} onUpdateTestimonial={onUpdate} />);
+  fireEvent.click(screen.getByRole("button", { name: "Detail" }));
+  fireEvent.click(screen.getByLabelText("Bukti pembelian sudah saya verifikasi"));
+  fireEvent.click(screen.getByRole("button", { name: "Simpan" }));
+  await waitFor(() => expect(onUpdate).toHaveBeenCalledWith("old", expect.objectContaining({
+    product_name: "Paket lama", caption: "Sudah aktif", rating: 5, is_verified: true,
+  })));
 });

@@ -254,8 +254,36 @@ describe("Status page composition", () => {
       expect(insertMock).toHaveBeenCalledTimes(1);
     });
     const insertedRow = insertMock.mock.calls[0][0][0];
-    expect(Object.keys(insertedRow).sort()).toEqual(["caption", "image_url", "is_active", "sort_order"]);
-    expect(insertedRow.caption).toContain("Canva Pro");
+    expect(insertedRow).toMatchObject({
+      product_name: "Canva Pro", rating: 5, caption: null,
+      customer_name: null, is_active: false, is_verified: false,
+    });
+    expect(await screen.findByText("Menunggu moderasi")).toBeVisible();
+  });
+
+  it("retains the chosen product and draft on rejection, then confirms only after retry", async () => {
+    const order = {
+      order_code: "IMZ-RETRY123", status: "done", created_at: new Date().toISOString(),
+      items: [{ product_id: "a", product_name: "Canva" }, { product_id: "b", product_name: "Zoom" }],
+    };
+    supabase.rpc.mockResolvedValueOnce({ data: [order], error: null });
+    renderStatus("/status?order=IMZ-RETRY123");
+    fireEvent.click(await screen.findByRole("button", { name: "1 bintang" }));
+    const insert = vi.fn().mockResolvedValueOnce({ error: { message: "Rejected" } }).mockResolvedValue({ error: null });
+    supabase.from.mockReturnValue({ insert });
+    fireEvent.change(screen.getByLabelText("Produk yang diulas"), { target: { value: "1" } });
+    fireEvent.change(screen.getByPlaceholderText(/Ceritakan pengalaman/), { target: { value: "Belum aktif" } });
+    fireEvent.click(screen.getByRole("button", { name: /Kirim Ulasan/ }));
+    const retry = await screen.findByRole("button", { name: "Coba lagi" });
+    expect(localStorage.getItem("imzaqi_review_IMZ-RETRY123")).toBeNull();
+    expect(screen.queryByText("Menunggu moderasi")).toBeNull();
+    expect(screen.getByDisplayValue("Belum aktif")).toBeVisible();
+    fireEvent.click(retry);
+    expect(await screen.findByText("Menunggu moderasi")).toBeVisible();
+    expect(insert.mock.calls[1][0][0]).toMatchObject({
+      product_id: "b", product_name: "Zoom", caption: "Belum aktif", rating: 1,
+      is_active: false, is_verified: false,
+    });
   });
 
   it("uses live product_variants when reordering a completed order", async () => {

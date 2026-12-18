@@ -59,11 +59,3 @@ export async function checkAdminAccess() {
   }
   return { ok: true, reason: null, session: data.session, user };
 }
-
-export async function requireAdminOrSignOut() {
-  const result = await checkAdminAccess();
-  if (!result.ok && result.session) {
-    await supabase.auth.signOut();
-  }
-  return result;
-}

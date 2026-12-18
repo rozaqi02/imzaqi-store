@@ -108,10 +108,8 @@
   .admin-page .admin-main > .admin-stockAlertBanner,
   .admin-page .admin-main > .admin-alert,
   .admin-page .admin-main > .admin-initialLoad,
-  .admin-page .admin-main > .admin-flowAssist,
   .admin-page .admin-main > .admin-stats,
-  .admin-page .admin-main > .admin-kpiStrip,
-  .admin-page .admin-main > .admin-flowAssist.flow-assist {
+  .admin-page .admin-main > .admin-kpiStrip {
     flex-shrink: 0;
   }
 
@@ -210,8 +208,7 @@
     padding-bottom: 24px;
   }
 
-  .admin-page .admin-overview > .admin-flowAssist,
-  .admin-page .admin-overview > .admin-stats {
+    .admin-page .admin-overview > .admin-stats {
     flex-shrink: 0;
   }
 
@@ -2585,10 +2582,6 @@ html[data-theme="light"] .admin-advancedToggle {
     margin: 0 auto;
   }
 
-  .admin-flowAssist {
-    display: none;
-  }
-
   .app-main-admin {
     padding-left: calc(12px + env(safe-area-inset-left)) !important;
     padding-right: calc(12px + env(safe-area-inset-right)) !important;
@@ -3632,9 +3625,6 @@ html[data-theme="light"] .admin-advancedToggle {
   }
 
   /* 14. Reset any prior rules that may break the new layout */
-  .admin-flowAssist {
-    margin: 0 !important;
-  }
 
   .admin-alert {
     padding: 10px 12px;

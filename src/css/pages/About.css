@@ -12,12 +12,29 @@
 
 .about-hero {
   display: grid;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
   padding: 36px 40px;
   border-radius: var(--radius-shell, 24px);
   border: 1px solid var(--uni-line);
   background: var(--skeu-panel-bg);
   box-shadow: var(--skeu-panel-shadow);
+}
+
+.about-heroCopy {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.about-heroMascot {
+  width: clamp(74px, 10vw, 102px);
+  height: clamp(74px, 10vw, 102px);
+  aspect-ratio: 1;
+  justify-self: end;
+  object-fit: contain;
+  filter: drop-shadow(3px 6px 4px #00493222);
 }
 
 .about-kicker {
@@ -158,6 +175,12 @@
 
   .about-hero {
     padding: 24px 20px;
+    gap: 14px;
+  }
+
+  .about-heroMascot {
+    width: 68px;
+    height: 68px;
   }
 
   .about-grid {

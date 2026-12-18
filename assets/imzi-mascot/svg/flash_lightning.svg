@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Berlari Bawa Petir (flash_lightning)">
+  <title>Imzi Berlari Bawa Petir (flash_lightning)</title>
+  <defs>
+    <clipPath id="fl-body-clip">
+      <path d="M 218 124 C 156 126, 118 178, 116 250 C 114 324, 154 376, 224 378 C 296 380, 334 326, 326 252 C 318 180, 280 122, 218 124 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(2.0, -12.5)">
+    <!-- Short speed lines trailing left -->
+    <g id="motion-lines">
+      <line x1="46" y1="218" x2="92" y2="218" stroke="#17263C" stroke-width="11"/>
+      <line x1="58" y1="266" x2="90" y2="266" stroke="#69E6AD" stroke-width="11"/>
+      <line x1="50" y1="314" x2="84" y2="314" stroke="#17263C" stroke-width="11"/>
+    </g>
+
+    <!-- Back pumping arm -->
+    <g id="arm-back">
+      <path d="M 142 254 C 108 264, 82 286, 72 310 C 64 328, 84 344, 102 330 C 116 320, 128 304, 140 292"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Wide energetic running stride -->
+    <g id="feet">
+      <path d="M 176 358 C 144 378, 116 410, 134 430 C 150 446, 182 426, 202 390 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 248 366 C 266 400, 294 436, 322 424 C 344 414, 330 380, 296 356 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Body leaning dynamically forward (+12 deg) -->
+    <g id="body" transform="rotate(12 224 272)">
+      <path d="M 218 124 C 156 126, 118 178, 116 250 C 114 324, 154 376, 224 378 C 296 380, 334 326, 326 252 C 318 180, 280 122, 218 124 Z" fill="#00A66A"/>
+      <!-- Tight contact shadow strictly under right arm overlap -->
+      <g clip-path="url(#fl-body-clip)">
+        <path d="M 278 278 C 304 274, 328 286, 336 312 C 326 336, 304 352, 282 344 C 272 326, 270 298, 278 278 Z" fill="#008755"/>
+      </g>
+      <!-- Signature short mint stroke upper-left -->
+      <path d="M 158 174 C 168 158, 182 147, 198 142" fill="none" stroke="#69E6AD" stroke-width="13.5"/>
+      <path d="M 218 124 C 156 126, 118 178, 116 250 C 114 324, 154 376, 224 378 C 296 380, 334 326, 326 252 C 318 180, 280 122, 218 124 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Face (100% unobstructed! Hyped eager eyes + thrilled O-mouth, friendly excited energy) -->
+    <g id="face" transform="rotate(12 224 272)">
+      <path d="M 156 262 L 178 264" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <path d="M 278 258 L 298 254" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <ellipse cx="200" cy="234" rx="10.5" ry="13.5" fill="#17263C"/>
+      <ellipse cx="272" cy="232" rx="10" ry="13.5" fill="#17263C"/>
+      <!-- Subtle eager/focused brows (lifted slightly so Imzi looks hyped, not grumpy) -->
+      <path d="M 188 206 C 198 202, 208 205, 214 210" fill="none" stroke="#17263C" stroke-width="8.5"/>
+      <path d="M 284 204 C 274 200, 264 203, 258 208" fill="none" stroke="#17263C" stroke-width="8.5"/>
+      <!-- Thrilled small O-mouth -->
+      <ellipse cx="242" cy="260" rx="10.5" ry="13" fill="#17263C"/>
+    </g>
+
+    <!-- Yellow Lightning Bolt carried cleanly at the side -->
+    <g id="prop-lightning" transform="translate(402, 232) rotate(10)">
+      <path d="M 18 -134 L -52 -4 L -2 -4 L -30 132 L 58 -14 L 8 -14 Z"
+        fill="#FFBF36" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Front mitten hand wrapping around the lightning bolt shaft with clear thumb bump -->
+    <g id="arm-front">
+      <path d="M 290 296 C 318 302, 348 298, 372 284 C 388 274, 390 252, 374 244 C 362 238, 350 244, 344 252 C 336 238, 318 246, 322 262"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+  </g>
+</svg>

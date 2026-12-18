@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Dompet &amp; Pemindaian (qris_wallet)">
+  <title>Imzi Dompet &amp; Pemindaian (qris_wallet)</title>
+  <defs>
+    <clipPath id="qw-body-clip">
+      <path d="M 238 118 C 174 120, 134 172, 132 246 C 130 320, 170 376, 244 378 C 318 380, 356 324, 350 248 C 344 174, 304 116, 238 118 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(256, 256) scale(0.977) translate(-248.5, -276.5)">
+    <!-- Feet standing happily -->
+    <g id="feet">
+      <path d="M 180 364 C 168 394, 170 432, 196 436 C 218 440, 228 412, 224 376 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 272 368 C 274 402, 288 436, 312 430 C 334 424, 332 394, 316 366 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Body -->
+    <g id="body" transform="rotate(-2 242 260)">
+      <path d="M 238 118 C 174 120, 134 172, 132 246 C 130 320, 170 376, 244 378 C 318 380, 356 324, 350 248 C 344 174, 304 116, 238 118 Z" fill="#00A66A"/>
+      <g clip-path="url(#qw-body-clip)">
+        <path d="M 122 276 L 166 274 L 168 358 L 122 358 Z" fill="#008755"/>
+        <path d="M 314 218 L 364 212 L 364 358 L 308 358 Z" fill="#008755"/>
+      </g>
+      <path d="M 178 168 C 188 152, 204 141, 220 137" fill="none" stroke="#69E6AD" stroke-width="13.5"/>
+      <path d="M 238 118 C 174 120, 134 172, 132 246 C 130 320, 170 376, 244 378 C 318 380, 356 324, 350 248 C 344 174, 304 116, 238 118 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Face -->
+    <g id="face" transform="rotate(-2 242 260)">
+      <path d="M 164 248 L 186 250" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <path d="M 298 248 L 320 246" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <ellipse cx="204" cy="222" rx="10" ry="13.5" fill="#17263C"/>
+      <ellipse cx="282" cy="222" rx="10" ry="13.5" fill="#17263C"/>
+      <path d="M 230 244 C 240 256, 258 256, 268 244" fill="none" stroke="#17263C" stroke-width="10"/>
+    </g>
+
+    <!-- Small Yellow Folded Wallet shifted left so cream clasp snap is 100% readable! -->
+    <g id="prop-wallet" transform="translate(96, 300) rotate(-8)">
+      <rect x="-54" y="-42" width="108" height="84" rx="18" fill="#FFBF36" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M -50 -16 L 50 -16" fill="none" stroke="#17263C" stroke-width="10"/>
+      <!-- Clasp positioned on outer-left side of wallet so hand never blocks it! -->
+      <rect x="-56" y="-8" width="44" height="30" rx="11" fill="#FFF8E8" stroke="#17263C" stroke-width="10.5"/>
+      <circle cx="-26" cy="7" r="5.5" fill="#17263C"/>
+    </g>
+
+    <!-- Left mitten hand holding right edge of wallet -->
+    <g id="arm-left">
+      <path d="M 146 296 C 130 294, 122 316, 132 332 C 142 346, 164 346, 172 330 C 176 322, 174 310, 166 304 C 170 294, 160 284, 148 292 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Small Smartphone with illustrative scan icon (NO active QR, NO text!) -->
+    <g id="prop-phone" transform="translate(388, 276) rotate(9)">
+      <rect x="-60" y="-100" width="120" height="200" rx="24" fill="#2A3E5C" stroke="#17263C" stroke-width="14.5"/>
+      <rect x="-44" y="-74" width="88" height="148" rx="12" fill="#FFF8E8" stroke="#17263C" stroke-width="10"/>
+      <g stroke="#17263C" stroke-width="11" fill="none">
+        <path d="M -25 -24 L -25 -40 L -8 -40"/>
+        <path d="M 8 -40 L 25 -40 L 25 -24"/>
+        <path d="M -25 24 L -25 40 L -8 40"/>
+        <path d="M 8 40 L 25 40 L 25 24"/>
+      </g>
+      <line x1="-29" y1="0" x2="29" y2="0" stroke="#00A66A" stroke-width="12"/>
+    </g>
+
+    <!-- Right mitten hand holding phone side -->
+    <g id="arm-right">
+      <path d="M 330 288 C 314 290, 308 314, 320 332 C 330 346, 354 346, 362 330 C 366 320, 364 308, 356 302 C 360 290, 350 278, 336 286 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+  </g>
+</svg>

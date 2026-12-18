@@ -1,3 +1,4 @@
+import { TEXT_REVIEW_IMAGE } from "../../../lib/testimonials";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ClipboardPaste, Tag, X, ZoomIn } from "lucide-react";
 import Modal from "../../../components/Modal";
@@ -62,6 +63,35 @@ function extractImagesFromClipboardData(clipboardData) {
   }
 
   return extracted;
+}
+
+function ReviewFields({ item }) {
+  return (
+    <div className="admin-reviewFields admin-field-full">
+      <label className="admin-field">Kutipan asli pembeli
+        <textarea className="input" name="caption" maxLength={600} rows={2}
+          defaultValue={item?.caption || ""} placeholder="Opsional, tanpa informasi pribadi" />
+      </label>
+      <label className="admin-field">Rating pembeli
+        <select className="input admin-select" name="rating" defaultValue={item?.rating || ""}>
+          {item?.image_url !== TEXT_REVIEW_IMAGE && <option value="">Tanpa rating</option>}
+          {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} bintang</option>)}
+        </select>
+      </label>
+      <label><input type="checkbox" name="verified" defaultChecked={Boolean(item?.is_verified)} />
+        {" "}Bukti pembelian sudah saya verifikasi
+      </label>
+    </div>
+  );
+}
+
+function reviewValues(form) {
+  const data = new FormData(form);
+  return {
+    caption: String(data.get("caption") || "").trim() || null,
+    rating: Number(data.get("rating")) || null,
+    is_verified: data.has("verified"),
+  };
 }
 
 /**
@@ -155,6 +185,7 @@ export default function TestimonialsPane({
   }, [enrichedTestimonials]);
 
   const filteredTestimonials = useMemo(() => {
+    if (filterCategory === "inactive") return enrichedTestimonials.filter(item => !item.is_active);
     if (filterCategory === "all") return enrichedTestimonials;
     return enrichedTestimonials.filter((item) => item.resolvedCategoryKey === filterCategory);
   }, [enrichedTestimonials, filterCategory]);
@@ -318,6 +349,7 @@ export default function TestimonialsPane({
     try {
       const ok = await onAddTestimonials?.({
         files: selectedFiles,
+        review: selectedFiles.length === 1 ? reviewValues(e.currentTarget) : {},
         productId: selectedProductId || null,
         productName: matchedProduct?.name || null,
         category: selectedCategory || null,
@@ -345,7 +377,7 @@ export default function TestimonialsPane({
       item?.resolvedCategoryMeta?.key ||
       "";
 
-    setEditingItem(item);
+    setEditingItem({ ...item, initialProductId });
     setEditProductId(initialProductId ? String(initialProductId) : "");
     setEditCategory(initialCategory);
     setEditPurchasedDate(toDateInputValue(item?.purchased_at));
@@ -356,13 +388,15 @@ export default function TestimonialsPane({
     if (!editingItem || editSaving) return;
 
     const matchedProduct = editProductId ? productsById.get(editProductId) : null;
-    const nextProductName = matchedProduct?.name || (editProductId ? editingItem.resolvedProductName : null) || null;
+    const preserveProduct = !editProductId && !editingItem.initialProductId;
+    const nextProductName = matchedProduct?.name || (preserveProduct ? editingItem.resolvedProductName : null) || null;
     const nextCategory = editCategory || null;
 
     setEditSaving(true);
     try {
       const ok = await onUpdateTestimonial?.(editingItem.id, {
-        product_id: editProductId || null,
+        ...reviewValues(e.currentTarget),
+        product_id: editProductId || (preserveProduct ? editingItem.product_id : null) || null,
         product_name: nextProductName,
         category: nextCategory,
         purchased_at: dateInputToIso(editPurchasedDate),
@@ -388,11 +422,11 @@ export default function TestimonialsPane({
 
       <div className="admin-panel-body admin-panel-body--scroll">
         <p className="admin-formHint" style={{ marginBottom: 14 }}>
-          <strong>Tips Upload Cepat:</strong> Pilih gambar, drag &amp; drop, atau langsung tempel screenshot dari clipboard dengan <strong>Ctrl+V</strong> / tombol <strong>Tempel gambar</strong>.
+          <strong>Samarkan data pribadi sebelum unggah.</strong> Hapus email, kata sandi, nomor kontak dan kode akses dari gambar. Tempel dengan <strong>Ctrl+V</strong> atau pilih file.
         </p>
 
         <form
-          className="admin-testimonial-form admin-stickyTools"
+          className="admin-testimonial-form"
           onSubmit={handleSubmitUpload}
           onReset={resetUploadForm}
           onDragOver={(e) => e.preventDefault()}
@@ -466,6 +500,8 @@ export default function TestimonialsPane({
             </div>
           </label>
 
+          {selectedFiles.length === 1 && <ReviewFields key={selectedFiles[0].name} />}
+          {selectedFiles.length > 1 && <small className="admin-field-full">Isi kutipan dan rating per gambar lewat Detail setelah unggah.</small>}
           <button
             className="btn btn-primary"
             type="submit"
@@ -522,6 +558,10 @@ export default function TestimonialsPane({
               onClick={() => setFilterCategory("all")}
             >
               Semua ({categoryCounts.all})
+            </button>
+            <button type="button" className={filterCategory === "inactive" ? "admin-chip active" : "admin-chip"}
+              onClick={() => setFilterCategory("inactive")}>
+              Belum terbit ({enrichedTestimonials.filter(t => !t.is_active).length})
             </button>
             {PRODUCT_CATEGORIES.filter((cat) => (categoryCounts[cat.key] || 0) > 0).map((cat) => (
               <button
@@ -585,6 +625,8 @@ export default function TestimonialsPane({
                       <CategoryIcon size={12} aria-hidden="true" />
                       <span>{badgeLabel || "Tanpa kategori"}</span>
                     </span>
+                    {t.caption && <p className="admin-reviewExcerpt">{t.caption}</p>}
+                    <small>{t.rating ? t.rating + "/5 · " : ""}{t.is_verified ? "Terverifikasi" : "Belum diverifikasi"}</small>
                     {t.purchased_at ? (
                       <div className="admin-product-sub">
                         {formatTestimonialDate(t.purchased_at)}
@@ -597,7 +639,7 @@ export default function TestimonialsPane({
                       type="button"
                       onClick={() => onUpdateTestimonial(t.id, { is_active: !t.is_active })}
                     >
-                      {t.is_active ? "Off" : "On"}
+                      {t.is_active ? "Sembunyikan" : "Terbitkan"}
                     </button>
                     <button
                       className="btn btn-ghost btn-sm"
@@ -629,7 +671,7 @@ export default function TestimonialsPane({
       >
         <form onSubmit={handleSaveEditCategory} className="admin-form-grid admin-form-grid--modal">
           <p className="admin-formHint admin-field-full">
-            Pilih produk, kategori paket, atau tanggal pembelian untuk foto testimoni ini. Semua kolom bersifat opsional.
+            Periksa kutipan dan samarkan data pribadi sebelum menerbitkan testimoni.
           </p>
 
           <div className="admin-field admin-field-full">
@@ -687,6 +729,7 @@ export default function TestimonialsPane({
             </div>
           </label>
 
+          <ReviewFields item={editingItem} key={editingItem?.id} />
           <div className="modal-actions admin-field-full">
             <button
               className="btn btn-ghost"
@@ -716,14 +759,16 @@ export default function TestimonialsPane({
         {previewItem ? (
           <div className="admin-form-grid admin-form-grid--modal">
             <div className="admin-testimonial-fullImgWrap admin-field-full">
-              <img
+              {previewItem.image_url === TEXT_REVIEW_IMAGE ? (
+                <div className="review-textOnly">{previewItem.rating} / 5 ★<span>{previewItem.caption || "Penilaian pembeli"}</span></div>
+              ) : <img
                 src={previewItem.image_url}
                 alt={
                   [previewItem.resolvedProductName, previewItem.resolvedCategoryMeta?.label]
                     .filter(Boolean)
                     .join(" · ") || "Foto penuh testimoni pelanggan"
                 }
-              />
+              />}
             </div>
 
             <div className="admin-order-adminActions admin-field-full" style={{ justifyContent: "space-between", alignItems: "center" }}>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Label Diskon (discount_tag)">
+  <title>Imzi Label Diskon (discount_tag)</title>
+  <defs>
+    <clipPath id="dt-body-clip">
+      <path d="M 170 128 C 112 130, 74 182, 72 254 C 70 328, 108 382, 178 382 C 248 382, 284 328, 278 254 C 272 182, 232 126, 170 128 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(256, 256) scale(0.966) translate(-268.0, -281.5)">
+    <!-- Feet planted firmly underneath -->
+    <g id="feet">
+      <path d="M 116 366 C 104 394, 106 432, 132 436 C 154 440, 164 412, 160 376 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 198 370 C 200 404, 216 436, 240 430 C 262 424, 260 394, 242 366 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Body peeking playfully right (+6 deg) -->
+    <g id="body" transform="rotate(6 174 280)">
+      <path d="M 170 128 C 112 130, 74 182, 72 254 C 70 328, 108 382, 178 382 C 248 382, 284 328, 278 254 C 272 182, 232 126, 170 128 Z" fill="#00A66A"/>
+      <!-- Tight overlap shadow strictly behind the tilted price tag edge -->
+      <g clip-path="url(#dt-body-clip)">
+        <path d="M 244 218 L 296 206 L 296 368 L 228 382 Z" fill="#008755"/>
+      </g>
+      <!-- Signature short mint stroke upper-left -->
+      <path d="M 112 178 C 122 162, 138 150, 154 146" fill="none" stroke="#69E6AD" stroke-width="13.5"/>
+      <path d="M 170 128 C 112 130, 74 182, 72 254 C 70 328, 108 382, 178 382 C 248 382, 284 328, 278 254 C 272 182, 232 126, 170 128 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Face (cheeky sideways glance right toward % + sly cute smile) -->
+    <g id="face" transform="rotate(6 174 280)">
+      <path d="M 104 264 L 126 266" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <path d="M 218 260 L 238 256" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <ellipse cx="146" cy="236" rx="10" ry="13.5" fill="#17263C"/>
+      <ellipse cx="216" cy="234" rx="9.5" ry="13.5" fill="#17263C"/>
+      <path d="M 172 258 C 182 268, 200 266, 208 254" fill="none" stroke="#17263C" stroke-width="10"/>
+    </g>
+
+    <!-- Tilted Coral Price Tag with crisp single % symbol -->
+    <g id="prop-tag" transform="translate(346, 276) rotate(-12)">
+      <!-- Tag cord arcing playfully UP & right (clear of Imzi's face!) -->
+      <path d="M -54 -14 C -58 -62, -26 -118, 12 -112" fill="none" stroke="#17263C" stroke-width="11"/>
+      <!-- Chamfered tag shape -->
+      <path d="M -98 0 L -52 -84 C -46 -94, -34 -100, -20 -100 L 98 -100 C 112 -100, 122 -90, 122 -76 L 122 76 C 122 90, 112 100, 98 100 L -20 100 C -34 100, -46 94, -52 84 Z"
+        fill="#FF6363" stroke="#17263C" stroke-width="14.5"/>
+      <!-- Tag eyelet hole (completely clear!) -->
+      <circle cx="-54" cy="-6" r="17" fill="#FFF8E8" stroke="#17263C" stroke-width="12"/>
+      <!-- Bold crisp % symbol in Cream #FFF8E8 -->
+      <g stroke="#FFF8E8" fill="none">
+        <line x1="-2" y1="52" x2="68" y2="-52" stroke-width="20"/>
+        <circle cx="8" cy="-34" r="17" stroke-width="16"/>
+        <circle cx="58" cy="34" r="17" stroke-width="16"/>
+      </g>
+    </g>
+
+    <!-- Left arm resting cutely on hip -->
+    <g id="arm-left">
+      <path d="M 80 276 C 52 286, 48 320, 68 334 C 84 344, 106 332, 108 312"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Right arm reaching across lower tag edge pointing cleanly toward % (below eyelet!) -->
+    <g id="arm-point">
+      <path d="M 214 306 C 242 308, 276 306, 308 294 C 324 288, 330 306, 314 318 C 300 328, 284 334, 266 336 C 258 346, 238 348, 224 338"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+  </g>
+</svg>

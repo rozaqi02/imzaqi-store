@@ -23,3 +23,10 @@ it("supports search links with surrounding spaces", () => {
   render(<MemoryRouter initialEntries={["/faq?q=%20QRIS%20"]}><FaqPageContent /></MemoryRouter>);
   expect(screen.getByRole("status")).toHaveTextContent("3 pertanyaan");
 });
+
+it("opens a direct answer and clears a conflicting search", () => {
+  render(<MemoryRouter initialEntries={["/faq?q=promo"]}><FaqPageContent /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "ID tidak ketemu" }));
+  expect(screen.getByRole("searchbox")).toHaveValue("");
+  expect(screen.getByRole("button", { name: /ID order gak ditemukan/ })).toHaveAttribute("aria-expanded", "true");
+});

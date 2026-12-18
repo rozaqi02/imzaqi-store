@@ -1137,7 +1137,6 @@ html[data-theme="light"] .status-commandBox:focus-within {
   backdrop-filter: none !important;
 }
 
-[data-motion="lite"] .home-page .flow-assist,
 [data-motion="lite"] .home-page .home-popularList .product-tile,
 [data-motion="lite"] .home-page .home-popularList .product-tile-pill {
   box-shadow: none !important;

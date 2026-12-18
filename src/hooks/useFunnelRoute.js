@@ -14,11 +14,6 @@ export function isStorefrontOverlayBlocked(pathname = "") {
   return isFunnelPath(pathname) || isAdminPath(pathname);
 }
 
-export function useFunnelRoute() {
-  const { pathname } = useLocation();
-  return isFunnelPath(pathname);
-}
-
 export function useStorefrontOverlayBlocked() {
   const { pathname } = useLocation();
   return isStorefrontOverlayBlocked(pathname);

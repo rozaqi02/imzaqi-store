@@ -157,14 +157,6 @@ export function classifyStock(stock) {
   return "ok";
 }
 
-export function getStockWarningState(orderedQty, availableStock) {
-  const qty = Number(orderedQty || 0);
-  const stock = Number(availableStock ?? 0);
-  if (stock === 0) return "out";
-  if (stock < qty) return "insufficient";
-  return "ok";
-}
-
 // Analytics
 export function calcConversionRate(totalOrders, totalViews) {
   const orders = Number(totalOrders || 0);
@@ -255,11 +247,6 @@ export function mapPromoResult(rpcValue) {
   if (v === 0)  return { ok: false, message: "Kode tidak valid atau tidak aktif.", percent: 0 };
   if (v > 0)   return { ok: true, message: `Berhasil! Diskon ${v}% diterapkan.`, percent: v };
   return { ok: false, message: "Kode tidak valid.", percent: 0 };
-}
-
-export function calcRemainingQuota(promo) {
-  if (promo?.max_uses == null) return null;
-  return Math.max(0, Number(promo.max_uses) - Number(promo.used_count || 0));
 }
 
 export function isPromoExpired(promo) {
@@ -369,4 +356,3 @@ export function getProductIconTone(itemOrUrl) {
         .join(' ');
   return /youtube/i.test(haystack) ? 'youtube' : '';
 }
-

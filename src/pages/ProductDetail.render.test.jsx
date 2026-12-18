@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { vi } from "vitest";
 import ProductDetail from "./ProductDetail";
@@ -348,8 +348,8 @@ describe("ProductDetail render", () => {
     expect(thumbs[0]).toHaveAttribute("src", "/proof-1.png");
     expect(within(section).getByText("25 Nov 2026")).toBeInTheDocument();
 
-    const cta = within(section).getByRole("link", { name: "Lihat Testimoni Semua Produk" });
-    expect(cta).toHaveAttribute("href", "/testimoni");
+    const cta = within(section).getByRole("link", { name: "Lihat 1 testimoni Netflix Premium" });
+    expect(cta).toHaveAttribute("href", "/testimoni?produk=Netflix+Premium&produk_id=" + mockProduct.id);
 
     // Clicking the testimonial thumbnail opens full-screen lightbox right on ProductDetail
     fireEvent.click(within(section).getByRole("button", { name: /Perbesar testimoni Netflix Premium 1/i }));
@@ -360,5 +360,29 @@ describe("ProductDetail render", () => {
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Tutup testimoni" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("shows neumorphic signal icon badge with speech bubble for the first 6 seconds then hides the bubble", async () => {
+    vi.useFakeTimers();
+    try {
+      renderDetail();
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(screen.getByRole("heading", { name: "Netflix Premium", level: 1 })).toBeInTheDocument();
+      expect(screen.getByLabelText("Terlaris")).toBeInTheDocument();
+      expect(document.querySelector(".pdx-badgeBubble--terlaris")).toHaveTextContent("Terlaris");
+
+      act(() => {
+        vi.advanceTimersByTime(6000);
+      });
+
+      expect(document.querySelector(".pdx-badgeBubble--terlaris")).toBeNull();
+      expect(screen.getByLabelText("Terlaris")).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

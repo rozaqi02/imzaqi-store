@@ -8,8 +8,8 @@ import {
 } from "lucide-react";
 import { fetchProducts, fetchSettings } from "../lib/api";
 import { usePageMeta } from "../hooks/usePageMeta";
+import BannerGraphic from "../components/BannerGraphic";
 import MarketingMediaGenerator from "./admin/components/MarketingMediaGenerator";
-import "../css/pages/Promosi.css";
 
 export default function Promosi() {
   const [products, setProducts] = useState([]);
@@ -52,13 +52,23 @@ export default function Promosi() {
       <div className="promosi-wrap">
         <header className="store-hero store-hero--promosi">
           <div className="store-heroCopy">
-            <span className="store-heroEyebrow">
-              <Megaphone size={13} aria-hidden="true" />
-              <span>STUDIO PROMOSI &amp; RESELLER</span>
-            </span>
-            <h1>
-              Bikin Materi Promosi <span>Hitungan Detik.</span>
-            </h1>
+            <div className="promosi-heroHeadRow">
+              <div className="promosi-heroHeadText">
+                <span className="store-heroEyebrow">
+                  <Megaphone size={13} aria-hidden="true" />
+                  <span>STUDIO PROMOSI &amp; RESELLER</span>
+                </span>
+                <h1>
+                  Bikin Materi Promosi <span>Hitungan Detik.</span>
+                </h1>
+              </div>
+              <BannerGraphic
+                name="gift_box"
+                alwaysVisible
+                height={null}
+                className="support-mascot promosi-heroMascot"
+              />
+            </div>
             <p>
               Poster produk HD &amp; pricelist katalog siap unduh untuk status WhatsApp, Instagram, dan Telegram.
             </p>

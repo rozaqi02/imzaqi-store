@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Sukses Lega (imzaqi_mascot_success)">
+  <title>Imzi Sukses Lega (imzaqi_mascot_success)</title>
+  <defs>
+    <clipPath id="is-body-clip">
+      <path d="M 232 134 C 166 136, 126 190, 124 264 C 122 338, 162 392, 240 394 C 320 396, 360 340, 354 264 C 348 190, 304 132, 232 134 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(-22.0, -6.5)">
+    <!-- Feet planted solidly -->
+    <g id="feet">
+      <path d="M 172 378 C 160 406, 162 442, 188 446 C 210 450, 222 424, 218 388 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 264 380 C 266 414, 282 448, 306 442 C 328 436, 326 404, 310 376 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Body (slight proud lifted posture -3 deg) -->
+    <g id="body" transform="rotate(-3 240 280)">
+      <path d="M 232 134 C 166 136, 126 190, 124 264 C 122 338, 162 392, 240 394 C 320 396, 360 340, 354 264 C 348 190, 304 132, 232 134 Z" fill="#00A66A"/>
+      <g clip-path="url(#is-body-clip)">
+        <path d="M 118 282 C 146 284, 168 302, 170 332 C 168 352, 146 360, 124 352 Z" fill="#008755"/>
+        <path d="M 358 272 C 330 274, 308 294, 308 324 C 310 344, 332 354, 354 344 Z" fill="#008755"/>
+      </g>
+      <path d="M 168 186 C 178 170, 194 158, 210 154" fill="none" stroke="#69E6AD" stroke-width="13.5"/>
+      <path d="M 232 134 C 166 136, 126 190, 124 264 C 122 338, 162 392, 240 394 C 320 396, 360 340, 354 264 C 348 190, 304 132, 232 134 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Face (relieved happy crescent eyes + proud relieved smile, blushes clear of fists!) -->
+    <g id="face" transform="rotate(-3 240 280)">
+      <path d="M 164 268 L 186 270" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <path d="M 294 268 L 316 266" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <path d="M 176 242 C 186 226, 206 226, 214 242" fill="none" stroke="#17263C" stroke-width="11"/>
+      <path d="M 264 242 C 274 226, 294 226, 302 242" fill="none" stroke="#17263C" stroke-width="11"/>
+      <path d="M 222 264 C 234 280, 254 280, 266 264" fill="none" stroke="#17263C" stroke-width="10.5"/>
+    </g>
+
+    <!-- Both little clenched fists (clean closed rounded mittens!) -->
+    <g id="arms-fists">
+      <!-- Left clenched fist -->
+      <path d="M 102 310 C 96 284, 114 264, 138 268 C 160 272, 168 302, 154 328 C 142 348, 108 338, 102 310 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 116 296 C 126 288, 142 290, 148 302" fill="none" stroke="#17263C" stroke-width="9.5"/>
+
+      <!-- Right clenched fist -->
+      <path d="M 374 300 C 380 274, 362 254, 338 258 C 316 262, 308 292, 322 318 C 334 338, 368 328, 374 300 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 360 286 C 350 278, 334 280, 328 292" fill="none" stroke="#17263C" stroke-width="9.5"/>
+    </g>
+
+    <!-- ONE crisp checkmark badge floating cleanly upper-right -->
+    <g id="prop-check" transform="translate(402, 134) rotate(8)">
+      <circle cx="0" cy="0" r="54" fill="#FFBF36" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M -24 2 L -6 20 L 26 -18" fill="none" stroke="#17263C" stroke-width="16"/>
+    </g>
+  </g>
+</svg>

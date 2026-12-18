@@ -152,6 +152,14 @@ const CATEGORY_LABELS = Object.fromEntries(
   FAQ_CATEGORIES.filter((item) => item.key !== "all").map((item) => [item.key, item.label])
 );
 
+const QUICK_HELP = [
+  ["qris-locked", "QRIS tidak muncul"],
+  ["after-pay", "Sudah bayar"],
+  ["status-not-found", "ID tidak ketemu"],
+  ["buyer-email", "Email aktivasi"],
+  ["warranty-policy", "Garansi"],
+];
+
 function faqMatches(item, query) {
   if (!query) return true;
   const q = query.trim().toLowerCase();
@@ -278,9 +286,10 @@ export default function FaqPageContent() {
       <div className="help-wrap">
         <header className="help-hero">
           <div className="help-heroCopy">
-            <h1>Pusat Bantuan</h1>
-            <p>Panduan pembayaran QRIS, aktivasi akun, dan garansi pesanan.</p>
-            <p className="help-mobileMeta">{SUPPORT_HOURS} · Estimasi proses {ORDER_PROCESSING_ESTIMATE} · Garansi sesuai paket</p>
+            <div className="help-heading">
+              <div><h1>Pusat Bantuan</h1><p>Ada kendala dengan pesananmu?</p></div>
+              <img className="support-mascot" alt="" src="/mascots/headset_support.png" />
+            </div>
             <div className="help-search">
               <Search size={19} aria-hidden="true" />
               <input
@@ -301,24 +310,22 @@ export default function FaqPageContent() {
                 </button>
               ) : null}
             </div>
-            <div className="help-popular">
-              <span>Sering dicari:</span>
-              {["QRIS", "ID order", "email"].map((term) => {
-                const isSelected = query.trim().toLowerCase() === term.toLowerCase();
-                return (
-                  <button
-                    key={term}
-                    type="button"
-                    className={`help-popularChip${isSelected ? " is-active" : ""}`}
-                    onClick={() => {
-                      handleQueryChange(isSelected ? "" : term);
-                      setActiveCategory("all");
-                    }}
-                  >
-                    {term}
-                  </button>
-                );
-              })}
+            <div className="help-shortcuts" role="group" aria-label="Buka jawaban cepat">
+              {QUICK_HELP.map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={openId === id}
+                  onClick={() => {
+                    handleQueryChange("");
+                    setActiveCategory("all");
+                    setOpenId(id);
+                    requestAnimationFrame(() => {
+                      const target = document.getElementById("faq-question-" + id);
+                      target?.focus({ preventScroll: true });
+                      target?.scrollIntoView?.({ block: "center" });
+                    });
+                  }}>
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
         </header>
@@ -405,6 +412,7 @@ export default function FaqPageContent() {
             </div>
             <div className="help-supportCopy">
               <h2 id="help-support-title">Butuh bantuan lanjut?</h2>
+              <p>{SUPPORT_HOURS} · Estimasi proses {ORDER_PROCESSING_ESTIMATE}</p>
               <p>
                 Sertakan ID pesanan dan ceritakan kendalamu. Jangan bagikan password atau kode OTP.
               </p>

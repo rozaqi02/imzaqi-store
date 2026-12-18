@@ -306,3 +306,31 @@
     padding-bottom: 8px;
   }
 }
+
+.promosi-heroHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.promosi-heroHeadText {
+  min-width: 0;
+  flex: 1;
+}
+
+.promosi-heroMascot {
+  width: clamp(68px, 8.5vw, 92px);
+  height: clamp(68px, 8.5vw, 92px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(3px 6px 4px #00493222);
+}
+
+@media (max-width: 640px) {
+  .promosi-heroMascot {
+    width: 60px;
+    height: 60px;
+  }
+}

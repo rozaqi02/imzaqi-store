@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Wisuda &amp; Kacamata (academic_grad)">
+  <title>Imzi Wisuda &amp; Kacamata (academic_grad)</title>
+  <defs>
+    <clipPath id="ag-body-clip">
+      <path d="M 248 164 C 180 166, 138 220, 136 292 C 134 364, 174 414, 250 416 C 328 418, 368 364, 362 292 C 356 220, 314 162, 248 164 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(3.0, -18.0)">
+    <!-- Feet standing neatly -->
+    <g id="feet">
+      <path d="M 188 398 C 176 424, 178 456, 204 460 C 226 463, 236 438, 232 406 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 278 402 C 278 434, 290 462, 314 458 C 336 454, 336 424, 322 398 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Arms (lowered slightly so dangling tassel stays 100% crisp and clear!) -->
+    <g id="arms">
+      <path d="M 142 308 C 110 320, 108 354, 128 368 C 144 378, 164 366, 166 346"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 352 316 C 382 324, 388 358, 368 372 C 354 382, 334 372, 332 350"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Body (organic bean silhouette, slight attentive tilt -2 deg) -->
+    <g id="body" transform="rotate(-2 250 300)">
+      <path d="M 248 164 C 180 166, 138 220, 136 292 C 134 364, 174 414, 250 416 C 328 418, 368 364, 362 292 C 356 220, 314 162, 248 164 Z" fill="#00A66A"/>
+      <g clip-path="url(#ag-body-clip)">
+        <path d="M 122 162 L 378 158 L 378 214 C 316 228, 184 228, 122 212 Z" fill="#008755"/>
+      </g>
+      <path d="M 164 234 C 172 220, 184 210, 198 206" fill="none" stroke="#69E6AD" stroke-width="12.5"/>
+      <path d="M 248 164 C 180 166, 138 220, 136 292 C 134 364, 174 414, 250 416 C 328 418, 368 364, 362 292 C 356 220, 314 162, 248 164 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Face with round glasses & eyes glancing right at the yellow tassel -->
+    <g id="face" transform="rotate(-2 250 300)">
+      <path d="M 154 316 L 178 318" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <path d="M 322 316 L 346 314" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <g id="glasses">
+        <line x1="238" y1="278" x2="266" y2="278" stroke="#17263C" stroke-width="11"/>
+        <circle cx="204" cy="278" r="34" fill="#FFF8E8" stroke="#17263C" stroke-width="11"/>
+        <circle cx="300" cy="278" r="34" fill="#FFF8E8" stroke="#17263C" stroke-width="11"/>
+        <ellipse cx="216" cy="278" rx="9.5" ry="12.5" fill="#17263C"/>
+        <ellipse cx="312" cy="278" rx="9.5" ry="12.5" fill="#17263C"/>
+      </g>
+      <path d="M 244 328 C 254 338, 270 337, 278 327" fill="none" stroke="#17263C" stroke-width="10"/>
+    </g>
+
+    <!-- Slightly oversized Graduation Toga Cap with yellow tassel near right cheek -->
+    <g id="prop-toga" transform="translate(250, 152) rotate(-5)">
+      <path d="M -86 14 L -80 54 C -36 72, 36 72, 80 54 L 86 14 Z"
+        fill="#2A3E5C" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M -166 0 L 0 -64 L 166 0 L 0 56 Z"
+        fill="#2A3E5C" stroke="#17263C" stroke-width="14.5"/>
+      <!-- Outlined yellow tassel cord draping close to right cheek, clear of hand -->
+      <path d="M 10 -6 C 76 -8, 136 24, 142 92"
+        fill="none" stroke="#17263C" stroke-width="22"/>
+      <path d="M 10 -6 C 76 -8, 136 24, 142 92"
+        fill="none" stroke="#FFBF36" stroke-width="10"/>
+      <!-- Tassel bob -->
+      <path d="M 142 88 C 126 90, 120 116, 122 140 C 124 150, 160 150, 162 140 C 164 116, 158 90, 142 88 Z"
+        fill="#FFBF36" stroke="#17263C" stroke-width="12"/>
+      <!-- Center button -->
+      <circle cx="0" cy="-6" r="14" fill="#FFBF36" stroke="#17263C" stroke-width="10"/>
+    </g>
+  </g>
+</svg>

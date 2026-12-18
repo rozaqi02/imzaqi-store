@@ -45,8 +45,3 @@ export function variantNeedsBuyerEmail(item) {
 
   return BUYER_EMAIL_REQUIREMENT_REGEX.test(blob);
 }
-
-export function phoneSuffix(value) {
-  return String(value || "").replace(/\D/g, "").slice(-4);
-}
-

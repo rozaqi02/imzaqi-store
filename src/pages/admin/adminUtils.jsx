@@ -2,19 +2,6 @@ import React from "react";
 import { formatIDR } from "../../lib/format";
 import { getOrderStatusTone, prettyOrderStatus } from "../../lib/orderStatus";
 
-export function toLocalDatetimeInput(dateValue) {
-  if (!dateValue) return "";
-  const d = new Date(dateValue);
-  if (isNaN(d.getTime())) return "";
-  const pad = (n) => String(n).padStart(2, "0");
-  const yyyy = d.getFullYear();
-  const mm = pad(d.getMonth() + 1);
-  const dd = pad(d.getDate());
-  const hh = pad(d.getHours());
-  const mi = pad(d.getMinutes());
-  return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
-}
-
 export const CATEGORY_OPTIONS = [
   { value: "streaming", label: "Streaming" },
   { value: "music", label: "Music" },
@@ -62,17 +49,6 @@ export function formatCompactNumber(value) {
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(Number(value || 0));
-}
-
-export function formatCompactIDR(value) {
-  const amount = Number(value || 0);
-  if (Math.abs(amount) >= 1000000) {
-    return `Rp${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 }).format(amount / 1000000)} jt`;
-  }
-  if (Math.abs(amount) >= 1000) {
-    return `Rp${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 }).format(amount / 1000)} rb`;
-  }
-  return formatIDR(amount);
 }
 
 export function formatPercent(value, digits = 0) {

@@ -1761,3 +1761,91 @@ html body.is-admin-app .admin-page.admin-page--app input[type="checkbox"] {
     animation: none !important;
   }
 }
+
+/* Operational shortcuts and review moderation */
+.admin-page.admin-page--app .admin-overview .admin-actionShortcuts {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+.admin-page.admin-page--app .admin-overview :is(.admin-actionShortcut,.admin-kpiCard) {
+  border-radius: 16px !important;
+  box-shadow: var(--overview-depth) !important;
+  min-width: 0;
+}
+.admin-page.admin-page--app .admin-overview .admin-actionShortcut {
+  display: grid !important;
+  grid-template-columns: 1fr auto !important;
+  align-items: center;
+  gap: 8px !important;
+  text-align: left;
+  background: var(--skeu-panel-bg) !important;
+}
+.admin-page.admin-page--app .admin-overview .admin-actionShortcut:first-child {
+  background: linear-gradient(125deg,#047452,#00956a) !important;
+}
+.admin-page.admin-page--app .admin-actionShortcuts .admin-actionShortcut:first-child > * {
+  color: white !important;
+  background: transparent !important;
+}
+.admin-page.admin-page--app .admin-overview .admin-actionShortcut:active { box-shadow: var(--skeu-inset-shadow) !important; }
+.admin-page.admin-page--app .admin-overview .admin-actionShortcutLabel {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: 13px !important;
+  white-space: normal !important;
+}
+.admin-page.admin-page--app .admin-overview .admin-actionShortcutCount {
+  font: 800 24px var(--font-headline) !important;
+  color: var(--adm-text) !important;
+}
+.admin-period { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 2px 0 4px; }
+.admin-period h3 { margin: 0; font: 800 17px var(--font-headline); color: var(--adm-text); }
+.admin-reviewFields { display: grid; gap: 12px; font-size: 13px; min-width: 0; }
+.admin-reviewFields textarea { resize: vertical; width: 100%; }
+.admin-reviewExcerpt { font-size: 13px; overflow-wrap: anywhere; max-height: 7em; overflow: auto; }
+.admin-testimonialsPanel .admin-thumb-actions { flex-wrap: wrap; }
+@media (max-width: 1060px) {
+  .admin-page.admin-page--app .admin-overview .admin-actionShortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .admin-page.admin-page--app .admin-overview .admin-kpiStrip { overflow: visible !important; mask-image: none !important; }
+  .admin-page.admin-page--app .admin-overview .admin-kpiValue { overflow-wrap: anywhere; font-size: clamp(16px,4.5vw,20px) !important; }
+}
+
+.admin-page.admin-page--app .admin-overview .admin-kpiStrip {
+  background: transparent !important;
+  mask-image: none !important;
+  padding: 3px !important;
+  overflow: visible !important;
+}
+.admin-page.admin-page--app .admin-overview .admin-kpiSub {
+  white-space: normal !important;
+  overflow: visible !important;
+  line-height: 1.35;
+}
+.admin-page.admin-page--app .admin-overview {
+  --overview-depth: 4px 5px 10px #0f382218, -4px -4px 10px #fff, inset 0 1px 0 #fff;
+}
+html[data-theme="dark"] .admin-page.admin-page--app .admin-overview {
+  --overview-depth: 4px 5px 11px #0008, -3px -3px 8px #ffffff09, inset 0 1px 0 #ffffff10;
+}
+.admin-page.admin-page--app .admin-period .admin-chipRow { flex-wrap: nowrap; width: auto !important; }
+
+.admin-page.admin-page--app .admin-period .admin-chip {
+  min-width: 66px !important;
+  white-space: nowrap;
+  padding-inline: 10px !important;
+}
+@media (max-width: 480px) {
+  .admin-page.admin-page--app .adm-breadcrumb > :is(span, svg) { display: none !important; }
+  .admin-page.admin-page--app .adm-topbar .adm-topbarLeft { gap: 7px !important; }
+  .admin-page.admin-page--app .adm-topbar .adm-topbarRight { gap: 4px !important; }
+  .admin-page.admin-page--app .adm-topbar .adm-mobileMenuBtn { flex-shrink: 0; }
+  .admin-page.admin-page--app .adm-breadcrumb strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px !important;
+  }
+  .admin-page.admin-page--app .admin-period { margin-block: 0; }
+  .admin-page.admin-page--app .admin-overview .admin-actionShortcut { padding: 12px !important; }
+}

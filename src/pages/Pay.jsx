@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Check, CheckCircle2, Download, FileText, Gift, Info, Loader, Mail, Phone, ShieldCheck, X } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Check, Download, FileText, Gift, Info, Loader, Mail, Phone } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { useCart } from "../context/CartContext";
 import { usePromo } from "../hooks/usePromo";
@@ -13,6 +12,7 @@ import { getVisitorIdAsUUID } from "../lib/visitor";
 import { makeOrderCode, CODE_DEFAULT } from "../lib/orderCode";
 import { buildDynamicQrisImage } from "../lib/qris";
 import CheckoutSteps from "../components/CheckoutSteps";
+import BannerGraphic from "../components/BannerGraphic";
 import { useToast } from "../context/ToastContext";
 import { usePageMeta } from "../hooks/usePageMeta";
 import WhatsAppInput from "../components/WhatsAppInput";
@@ -20,12 +20,10 @@ import { addOrderToHistory } from "../lib/orderHistory";
 import { getReferralCode } from "../lib/referral";
 import { warn } from "../lib/log";
 import { QRISSkeleton, QRISZoomModal, OrderSuccessModal, ConfirmPaymentModal } from "./pay/components/PayModals";
-import { saveBuyerName } from "../lib/greeting";
 import { loadBuyerDetails, saveBuyerDetails, variantNeedsBuyerEmail } from "../lib/buyerDetails";
 import { trackFunnelEvent } from "../lib/funnelAnalytics";
 
 const STRICT_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const COPY_TIMEOUT_MS = 1800;
 const STORAGE_KEY_BUYER_EMAIL = "imzaqi_last_buyer_email";
 const STORAGE_KEY_NOTES = "imzaqi_last_notes";
 const PRODUCT_NAME_MAX_LEN = 24;
@@ -39,7 +37,6 @@ const QRIS_INITIAL = {
   mode: "idle",
 };
 
-const QRIS_EXPIRY_MS = 30 * 60 * 1000; // 30 menit
 
 function qrisReducer(state, action) {
   switch (action.type) {
@@ -213,7 +210,6 @@ export default function Pay() {
   const [productIconLookup, setProductIconLookup] = useState({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
-  const [qrisShownAt, setQrisShownAt] = useState(null);
   const contactCardRef = useRef(null);
   const contactDetailsRef = useRef(null);
   const buyerEmailRef = useRef(null);
@@ -593,13 +589,6 @@ export default function Pay() {
       try {
         localStorage.removeItem(STORAGE_KEY_NOTES);
       } catch {}
-      // Save buyer name from WA number prefix for greeting
-      if (customerWhatsApp) {
-        try {
-          const waLabel = localStorage.getItem("imzaqi_last_whatsapp_name") || "";
-          if (!waLabel) saveBuyerName(customerWhatsApp.replace(/^62/, "0"));
-        } catch {}
-      }
       const firstItem = canonicalOrder.items?.[0];
       const otherCount = (canonicalOrder.items?.length || 1) - 1;
       const itemsSummary = firstItem
@@ -803,6 +792,12 @@ export default function Pay() {
             <h1 className="h1 pay-shell-title hero-anim-title">Bayar pesanan.</h1>
             <p className="pay-shell-sub hero-anim-sub">Scan QRIS lewat m-banking atau e-wallet.</p>
           </div>
+          <BannerGraphic
+            name={isFreeOrder ? "gift_box" : "qris_wallet"}
+            alwaysVisible
+            height={null}
+            className="support-mascot pay-heroMascot"
+          />
         </div>
 
         <div className="container pay-shell-steps">
@@ -1055,6 +1050,7 @@ export default function Pay() {
 
                         {qris.failed ? (
                           <div className="hint subtle pay-qrisFailedHint">
+                            <BannerGraphic name="imzaqi_mascot_sad" alwaysVisible height={44} className="pay-qrisFailedMascot" />
                             <span>Gagal memuat QRIS. Muat ulang halaman.</span>
                             <button
                               type="button"

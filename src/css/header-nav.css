@@ -333,7 +333,6 @@ html[data-theme] body .header .theme-toggle.is-dark .theme-toggleThumb {
       inset 0 -2.5px 0 rgba(0, 0, 0, 0.32) !important;
   }
 
-  /* Cart & Admin button in mobile navbar matching pdx-mobileBack button style */
   html[data-theme="light"] body .header .header-cart,
   html[data-theme="light"] body .header .header-iconAction {
     border: 1px solid rgba(0, 120, 80, 0.14) !important;

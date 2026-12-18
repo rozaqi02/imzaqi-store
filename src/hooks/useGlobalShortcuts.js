@@ -1,10 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
-export function useTitleTicker() {
-  // Title stays stable; avoids annoying title flashing on tab blur.
-}
-
 const KONAMI = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
 
 function triggerKonamiEgg() {

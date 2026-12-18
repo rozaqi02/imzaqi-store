@@ -468,7 +468,6 @@ html[data-theme="light"] .admin-page .adm-navItem.is-active .adm-navItemIcon {
 .admin-page .admin-flashsalePanel,
 .admin-page .admin-testimonialsPanel,
 .admin-page .admin-overviewHero,
-.admin-page .admin-flowAssist,
 .admin-page .admin-products-list,
 .admin-page .admin-products-editor {
   border-radius: var(--adm-radius-lg) !important;
@@ -801,10 +800,6 @@ html[data-theme="light"] .admin-page .adm-navItem.is-active .adm-navItemIcon {
 /* ═══════════════════════════════════════════════════════════════════
    Flow assist / alerts
    ═══════════════════════════════════════════════════════════════════ */
-.admin-page .admin-flowAssist,
-.admin-page .flow-assist {
-  padding: 14px 16px !important;
-}
 
 .admin-page .admin-stockAlertBanner,
 .admin-page .admin-alert {

@@ -2,8 +2,7 @@ import { useMemo, useCallback, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Flame, Layers3, PackageCheck, ShoppingBag } from "lucide-react";
 import { useTilt } from "../hooks/useTilt";
-import { useIsMobile } from "../hooks/useIsMobile";
-import { formatIDR, classifyStock, getProductIconTone, isKnownOutOfStock, formatCatalogPlanSummary, detectAccountTypes, getCatalogPriceRange } from "../lib/format";
+import { formatIDR, getProductIconTone, isKnownOutOfStock, formatCatalogPlanSummary, detectAccountTypes, getCatalogPriceRange } from "../lib/format";
 import { ORDER_PROCESSING_ESTIMATE } from "../lib/storefrontService";
 import { prefetchRoute } from "../lib/routePrefetch";
 import { handleViewTransitionLinkClick } from "../lib/viewTransition";
@@ -16,7 +15,7 @@ function RankOneBadge() {
   );
 }
 
-export default function ProductTile({ product, rank, ranked = false, layout = "list", disableTilt = true, disableFlip = false, overrideSold = null, flashSaleMap = null, eager = false }) {
+export default function ProductTile({ product, rank, ranked = false, layout = "list", disableTilt = true, overrideSold = null, flashSaleMap = null, eager = false }) {
   const navigate = useNavigate();
   const tiltRef = useTilt({ max: 6, scale: 1.008 });
   const isGrid = layout === "grid";

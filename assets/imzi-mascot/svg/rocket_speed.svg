@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Naik Roket (rocket_speed)">
+  <title>Imzi Naik Roket (rocket_speed)</title>
+  <defs>
+    <clipPath id="rs-body-clip">
+      <path d="M 232 94 C 176 96, 138 138, 134 200 C 130 258, 168 302, 232 302 C 296 302, 330 258, 326 198 C 322 136, 284 92, 232 94 Z"/>
+    </clipPath>
+    <clipPath id="rs-rocket-clip">
+      <path d="M -122 -32 L 72 -38 C 118 -38, 154 -14, 166 0 C 154 14, 118 38, 72 38 L -122 32 C -134 22, -134 -22, -122 -32 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(5.0, -14.0)">
+    <!-- Short crisp motion trails clear of flame -->
+    <g id="motion-trails">
+      <line x1="48" y1="360" x2="98" y2="338" stroke="#17263C" stroke-width="11"/>
+      <line x1="56" y1="422" x2="108" y2="398" stroke="#69E6AD" stroke-width="11"/>
+      <line x1="126" y1="448" x2="172" y2="428" stroke="#17263C" stroke-width="10"/>
+    </g>
+
+    <!-- Both little feet trailing horizontally behind in the wind! -->
+    <g id="feet-trailing">
+      <path d="M 156 248 C 118 252, 84 270, 90 290 C 96 308, 132 302, 166 280 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 176 278 C 142 296, 118 320, 130 338 C 142 354, 174 338, 198 306 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Tiny Cream & Coral Rocket blasting toward upper-right (-24 deg) -->
+    <g id="prop-rocket" transform="translate(302, 304) rotate(-24)">
+      <!-- Coral exhaust flame -->
+      <path d="M -128 -16 C -160 -14, -186 0, -200 0 C -186 0, -160 16, -128 18 Z"
+        fill="#FF6363" stroke="#17263C" stroke-width="12"/>
+      <path d="M -128 -7 C -148 -5, -162 0, -168 0 C -162 0, -148 5, -128 7 Z"
+        fill="#FFF8E8"/>
+
+      <!-- Coral fins -->
+      <path d="M -108 -28 L -140 -68 L -62 -34 Z" fill="#FF6363" stroke="#17263C" stroke-width="13"/>
+      <path d="M -108 28 L -140 68 L -62 34 Z" fill="#FF6363" stroke="#17263C" stroke-width="13"/>
+
+      <!-- Rocket fuselage (Cream) + Coral nose cone -->
+      <g clip-path="url(#rs-rocket-clip)">
+        <rect x="-146" y="-50" width="326" height="100" fill="#FFF8E8"/>
+        <path d="M 78 -50 L 176 -50 L 176 50 L 78 50 C 90 20, 90 -20, 78 -50 Z" fill="#FF6363"/>
+        <path d="M 78 -42 C 90 -16, 90 16, 78 42" fill="none" stroke="#17263C" stroke-width="12"/>
+        <rect x="-136" y="18" width="224" height="28" fill="#E8DAC0"/>
+      </g>
+      <path d="M -122 -32 L 72 -38 C 118 -38, 154 -14, 166 0 C 154 14, 118 38, 72 38 L -122 32 C -134 22, -134 -22, -122 -32 Z"
+        fill="none" stroke="#17263C" stroke-width="14.5"/>
+
+      <!-- Cute porthole window -->
+      <circle cx="24" cy="0" r="20" fill="#2A3E5C" stroke="#17263C" stroke-width="11"/>
+      <circle cx="24" cy="0" r="9.5" fill="#69E6AD"/>
+    </g>
+
+    <!-- Far hand gripping top-front of rocket fuselage -->
+    <g id="arm-far">
+      <path d="M 294 212 C 320 212, 348 224, 354 246 C 358 260, 336 270, 322 256"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Imzi's body leaning snugly forward (+16 deg), cheek pushed slightly back by wind -->
+    <g id="body" transform="rotate(16 232 214)">
+      <path d="M 232 94 C 176 96, 138 138, 134 200 C 130 258, 168 302, 232 302 C 296 302, 330 258, 326 198 C 322 136, 284 92, 232 94 Z" fill="#00A66A"/>
+      <g clip-path="url(#rs-body-clip)">
+        <path d="M 140 270 C 192 284, 276 282, 324 264 L 336 314 L 130 314 Z" fill="#008755"/>
+      </g>
+      <path d="M 170 138 C 180 124, 194 114, 208 110" fill="none" stroke="#69E6AD" stroke-width="13"/>
+      <path d="M 232 94 C 176 96, 138 138, 134 200 C 130 258, 168 302, 232 302 C 296 302, 330 258, 326 198 C 322 136, 284 92, 232 94 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Face (windswept thrill, 100% clear of arms!) -->
+    <g id="face" transform="rotate(16 232 214)">
+      <path d="M 164 216 L 186 220" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <path d="M 284 212 L 304 208" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <ellipse cx="212" cy="190" rx="10" ry="13" fill="#17263C"/>
+      <ellipse cx="280" cy="188" rx="9.5" ry="13" fill="#17263C"/>
+      <ellipse cx="250" cy="216" rx="10" ry="12.5" fill="#17263C"/>
+    </g>
+
+    <!-- Near mitten arm hugging firmly down around rocket fuselage (clear of chin/mouth!) -->
+    <g id="arm-near">
+      <path d="M 218 268 C 216 302, 238 332, 266 326 C 284 322, 290 298, 276 284 C 266 274, 254 276, 248 278 C 244 266, 230 258, 222 264"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+  </g>
+</svg>

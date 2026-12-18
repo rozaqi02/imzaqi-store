@@ -196,8 +196,6 @@
     .pdx-variantsSection .pdx-compareBtn, .compare-actions button { min-height: 44px !important; }
     .pdx-variantsSection .pdx-compareBtn { padding-inline: 9px !important; }
     .pdx-variantsSection .pdx-variantsHead { margin-bottom: 0 !important; }
-    .pdx-mobileProductBar .pdx-mobileBack { width: 44px !important; }
-    .pdx-mobileProductBar { grid-template-columns: 44px minmax(0, 1fr) 44px !important; }
     .pdx-variantsSection .pdx-packControls { gap: 12px !important; margin-block: 12px !important; }
     .pdx-variantsSection .pdx-controlGroup {
       display: flex !important;
@@ -218,13 +216,6 @@
     }
 
     /* Help, reviews, promotion studio and order tabs */
-    .help-heroCopy .help-popular {
-      flex-wrap: wrap !important;
-      overflow: visible !important;
-      gap: 6px !important;
-    }
-    .help-popular > span { flex-basis: 100%; }
-    .help-heroCopy .help-popularChip { justify-content: center !important; min-height: 44px !important; flex: 1 0 auto; }
     .help-sidebar .help-categories, .reviews-tools .reviews-filters {
       scroll-snap-type: x proximity;
       mask-image: linear-gradient(to right, black calc(100% - 18px), transparent);
@@ -235,7 +226,7 @@
     }
     .help-categories .help-catBtn, .reviews-filters .btn { scroll-snap-align: start; }
     :is(.help-categories .help-catBtn, .reviews-filters .btn, .st-tabs .st-tab,
-        .st-inputWrap .st-pasteBtn, .pdx-infoTabBtn, .pdx-mobileBack, .checkout-page-full .btn) {
+        .st-inputWrap .st-pasteBtn, .pdx-infoTabBtn, .checkout-page-full .btn) {
       min-height: 44px !important;
     }
     .checkout-page-full .checkout-back-btn {

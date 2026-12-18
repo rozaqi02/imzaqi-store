@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Products from "./Products";
@@ -23,6 +23,26 @@ vi.mock("../context/ToastContext", () => ({
 describe("Products page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("separates study tools and utilities and omits restock filters on older schemas", async () => {
+    const slugs = ["vpn-express", "getcontact", "zoom-pro", "scribd", "turnitin", "new-tool"];
+    api.fetchProducts.mockResolvedValue(slugs.map(slug => ({
+      name: slug, slug, id: slug, category: "tools",
+      product_variants: [{ id: slug, price_idr: 10000, stock: 1 }],
+    })));
+    render(<MemoryRouter initialEntries={["/produk?cats=ai_tugas&restock=1"]}><Products /></MemoryRouter>);
+    await screen.findByText("zoom-pro");
+    expect(screen.getByText("scribd")).toBeVisible();
+    expect(screen.getByText("turnitin")).toBeVisible();
+    expect(screen.queryByText("vpn-express")).toBeNull();
+    expect(screen.queryByText("getcontact")).toBeNull();
+    expect(screen.queryByText("Stok ditambah")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Utilitas" }));
+    await screen.findByText("vpn-express");
+    expect(screen.getByText("getcontact")).toBeVisible();
+    expect(screen.getByText("new-tool")).toBeVisible();
+    expect(screen.queryByText("zoom-pro")).toBeNull();
   });
 
   it("preserves URL pmin and pmax parameters when products load", async () => {

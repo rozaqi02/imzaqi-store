@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Jalan Bawa Tas Belanja (imzaqi_mascot)">
+  <title>Imzi Jalan Bawa Tas Belanja (imzaqi_mascot)</title>
+  <defs>
+    <clipPath id="im-body-clip">
+      <path d="M 218 124 C 154 126, 114 178, 112 252 C 110 326, 150 380, 222 382 C 296 384, 334 328, 328 254 C 322 180, 282 122, 218 124 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(-19.5, -25.0)">
+    <!-- Jaunty walking feet -->
+    <g id="feet">
+      <path d="M 164 366 C 142 392, 134 428, 158 438 C 180 446, 200 422, 206 384 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 244 370 C 254 404, 276 440, 302 430 C 324 420, 316 388, 288 364 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Left arm swinging back happily -->
+    <g id="arm-left">
+      <path d="M 122 264 C 86 274, 68 304, 82 324 C 94 340, 120 330, 128 308"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Body walking briskly (+6 deg) -->
+    <g id="body" transform="rotate(6 222 270)">
+      <path d="M 218 124 C 154 126, 114 178, 112 252 C 110 326, 150 380, 222 382 C 296 384, 334 328, 328 254 C 322 180, 282 122, 218 124 Z" fill="#00A66A"/>
+      <!-- Tight contact shadow strictly under right arm attachment -->
+      <g clip-path="url(#im-body-clip)">
+        <path d="M 294 276 C 316 278, 330 294, 332 318 C 322 332, 306 338, 290 328 Z" fill="#008755"/>
+      </g>
+      <path d="M 158 176 C 168 160, 184 148, 200 144" fill="none" stroke="#69E6AD" stroke-width="13.5"/>
+      <path d="M 218 124 C 154 126, 114 178, 112 252 C 110 326, 150 380, 222 382 C 296 384, 334 328, 328 254 C 322 180, 282 122, 218 124 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Face -->
+    <g id="face" transform="rotate(6 222 270)">
+      <path d="M 148 260 L 170 262" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <path d="M 276 256 L 298 252" fill="none" stroke="#69E6AD" stroke-width="12"/>
+      <ellipse cx="192" cy="232" rx="10" ry="13.5" fill="#17263C"/>
+      <ellipse cx="268" cy="230" rx="10" ry="13.5" fill="#17263C"/>
+      <path d="M 218 254 C 228 266, 246 266, 256 254" fill="none" stroke="#17263C" stroke-width="10"/>
+    </g>
+
+    <!-- Swinging Shopping Bag with crisp Checkmark -->
+    <g id="prop-bag" transform="translate(388, 344) rotate(-14)">
+      <path d="M -26 -58 C -26 -96, 26 -96, 26 -58" fill="none" stroke="#17263C" stroke-width="13"/>
+      <path d="M -62 -56 L 62 -56 L 72 62 C 74 74, 64 84, 52 84 L -52 84 C -64 84, -74 74, -72 62 Z"
+        fill="#FFF8E8" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M -62 -56 L 62 -56 L 65 -26 L -65 -26 Z" fill="#FFBF36" stroke="#17263C" stroke-width="11"/>
+      <path d="M -28 26 L -6 48 L 32 4" fill="none" stroke="#00A66A" stroke-width="18"/>
+    </g>
+
+    <!-- Seamless right mitten gripping bag handle cleanly with integrated thumb bump! -->
+    <g id="arm-right">
+      <path d="M 298 278 C 322 274, 344 268, 360 256 C 374 246, 394 258, 386 278 C 378 298, 346 310, 314 306"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+  </g>
+</svg>

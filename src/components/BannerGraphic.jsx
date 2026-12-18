@@ -12,24 +12,33 @@ const MASCOT_MAP = {
   headset_support: { src: "/mascots/headset_support.png", alt: "Maskot CS Siaga 24/7" },
   qris_wallet: { src: "/mascots/qris_wallet.png", alt: "Maskot Dompet & QRIS" },
   sparkle_celebration: { src: "/mascots/sparkle_celebration.png", alt: "Maskot Bintang Pesta Baru" },
+  imzaqi_mascot: { src: "/mascots/imzaqi_mascot.png", alt: "Maskot Imzi (Pose Branding)" },
+  imzaqi_mascot_wave: { src: "/mascots/imzaqi_mascot_wave.png", alt: "Maskot Imzi Menyapa" },
+  imzaqi_mascot_success: { src: "/mascots/imzaqi_mascot_success.png", alt: "Maskot Imzi Sukses" },
+  imzaqi_mascot_sad: { src: "/mascots/imzaqi_mascot_sad.png", alt: "Maskot Imzi Sedih" },
 };
 
-export default function BannerGraphic({ name, className = "", style = {}, height = 24 }) {
+export default function BannerGraphic({
+  name,
+  className = "",
+  style = {},
+  height = 24,
+  alwaysVisible = false,
+}) {
   // Saklar maskot (lihat lib/featureFlags.js). Komponen ini adalah satu-satunya
-  // titik render maskot, jadi menonaktifkannya di sini sudah menyembunyikan
-  // maskot di seluruh UI tanpa perlu mengedit tiap call site.
-  // Aset di public/mascots/ tetap dipertahankan agar mudah diaktifkan kembali.
-  if (!MASCOTS_ENABLED) return null;
+  // titik render maskot untuk banner/popup/ticker, sementara penempatan editorial
+  // halaman dapat meneruskan `alwaysVisible` agar tetap tampil konsisten.
+  if (!alwaysVisible && !MASCOTS_ENABLED) return null;
 
   if (!name || name === "none") return null;
 
   const mascot = MASCOT_MAP[name];
   if (!mascot) return null;
 
-  const combinedClass = `promo-tickerMascot mascot-flow ${className}`.trim();
+  const baseClass = alwaysVisible ? "editorial-mascot" : "promo-tickerMascot mascot-flow";
+  const combinedClass = `${baseClass} ${className}`.trim();
   const aspectStyle = {
-    height,
-    width: "auto",
+    ...(height != null ? { height, width: "auto" } : {}),
     display: "inline-block",
     verticalAlign: "middle",
     objectFit: "contain",
@@ -45,6 +54,7 @@ export default function BannerGraphic({ name, className = "", style = {}, height
       className={combinedClass}
       style={aspectStyle}
       loading="lazy"
+      decoding="async"
       draggable={false}
     />
   );

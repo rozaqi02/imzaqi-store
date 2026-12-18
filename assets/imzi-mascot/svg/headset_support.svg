@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Imzi Layanan Headset (headset_support)">
+  <title>Imzi Layanan Headset (headset_support)</title>
+  <defs>
+    <clipPath id="hs-body-clip">
+      <path d="M 254 134 C 186 136, 144 190, 142 264 C 140 338, 180 392, 258 394 C 338 396, 378 340, 372 264 C 366 190, 322 132, 254 134 Z"/>
+    </clipPath>
+  </defs>
+  <g id="imzi-artwork" stroke-linecap="round" stroke-linejoin="round" transform="translate(-14.0, -16.5)">
+    <!-- Feet planted comfortably -->
+    <g id="feet">
+      <path d="M 192 378 C 180 406, 182 440, 208 444 C 230 448, 240 422, 236 388 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      <path d="M 284 382 C 286 416, 300 446, 324 440 C 346 434, 344 404, 328 378 Z"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Right welcoming mitten arm (smooth seamless contour!) -->
+    <g id="arm-welcome">
+      <path d="M 354 300 C 392 296, 428 278, 444 252 C 456 234, 434 216, 414 230 C 396 242, 374 260, 348 268"
+        fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+    </g>
+
+    <!-- Tilted Body + Headset + Face (-8 deg attentive listening tilt) -->
+    <g id="listening-pose" transform="rotate(-8 256 290)">
+      <!-- Headset headband hugging snugly over Imzi's head (no awkward air gap!) -->
+      <path d="M 128 248 C 122 152, 180 112, 256 112 C 332 112, 390 152, 384 248"
+        fill="none" stroke="#17263C" stroke-width="34"/>
+      <path d="M 128 248 C 122 152, 180 112, 256 112 C 332 112, 390 152, 384 248"
+        fill="none" stroke="#FFF8E8" stroke-width="14"/>
+
+      <!-- Body -->
+      <path d="M 254 134 C 186 136, 144 190, 142 264 C 140 338, 180 392, 258 394 C 338 396, 378 340, 372 264 C 366 190, 322 132, 254 134 Z" fill="#00A66A"/>
+      <g clip-path="url(#hs-body-clip)">
+        <path d="M 134 222 C 162 230, 176 260, 170 300 C 164 326, 146 334, 130 326 Z" fill="#008755"/>
+      </g>
+      <!-- Signature short mint stroke upper-left -->
+      <path d="M 188 182 C 198 166, 214 155, 230 151" fill="none" stroke="#69E6AD" stroke-width="13.5"/>
+      <path d="M 254 134 C 186 136, 144 190, 142 264 C 140 338, 180 392, 258 394 C 338 396, 378 340, 372 264 C 366 190, 322 132, 254 134 Z" fill="none" stroke="#17263C" stroke-width="14.5"/>
+
+      <!-- Right Earcup -->
+      <rect x="358" y="218" width="42" height="78" rx="20" fill="#FFF8E8" stroke="#17263C" stroke-width="14.5"/>
+      <rect x="372" y="242" width="14" height="30" rx="7" fill="#FFBF36"/>
+
+      <!-- Left Earcup -->
+      <rect x="112" y="218" width="42" height="78" rx="20" fill="#FFF8E8" stroke="#17263C" stroke-width="14.5"/>
+      <rect x="126" y="242" width="14" height="30" rx="7" fill="#FFBF36"/>
+
+      <!-- Curved boom mic -->
+      <path d="M 140 288 C 154 320, 186 328, 220 322" fill="none" stroke="#17263C" stroke-width="11"/>
+      <circle cx="222" cy="322" r="10" fill="#FFBF36" stroke="#17263C" stroke-width="8"/>
+
+      <!-- Face -->
+      <g id="face">
+        <path d="M 176 286 L 198 289" fill="none" stroke="#69E6AD" stroke-width="12"/>
+        <path d="M 316 288 L 338 285" fill="none" stroke="#69E6AD" stroke-width="12"/>
+        <ellipse cx="216" cy="258" rx="10" ry="13.5" fill="#17263C"/>
+        <ellipse cx="298" cy="258" rx="10" ry="13.5" fill="#17263C"/>
+        <path d="M 244 282 C 254 294, 272 294, 282 282" fill="none" stroke="#17263C" stroke-width="10"/>
+      </g>
+
+      <!-- Left mitten hand touching left headset earcup -->
+      <g id="arm-listen">
+        <path d="M 148 334 C 110 330, 88 300, 96 268 C 102 246, 128 242, 138 260 C 144 270, 140 284, 134 292 C 146 298, 158 308, 166 318"
+          fill="#00A66A" stroke="#17263C" stroke-width="14.5"/>
+      </g>
+    </g>
+  </g>
+</svg>

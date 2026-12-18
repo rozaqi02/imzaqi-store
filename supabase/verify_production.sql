@@ -36,29 +36,26 @@ from pg_policies
 where schemaname = 'public'
 order by tablename, policyname;
 
--- 5) KOLOM tabel-tabel kunci (cek kecocokan nama/tipe dengan baseline)
+-- 5) KOLOM tabel public (cek kecocokan dengan definisi di repo)
 select table_name, column_name, data_type, is_nullable
 from information_schema.columns
 where table_schema = 'public'
-  and table_name in ('orders','order_items','products','product_variants',
-                     'promo_codes','promo_claims','settings','testimonials',
-                     'flash_sales','daily_stats','visitor_daily_stats','page_visit_daily_stats',
-                     'admin_users','waitlist')
 order by table_name, ordinal_position;
 
--- 6) INDEX pada tabel yang di-hardening (untuk cek apakah 0002 sudah ada/tidak)
+-- 6) INDEX tabel public, termasuk indeks unik dan kandidat indeks duplikat
 select tablename, indexname, indexdef
 from pg_indexes
 where schemaname = 'public'
-  and tablename in ('promo_claims','orders','order_items','products','product_variants',
-                    'daily_stats','visitor_daily_stats','page_visit_daily_stats','settings')
 order by tablename, indexname;
 
--- 7) CONSTRAINT pada promo_claims (khusus: cek unique (visitor_id, code) dari 0002)
-select conname, pg_get_constraintdef(oid) as definition
-from pg_constraint
-where conrelid = 'public.promo_claims'::regclass
-order by conname;
+-- 7) CONSTRAINT tabel public, termasuk tindakan FK dan status validasi data lama
+select t.relname as table_name, c.conname, c.convalidated,
+       pg_get_constraintdef(c.oid) as definition
+from pg_constraint c
+join pg_class t on t.oid = c.conrelid
+join pg_namespace n on n.oid = t.relnamespace
+where n.nspname = 'public'
+order by t.relname, c.conname;
 
 -- 8) GRANT EXECUTE ke anon/authenticated pada RPC (cek apakah sudah ada)
 select grantee, routine_name
@@ -72,3 +69,29 @@ select column_name, data_type
 from information_schema.columns
 where table_schema = 'public' and table_name = 'admin_users'
 order by ordinal_position;
+
+-- 10) Pemeriksaan data sebelum migrasi 0011 (hanya jumlah, tanpa detail pelanggan)
+select 'duplicate_order_code_groups' as check_name, count(*) as issue_count
+from (
+  select upper(order_code)
+  from public.orders
+  where order_code is not null
+  group by upper(order_code)
+  having count(*) > 1
+) duplicates
+union all
+select 'invalid_variant_values', count(*)
+from public.product_variants
+where price_idr < 0 or stock < 0 or sold_count < 0
+union all
+select 'invalid_order_item_values', count(*)
+from public.order_items
+where price_idr < 0 or qty <= 0
+union all
+select 'invalid_promo_usage', count(*)
+from public.promo_codes
+where max_uses < 0 or used_count < 0
+union all
+select 'invalid_flash_sale_period', count(*)
+from public.flash_sales
+where ends_at <= starts_at;

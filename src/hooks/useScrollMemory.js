@@ -50,16 +50,6 @@ export function shouldSkipCatalogScrollToTop(search) {
   return Boolean(saved && (search === undefined || saved.search === search));
 }
 
-export function beginCatalogRestoreLock(ms = 1200) {
-  const until = Date.now() + ms;
-  restoreLockUntil = Math.max(restoreLockUntil, until);
-  try {
-    sessionStorage.setItem(RESTORE_LOCK_KEY, "1");
-  } catch {
-    // ignore
-  }
-}
-
 export function endCatalogRestoreLock() {
   restoreLockUntil = 0;
   try {

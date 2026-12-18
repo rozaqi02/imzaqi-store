@@ -156,7 +156,6 @@ function TabCekStatus({ settings, onOrderLoadedChange }) {
           },
           { replace: true }
         );
-        toast.success("Order ditemukan", { title: row.order_code || code, duration: 2200 });
       } catch (error) {
         const text = "Status belum bisa diambil. Coba lagi nanti.";
         warn("Gagal mengambil status order:", error);
@@ -470,6 +469,12 @@ function TabCekStatus({ settings, onOrderLoadedChange }) {
 
       {!order ? (
         <div className="st-landingState">
+          <div className="st-lookupIntro">
+            <img src="/mascots/rocket_speed.png" alt="" width="86" height="86" />
+            <div><strong>Di mana ID pesanan?</strong>
+              <p>Salin ID dari halaman konfirmasi setelah bayar, lalu tempel di kolom pencarian.</p>
+            </div>
+          </div>
           <StatusSearchBar
             input={input}
             onChange={setInput}
@@ -515,6 +520,7 @@ function TabCekStatus({ settings, onOrderLoadedChange }) {
       ) : (
         <div className="st-layout">
           <StatusSearchBar
+            key={order.order_code}
             compact
             input={input}
             onChange={setInput}
