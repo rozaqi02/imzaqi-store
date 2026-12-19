@@ -18,6 +18,8 @@ import {
   Images,
   Info,
   LayoutGrid,
+  Star,
+  SlidersHorizontal,
   Share2,
   ShieldCheck,
   ShoppingBag,
@@ -32,6 +34,7 @@ import {
 
 import { fetchProductBySlug, fetchActiveFlashSales, fetchTopSellingData, fetchTestimonials, peekStorefrontCatalog } from "../lib/api";
 import { getCatalogProductsCache, saleDiscounts } from "../lib/catalogCache";
+import { variantNeedsBuyerEmail } from "../lib/buyerDetails";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../context/ToastContext";
 import { asVariantList, formatGuaranteeLabel, formatIDR, formatTestimonialDate, getCatalogPriceRange, getProductIconTone, isKnownOutOfStock, normalizeProductRecord, packDisplayName } from "../lib/format";
@@ -277,13 +280,13 @@ function RestockRequest({ product, variant, adminUrl }) {
   );
 }
 
-function getPricePerMonth(variant, price) {
+function getPricePerMonth(variant, price, includeSingle = false) {
   if (!variant || !price) return null;
   const text = `${variant.duration_label || ""} ${variant.name || ""}`;
   const monthMatch = text.match(/(\d+)\s*(?:bln|bulan|month)/i);
   if (monthMatch) {
     const months = parseInt(monthMatch[1], 10);
-    if (months > 1) {
+    if (months > 1 || (includeSingle && months === 1)) {
       return Math.round(price / months);
     }
   }
@@ -485,6 +488,7 @@ function resolvePackBadge({ out, flashDiscount, isTopSeller, isRecommended, guar
 }
 
 const VariantCard = React.memo(({
+  isPhone,
   product,
   variant,
   siblingVariants,
@@ -526,7 +530,27 @@ const VariantCard = React.memo(({
     variant.requires_buyer_email ? "Perlu email" : null,
   ].filter(Boolean);
 
-  const pricePerMonth = getPricePerMonth(variant, effectivePrice);
+  const pricePerMonth = getPricePerMonth(variant, effectivePrice, isPhone);
+  if (isPhone) {
+    const unit = pricePerMonth || getPricePerDay(variant, effectivePrice);
+    const stockText = out ? "Stok habis" : !Number.isFinite(stock) ? "Tersedia" : `${lowStock ? "Sisa" : "Stok"} ${stock}`;
+    return (
+      <article className={cardProps.className} id={`paket-${variant.id}`} tabIndex={-1}>
+        <button type="button" className="phone-pack" aria-pressed={isSelected} onClick={cardProps.onClick}>
+          <span className="phone-packChoice" aria-hidden="true">{isSelected && <Check size={15} />}</span>
+          <strong className="phone-packTitle">{durationLabel || variant.name || "Paket"}</strong>
+          <strong className="phone-packAmount">{formatIDR(effectivePrice)}</strong>
+          <span className="phone-packMeta">
+            {durationLabel && variant.name && variant.name !== durationLabel ? `${variant.name} · ` : ""}{stockText}
+          </span>
+          {unit ? <span className="phone-packUnit">{formatIDR(unit)} / {pricePerMonth ? "bulan" : "hari"}</span> : null}
+          {flashDiscount > 0 && <span className="phone-deal"><s>{formatIDR(variant.price_idr)}</s> −{flashDiscount}%</span>}
+          {soldCount > 0 && <span className="phone-packSales">{soldCount} terjual{isTopSeller && !out ? " · Terlaris" : ""}</span>}
+        </button>
+        {out && <RestockRequest product={product} variant={variant} adminUrl={adminUrl} />}
+      </article>
+    );
+  }
   const pricePerDay = !pricePerMonth ? getPricePerDay(variant, effectivePrice) : null;
   const packBadge = resolvePackBadge({
     out,
@@ -853,6 +877,7 @@ export default function ProductDetail() {
   const [activeTab, setActiveTab] = useState("semua");
   const [variantSort, setVariantSort] = useState("reco");
   const [compareOpen, setCompareOpen] = useState(false);
+  const [showPackControls, setShowPackControls] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState(null);
   const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
   const [soldOutOpen, setSoldOutOpen] = useState(false);
@@ -1012,6 +1037,7 @@ export default function ProductDetail() {
   useEffect(() => {
     setActiveTab("semua");
     setVariantSort("reco");
+    setShowPackControls(false);
     setMobileInfoOpen(false);
     setSoldOutOpen(false);
   }, [slug]);
@@ -1060,6 +1086,8 @@ export default function ProductDetail() {
   const productCategory = useMemo(() => resolveProductCategory(product), [product]);
   const CategoryIcon = productCategory.icon;
 
+  const activePass = displayedVariants.find((v) => String(v.id) === String(selectedVariantId)) || displayedVariants[0];
+  const needsEmail = activePass && variantNeedsBuyerEmail({ ...activePass, product_name: product?.name });
   const hasPassDock = isPhone && displayedVariants.length > 0;
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
@@ -1083,6 +1111,10 @@ export default function ProductDetail() {
     return testimonials.map(enrichTestimonial).filter(item => item?.image_url && matchesReview(item, product));
   }, [product, testimonials]);
 
+  const ratings = productTestimonials.filter((item) => item.rating > 0 && item.rating <= 5);
+  const averageRating = ratings.length
+    ? (ratings.reduce((sum, item) => sum + item.rating, 0) / ratings.length).toLocaleString("id-ID", { maximumFractionDigits: 1 })
+    : null;
   const featuredReview = productTestimonials.find(item => !item.textOnly && item.is_verified && item.display_caption);
   const activeTestimonial =
     previewTestimonialIdx >= 0 ? productTestimonials[previewTestimonialIdx] || null : null;
@@ -1355,6 +1387,43 @@ export default function ProductDetail() {
   }
 
   const icon = product.icon_url;
+  const productActions = (
+    <div className="pdx-billboardActions">
+      {adminWhatsAppUrl ? (
+        <a
+          className="pdx-contactAdmin"
+          href={adminWhatsAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <WhatsAppIcon size={16} />
+          <span>Tanya Admin!</span>
+        </a>
+      ) : null}
+      <button
+        type="button"
+        className={`pdx-mobileInfoBtn${mobileInfoOpen ? " is-open" : ""}`}
+        onClick={() => setMobileInfoOpen((prev) => !prev)}
+        aria-expanded={mobileInfoOpen}
+        aria-controls="pdx-mobile-info-drawer"
+      >
+        <Info size={14} aria-hidden="true" />
+        <span>Info &amp; S&amp;K</span>
+        <ChevronDown size={14} className="pdx-mobileInfoChevron" aria-hidden="true" />
+      </button>
+    </div>
+  );
+  const productInfo = mobileInfoOpen ? (
+    <div id="pdx-mobile-info-drawer" className="pdx-mobileInfoDrawer">
+      <p className="pdx-mobileInfoDesc">{productDescriptionText}</p>
+      <ol className="pdx-mobileTermsList">
+        <li>Bayar via QRIS, konfirmasi pembayaran, lalu simpan ID pesanan.</li>
+        <li>{ORDER_PROCESSING_NOTE}</li>
+        <li>Paket Sharing digunakan bersama sesuai batas perangkat. Paket Private khusus 1 pembeli.</li>
+        <li>Garansi sesuai paket. Laporkan kendala max 24 jam dengan ID pesanan ke admin.</li>
+      </ol>
+    </div>
+  ) : null;
 
   return (
     <div className={`page detail-page detail-page-v3 pdx-contentLoaded${initial.product ? " pdx-fromCatalog" : ""}`}>
@@ -1417,6 +1486,12 @@ export default function ProductDetail() {
                       {product.name}
                     </h1>
 
+                  {productTestimonials.length > 0 && (
+                    <Link className="phone-rating" to={reviewLink(product.id, product.name)}>
+                      {averageRating && <><Star size={15} /> {averageRating} / 5 · </>}
+                      {productTestimonials.length} ulasan <ChevronRight size={15} />
+                    </Link>
+                  )}
                   <div className="pdx-statsStrip">
                     <div className="pdx-heroPrice">
                       <span className="pdx-priceLabel">Mulai dari</span>
@@ -1425,7 +1500,7 @@ export default function ProductDetail() {
                       </strong>
                     </div>
                     <div className="pdx-statsChips">
-                      <span className="pdx-heroStat">
+                      <span className="pdx-heroStat" hidden={isPhone && !soldTotal}>
                         <ShoppingBag size={13} />
                         {soldTotal} terjual
                       </span>
@@ -1437,46 +1512,14 @@ export default function ProductDetail() {
                           className="pdx-guaranteeMascot"
                         />
                         {guaranteePreview}
+                        {needsEmail && " · Perlu email"}
                       </span>
                     </div>
-                    <div className="pdx-billboardActions">
-                      {adminWhatsAppUrl ? (
-                        <a
-                          className="pdx-contactAdmin"
-                          href={adminWhatsAppUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <WhatsAppIcon size={16} />
-                          <span>Tanya Admin!</span>
-                        </a>
-                      ) : null}
-                      <button
-                        type="button"
-                        className={`pdx-mobileInfoBtn${mobileInfoOpen ? " is-open" : ""}`}
-                        onClick={() => setMobileInfoOpen((prev) => !prev)}
-                        aria-expanded={mobileInfoOpen}
-                        aria-controls="pdx-mobile-info-drawer"
-                      >
-                        <Info size={14} aria-hidden="true" />
-                        <span>Info &amp; S&amp;K</span>
-                        <ChevronDown size={14} className="pdx-mobileInfoChevron" aria-hidden="true" />
-                      </button>
-                    </div>
+                    {!isPhone && productActions}
                   </div>
                   </div>
 
-                  {mobileInfoOpen ? (
-                    <div id="pdx-mobile-info-drawer" className="pdx-mobileInfoDrawer">
-                      <p className="pdx-mobileInfoDesc">{productDescriptionText}</p>
-                      <ol className="pdx-mobileTermsList">
-                        <li>Bayar via QRIS, konfirmasi pembayaran, lalu simpan ID pesanan.</li>
-                        <li>{ORDER_PROCESSING_NOTE}</li>
-                        <li>Paket Sharing digunakan bersama sesuai batas perangkat. Paket Private khusus 1 pembeli.</li>
-                        <li>Garansi sesuai paket. Laporkan kendala max 24 jam dengan ID pesanan ke admin.</li>
-                      </ol>
-                    </div>
-                  ) : null}
+                  {!isPhone && productInfo}
                 </header>
 
                 <ProductInfoTabs
@@ -1488,7 +1531,13 @@ export default function ProductDetail() {
               <section id="paket-tersedia" className="pdx-variantsSection">
                 <div className="pdx-variantsHead">
                   <div className="pdx-variantsTitleRow">
-                    <h2 className="pdx-sectionTitle">Paket {product.name}</h2>
+                    <h2 className="pdx-sectionTitle">{isPhone ? "Pilih paket" : `Paket ${product.name}`}</h2>
+                    {isPhone && variants.length > 1 && (
+                      <button type="button" className={`phone-sort${activeTab !== "semua" || variantSort !== "reco" ? " is-active" : ""}`}
+                        aria-label="Urutkan dan filter paket" aria-expanded={showPackControls} onClick={() => setShowPackControls(!showPackControls)}>
+                        <SlidersHorizontal size={18} />
+                      </button>
+                    )}
                     {variants.length > 1 ? (
                       <button className="pdx-compareBtn" aria-label="Bandingkan paket" type="button" title="Bandingkan harga, durasi, dan garansi" onClick={() => setCompareOpen(true)}>
                         <ArrowLeftRight size={13} className="pdx-compareIcon" aria-hidden="true" />
@@ -1498,7 +1547,7 @@ export default function ProductDetail() {
                   </div>
                 </div>
 
-                {variants.length > 1 ? (
+                {variants.length > 1 && (!isPhone || showPackControls) ? (
                   <div className="pdx-packControls" aria-label="Atur tampilan paket">
                     <div className="pdx-controlGroup" role="group" aria-label="Urutkan paket">
                       <span className="pdx-controlLabel">Urutkan</span>
@@ -1580,6 +1629,7 @@ export default function ProductDetail() {
 
                       return (
                         <VariantCard
+                          isPhone={isPhone}
                           checkingPrice={loading}
                           key={variant.id}
                           product={product}
@@ -1642,7 +1692,13 @@ export default function ProductDetail() {
                     );
                   })()}
                 </div>
-
+                {isPhone && activePass && (
+                  <div className="phone-packDetails">
+                    {needsEmail && <p>Email aktivasi diisi saat checkout.</p>}
+                    <VariantBenefitList key={activePass.id} rawText={activePass.description} />
+                  </div>
+                )}
+                {isPhone && <div className="phone-productInfo">{productActions}{productInfo}</div>}
               </section>
             </div>
           </div>
@@ -1718,9 +1774,6 @@ export default function ProductDetail() {
     />
 
     {isPhone && typeof document !== "undefined" && (() => {
-      const activePass =
-        displayedVariants.find((v) => String(v.id) === String(selectedVariantId)) ||
-        displayedVariants[0];
       if (!activePass) return null;
       const activeOut = isKnownOutOfStock(activePass);
       const activeDiscount = flashSaleMap.get(activePass.id);
@@ -1728,23 +1781,18 @@ export default function ProductDetail() {
         activeDiscount && activeDiscount > 0
           ? Math.round(activePass.price_idr * (1 - activeDiscount / 100))
           : activePass.price_idr;
-      const activePerDay = getPricePerDay(activePass, activePrice);
       const activeName = packDisplayName(activePass, variants);
       return createPortal(
         <div className="pdx-passDock" role="region" aria-label="Beli paket terpilih">
           <div className="pdx-passDockInner">
-            <div className="pdx-passDockInfo">
+            <div className="pdx-passDockInfo" aria-live="polite">
               <div className="pdx-passDockName" title={`${activeName} · ${product.name}`}>
-                <span className="pdx-passDockProduct">{activeName}</span>
-                <span aria-hidden="true"> · </span>
-                <span>{product.name}</span>
+                <span className="pdx-passDockProduct">Total · {activePass.duration_label || activeName}</span>
               </div>
               <div className="pdx-passDockPriceRow">
                 <strong className="pdx-passDockPrice">{formatIDR(activePrice)}</strong>
                 {activeDiscount ? (
                   <span className="pdx-flashBadge">−{activeDiscount}%</span>
-                ) : activePerDay ? (
-                  <span className="pdx-passDockPerDay">≈ {formatIDR(activePerDay)}/hr</span>
                 ) : null}
               </div>
             </div>
@@ -1769,7 +1817,7 @@ export default function ProductDetail() {
               <div className="pdx-passDockActions">
                 <button
                   type="button"
-                  className="pdx-passDockCart"
+                  className="pdx-passDockCart pdx-addBtn"
                   onClick={(e) => handleAdd(activePass, 1, e)}
                   disabled={loading}
                   aria-label={`Tambah ${activeName} ke keranjang`}
@@ -1778,7 +1826,7 @@ export default function ProductDetail() {
                 </button>
                 <button
                   type="button"
-                  className="pdx-passDockBuy"
+                  className="pdx-passDockBuy pdx-buyNowBtn"
                   onClick={(e) => handleBuyVariant(activePass, 1, e)}
                   disabled={loading}
                 >

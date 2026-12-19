@@ -28,6 +28,16 @@ html {
   body:has(.with-sticky-cta):not(.has-bottom-nav) {
     --fab-lift: 78px;
   }
+
+  /* Keep the floating latest-order pill cleanly above the mobile Product Detail buy dock. */
+  body.has-pass-dock {
+    --fab-lift: 74px;
+  }
+}
+
+body.checkout-open .floating-order-status,
+body.is-funnel .floating-order-status {
+  display: none !important;
 }
 
 .floating-order-status {

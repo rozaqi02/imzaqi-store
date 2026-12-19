@@ -9,8 +9,8 @@ export const TERMINAL_STATUSES = new Set(["done", "cancelled", "expired"]);
 export function prettyStatus(status) {
   const value = String(status || "pending");
   const map = {
-    pending: "Menunggu Bayar",
-    pending_payment: "Menunggu Bayar",
+    pending: "Pesanan Masuk",
+    pending_payment: "Pesanan Masuk",
     paid_reported: "Menunggu Verifikasi",
     processing: "Diproses",
     done: "Selesai",
@@ -52,7 +52,7 @@ export function getStatusMeta(orderOrStatus) {
     return {
       tone,
       icon: Clock3,
-      subtitle: "Batas waktu pembayaran berakhir sehingga stok dilepas otomatis.",
+      subtitle: "Masa reservasi berakhir dan stok dilepas. Jika sudah membayar, hubungi admin dengan bukti transfer.",
     };
   }
   if (value === "paid_reported") {
@@ -60,14 +60,20 @@ export function getStatusMeta(orderOrStatus) {
       tone,
       icon: ShieldCheck,
       subtitle: order?.late_payment_report
-        ? "Bukti bayar masuk melewati batas reservasi. Admin akan mengecek manual."
-        : "Bukti bayar sudah masuk. Admin sedang memverifikasi pembayaranmu.",
+        ? "Laporan pembayaran masuk melewati batas reservasi. Admin akan mengecek manual."
+        : order?.verification_status === "rejected"
+          ? "Pembayaran perlu dikonfirmasi ulang. Hubungi admin untuk memeriksa rinciannya."
+          : "Laporan pembayaran sudah masuk. Tunggu verifikasi admin, tidak perlu bayar lagi.",
     };
   }
   return {
     tone,
     icon: Clock3,
-    subtitle: "Bayar lewat QRIS, lalu kirim bukti pembayaran.",
+    subtitle: order?.total_idr === 0
+      ? "Pesanan gratis sudah tercatat. Tunggu pembaruan dari admin."
+      : order?.payment_proof_url
+        ? "Bukti sudah terlampir. Tunggu verifikasi admin."
+        : "Kirim bukti transfer untuk verifikasi. Tidak perlu bayar lagi.",
   };
 }
 
@@ -214,12 +220,12 @@ export function formatReservationCountdown(order, nowMs) {
   if (Number.isNaN(expiresMs)) return null;
   const remainingSec = Math.max(0, Math.floor((expiresMs - nowMs) / 1000));
   if (remainingSec <= 0) {
-    return { label: "Batas pembayaran berakhir", isExpired: true };
+    return { label: "Reservasi berakhir", isExpired: true };
   }
   const mins = Math.floor(remainingSec / 60);
   const secs = remainingSec % 60;
   return {
-    label: `Batas bayar ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`,
+    label: `Reservasi ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`,
     isExpired: false,
   };
 }
@@ -237,7 +243,8 @@ export function getVerificationLabel(order) {
   if (raw === "verified") return "Terverifikasi";
   if (raw === "reported") return "Menunggu dicek";
   if (raw === "rejected") return "Perlu konfirmasi ulang";
-  if (raw === "unverified") return "Belum lapor bayar";
+  if (order?.status === "paid_reported" && raw === "unverified") return "Menunggu dicek";
+  if (raw === "unverified") return "Belum diverifikasi";
   return null;
 }
 

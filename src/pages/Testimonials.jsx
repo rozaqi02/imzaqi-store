@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import { fetchTestimonials, peekActiveTestimonials } from "../lib/api";
 import { formatTestimonialDate } from "../lib/format";
+import { getCatalogProductsCache } from "../lib/catalogCache";
+import { BACKDROP_PRODUCTS } from "../data/backdropProducts";
 import { PRODUCT_CATEGORIES } from "../lib/productCategories";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useDialogA11y } from "../hooks/useDialogA11y";
@@ -82,6 +84,7 @@ export default function Testimonials() {
   const [categoryFilter, setCategoryFilter] = useState(
     hasValidInitialCategory ? initialCategoryParam : "all"
   );
+  const products = getCatalogProductsCache() || BACKDROP_PRODUCTS;
   const [limit, setLimit] = useState(9);
   const [activeIdx, setActiveIdx] = useState(-1);
   const dialogRef = useRef(null);
@@ -345,6 +348,7 @@ export default function Testimonials() {
             <>
               <div className="reviews-grid">
                 {shown.map(({ item, count }, idx) => {
+                  const icon = item.textOnly && products.find(product => matchesReview(item, product))?.icon_url;
                   const CategoryIcon = item.category_meta?.icon || null;
                   const cardTitle =
                     item.product_name ||
@@ -359,23 +363,32 @@ export default function Testimonials() {
                   const ariaLabel = `Buka testimoni ${idx + 1}${cardTitle !== "Testimoni pelanggan" ? `: ${cardTitle}` : ""}`;
 
                   return (
-                    <article className="review-album" key={item.id}>
+                    <article className={`review-album${item.textOnly ? " is-text" : ""}`} key={item.id}>
                       <button
                         className="reviews-card"
                         type="button"
                         onClick={() => setActiveIdx(filtered.indexOf(item))}
                         aria-label={ariaLabel}
                       >
+                        {item.textOnly && (
+                          <span className="phone-reviewHead">
+                            <span className="phone-reviewIcon">
+                              {icon ? <img src={icon} alt="" loading="lazy" /> : CategoryIcon ? <CategoryIcon /> : <MessageSquareText />}
+                            </span>
+                            <span><strong>{cardTitle}</strong><small>{item.category_label}</small></span>
+                            {item.rating && <b>★ {item.rating}/5</b>}
+                          </span>
+                        )}
                         <span className="reviews-image">
                           {item.textOnly ? (
-                            <span className="review-textOnly">{item.rating} / 5 ★<span>{item.display_caption || "Penilaian pembeli"}</span></span>
+                            <span className="review-textOnly"><b>{item.rating} / 5 ★</b><span>{item.display_caption || "Penilaian pembeli"}</span></span>
                           ) : <ReviewImage
                             key={item.image_url}
                             eager={idx < 3}
                             src={item.image_url}
                             alt={cardTitle !== "Testimoni pelanggan" ? `Testimoni ${cardTitle}` : `Screenshot testimoni ${idx + 1}`}
                           />}
-                          <span className="reviews-zoom" aria-hidden="true"><ZoomIn size={17} /></span>
+                          {!item.textOnly && <span className="reviews-zoom" aria-hidden="true"><ZoomIn size={17} /></span>}
                         </span>
                         <span className="reviews-cardCopy">
                           <span className="reviews-cardLabel">

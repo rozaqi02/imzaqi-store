@@ -45,7 +45,7 @@ export default function StatusHeroCard({
 }) {
   const StatusIcon = statusMeta.icon;
   const statusKey = String(order?.status || "pending");
-  const isAwaitingPayment = statusKey === "pending" || statusKey === "pending_payment";
+  const isPending = statusKey === "pending" || statusKey === "pending_payment";
   const isReported = statusKey === "paid_reported";
   const isCancelledOrExpired = statusKey === "cancelled" || statusKey === "expired";
   const isDone = statusKey === "done";
@@ -53,9 +53,7 @@ export default function StatusHeroCard({
     ? "imzaqi_mascot_success"
     : isCancelledOrExpired
       ? "imzaqi_mascot_sad"
-      : isAwaitingPayment
-        ? "qris_wallet"
-        : "rocket_speed";
+      : "rocket_speed";
 
   const createdDateLabel = formatDateShort(order?.created_at);
   const reportedDateLabel = order?.payment_reported_at ? formatDateShort(order.payment_reported_at) : "";
@@ -239,7 +237,7 @@ export default function StatusHeroCard({
           </div>
         ) : null}
 
-        {isAwaitingPayment || isReported ? (
+        {(isPending || isReported) && order.total_idr !== 0 ? (
           <div className="st-paymentBar">
             <div className="st-proofMeta">
               {order.payment_proof_url ? (
@@ -262,7 +260,7 @@ export default function StatusHeroCard({
                   {order.payment_proof_url
                     ? "Bukti bayar terunggah"
                     : isReported
-                      ? "Belum ada screenshot tersimpan"
+                      ? "Bukti belum dilampirkan"
                       : "Unggah bukti transfer QRIS"}
                 </strong>
                 <small>
@@ -297,13 +295,13 @@ export default function StatusHeroCard({
 
               {proofWaUrl ? (
                 <a
-                  className={`btn btn-sm${isAwaitingPayment ? " btn-primary" : " btn-ghost"}`}
+                  className={`btn btn-sm${isPending ? " btn-primary" : " btn-ghost"}`}
                   href={proofWaUrl}
                   target="_blank"
                   rel="noreferrer"
                 >
                   <MessageCircle size={14} strokeWidth={2.2} aria-hidden="true" />
-                  <span>{isReported ? "Follow-up Admin WA" : "Kirim Bukti via WA"}</span>
+                  <span>{isReported ? "Hubungi admin" : "Kirim Bukti via WA"}</span>
                   <ArrowUpRight size={13} aria-hidden="true" />
                 </a>
               ) : null}

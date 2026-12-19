@@ -566,7 +566,7 @@ function TabCekStatus({ settings, onOrderLoadedChange }) {
           />
 
           {order.status === "done" ? (
-            <StatusReviewStrip key={order.order_code} order={order} waUrl={waUrl} toast={toast} />
+            <StatusReviewStrip key={`review-${order.order_code}`} order={order} waUrl={waUrl} toast={toast} />
           ) : null}
         </div>
       )}

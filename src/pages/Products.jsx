@@ -33,6 +33,7 @@ import {
   CATALOG_LINE_FILTERS,
   STUDENT_INTENT_FILTERS,
   countCatalogLines,
+  resolveProductCategory,
   getCatalogFilterLabel,
   matchesCatalogLineFilters,
 } from "../lib/productCategories";
@@ -584,7 +585,7 @@ export default function Products() {
 
       const priceRange = getCatalogPriceRange(vars, flashSaleMap);
 
-      const isAvailable = vars.some((v) => !isKnownOutOfStock(v));
+      const isAvailable = priceRange.inStockCount > 0;
       const hasExplicitStock = vars.some((v) => v?.stock != null && v?.stock !== "");
       const totalStock = hasExplicitStock
         ? vars.reduce((sum, variant) => sum + Number(variant?.stock || 0), 0)
@@ -597,6 +598,7 @@ export default function Products() {
       return {
         ...product,
         _vars: vars,
+        _readyCount: priceRange.inStockCount,
         _isAvailable: isAvailable,
         _hasExplicitStock: hasExplicitStock,
         _minPrice: priceRange.minPrice,
@@ -1347,6 +1349,8 @@ const ProductCardMemo = memo(function ProductCard({ product, view, location, nav
   const stockState = !isAvailable ? "out" : hasExplicitStock ? classifyStock(stock) : "ok";
   const displayPrice = product._minPrice ? formatIDR(product._minPrice) : "-";
   const summaryCopy = formatCatalogPlanSummary(product._vars);
+  const category = resolveProductCategory(product);
+  const CategoryIcon = category.icon;
 
   return (
     <Link
@@ -1354,6 +1358,7 @@ const ProductCardMemo = memo(function ProductCard({ product, view, location, nav
       state={{ fromCatalog: true, catalogSearch: location.search }}
       id={`catalog-card-${product.slug}`}
       data-catalog-slug={product.slug}
+      data-category={category.key}
       className={`catalog-card catalog-cardV2 ${view === "list" ? "list" : "grid"}${stockState === "out" ? " is-unavailable" : ""}`}
       role="listitem"
       aria-label={`Buka detail ${product.name}`}
@@ -1390,6 +1395,7 @@ const ProductCardMemo = memo(function ProductCard({ product, view, location, nav
             )}
           </div>
 
+          <CategoryIcon className="phone-categoryIcon" size={17} aria-hidden="true" />
           <div className="catalog-cardCopy">
             <div
               className="catalog-cardTitle"
@@ -1426,6 +1432,10 @@ const ProductCardMemo = memo(function ProductCard({ product, view, location, nav
           )}
         </div>
 
+        <span className="phone-availability">
+          {isAvailable ? `${product._readyCount} paket tersedia` : "Stok habis"}
+          <ArrowRight size={16} aria-hidden="true" />
+        </span>
         <div className="catalog-cardMeta">
           <span>
             <Layers3 size={12} aria-hidden="true" />

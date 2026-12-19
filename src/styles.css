@@ -6,6 +6,7 @@
  * Keep page files scoped to their route class; add cross-route visuals here.
  */
 
+@layer overlays, phone-store, storefront;
 @import "./css/global.css";
 @import "./css/theme-variables.css";
 @import "./css/type-scale.css";
@@ -62,3 +63,5 @@
 @import "./css/storefront-depth.css";
 /* Unified Neumorphic Depth pass across Home, Flash Sale and Product Detail. */
 @import "./css/storefront-neumorphic-upgrade.css";
+@import "./css/phone-store.css";
+@import "./css/overlays.css";

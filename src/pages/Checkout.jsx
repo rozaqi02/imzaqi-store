@@ -129,6 +129,42 @@ export default function Checkout() {
   );
 
   const drawerBodyRef = useRef(null);
+  // A mobile keyboard can shrink the visual viewport without resizing the layout.
+  useEffect(() => {
+    if (!isMobileSheet) return;
+    const viewport = window.visualViewport;
+    const initialHeight = viewport?.height ?? window.innerHeight;
+    let frame;
+    function keepContactVisible() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const input = document.activeElement;
+        const height = viewport?.height ?? window.innerHeight;
+        const editing = input?.matches(".checkout-contactBlock input, .checkout-promo-card input, .checkout-item-controls input");
+        const keyboard = editing && Math.max(initialHeight, window.innerHeight) - height > 120;
+        document.body.classList.toggle("checkout-keyboard", Boolean(keyboard));
+        if (!editing) return;
+        const rect = input.getBoundingClientRect();
+        const top = viewport?.offsetTop || 0;
+        if (rect.bottom > top + height - 72 || rect.top < top + 60) {
+          const delta = rect.top + rect.height / 2 - top - height / 2;
+          (drawerBodyRef.current || window).scrollBy({ top: delta, behavior: "instant" });
+        }
+      });
+    }
+    const sources = [window, viewport].filter(Boolean);
+    sources.forEach(target => target.addEventListener("resize", keepContactVisible));
+    document.addEventListener("focusin", keepContactVisible);
+    document.addEventListener("focusout", keepContactVisible);
+    return () => {
+      cancelAnimationFrame(frame);
+      sources.forEach(target => target.removeEventListener("resize", keepContactVisible));
+      document.removeEventListener("focusin", keepContactVisible);
+      document.removeEventListener("focusout", keepContactVisible);
+      document.body.classList.remove("checkout-keyboard");
+    };
+  }, [isMobileSheet]);
+
   const [promoStatus, setPromoStatus] = useState(null); // 'success' | 'error' | null
   const promoTimerRef = useRef(null);
 
@@ -334,9 +370,31 @@ export default function Checkout() {
     });
   }
 
+  function renderMobileTotal() {
+    if (!cart.items.length || !isMobileSheet) return null;
+    const bar = (
+      <div className={`checkout-mobile-floating-bar ${isDrawerCheckout ? "checkout-mobile-floating-bar--drawer" : "phone-checkoutTotal"}`}>
+        <div className="checkout-floating-bar-info">
+          <span className="checkout-floating-bar-label">Total · {itemCount} item</span>
+          {discount > 0 && <small>Hemat {formatIDR(discount)}</small>}
+          <span className="checkout-floating-bar-price">{formatIDR(total)}</span>
+          <span className="checkout-floating-bar-trust"><ShieldCheck size={12} aria-hidden="true" />QRIS aman</span>
+        </div>
+        <button type="button" className="btn btn-primary checkout-floating-bar-btn"
+          aria-label={`Lanjut bayar ${formatIDR(total)}`} onClick={goPay}
+          disabled={hasStockIssue} aria-describedby={stockDisabledReason ? "checkout-stock-reason" : undefined}>
+          <span>Lanjut bayar</span><ArrowRight size={16} />
+        </button>
+        {stockDisabledReason && <span className="checkout-floating-bar-reason" id="checkout-stock-reason" role="status">{stockDisabledReason}</span>}
+      </div>
+    );
+    return isDrawerCheckout ? bar : createPortal(bar, document.body);
+  }
+
   function renderBuyerContact() {
     return (
       <div className="checkout-contactBlock">
+        {isMobileSheet && <h2 className="phone-contactTitle">Kontak penerima</h2>}
         <WhatsAppInput
           value={customerWhatsApp}
           onChange={setCustomerWhatsApp}
@@ -344,7 +402,8 @@ export default function Checkout() {
           forceError={showWaError}
           compact
           rememberLast
-          label="WhatsApp penerima"
+          placeholder={isMobileSheet ? "0812-3456-7890" : undefined}
+          label={isMobileSheet ? "WhatsApp" : "WhatsApp penerima"}
           helperText="Untuk menerima pesanan dan melacak statusnya."
         />
         {requiresBuyerEmail ? (
@@ -621,36 +680,7 @@ export default function Checkout() {
           </div>
         </div>
 
-        {cart.items.length > 0 && isMobileSheet ? (
-          <div className="checkout-mobile-floating-bar checkout-mobile-floating-bar--drawer">
-            <div className="checkout-floating-bar-info">
-              <span className="checkout-floating-bar-label">Total</span>
-              <span className="checkout-floating-bar-price">{formatIDR(total)}</span>
-              <span className="checkout-floating-bar-trust"><ShieldCheck size={12} aria-hidden="true" />QRIS aman</span>
-              {stockDisabledReason ? (
-                <span className="checkout-floating-bar-reason" role="status">
-                  {stockDisabledReason}
-                </span>
-              ) : null}
-            </div>
-            <button
-               className="btn btn-primary checkout-floating-bar-btn"
-               type="button"
-               aria-label={`Lanjut bayar ${formatIDR(total)}`}
-              onClick={goPay}
-              disabled={hasStockIssue}
-              aria-describedby={stockDisabledReason ? "checkout-drawer-stock-reason" : undefined}
-            >
-              <span>Lanjut bayar</span>
-              <ArrowRight size={16} />
-            </button>
-            {stockDisabledReason ? (
-              <span id="checkout-drawer-stock-reason" className="sr-only">
-                {stockDisabledReason}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
+        {renderMobileTotal()}
       </>
     );
   }
@@ -740,36 +770,7 @@ export default function Checkout() {
           </div>
         </div>
 
-        {/* Mobile sticky floating bottom bar */}
-        {cart.items.length > 0 && (
-          <div className="checkout-mobile-floating-bar">
-            <div className="checkout-floating-bar-info">
-              <span className="checkout-floating-bar-label">Total Pembayaran</span>
-              <span className="checkout-floating-bar-price">{formatIDR(total)}</span>
-              <span className="checkout-floating-bar-trust"><ShieldCheck size={12} aria-hidden="true" />QRIS aman</span>
-              {stockDisabledReason ? (
-                <span className="checkout-floating-bar-reason" role="status">
-                  {stockDisabledReason}
-                </span>
-              ) : null}
-            </div>
-            <button
-              className="btn btn-primary checkout-floating-bar-btn"
-              aria-label={`Lanjut bayar ${formatIDR(total)}`}
-              onClick={goPay}
-              disabled={hasStockIssue}
-              aria-describedby={stockDisabledReason ? "checkout-full-stock-reason" : undefined}
-            >
-              <span>Lanjut bayar</span>
-              <ArrowRight size={16} />
-            </button>
-            {stockDisabledReason ? (
-              <span id="checkout-full-stock-reason" className="sr-only">
-                {stockDisabledReason}
-              </span>
-            ) : null}
-          </div>
-        )}
+        {renderMobileTotal()}
       </div>
     );
   }

@@ -1,0 +1,289 @@
+/* Shared raised surfaces for portalled dialogs and notices. Keep the original
+   positioning, swipe handlers, focus traps and enter/exit transitions. */
+@layer overlays {
+  :is(.modal-backdrop, .reviews-backdrop, .pay-zoomOverlay, .checkout-backdrop,
+      .catalog-sheetBackdrop, .ac-popup-backdrop, .np-popup-backdrop, .fsp-backdrop) {
+    background: rgb(5 28 27 / 56%) !important;
+    backdrop-filter: blur(5px) !important;
+  }
+
+  :is(.modal, .pay-confirmModal, .reviews-lightbox, .vcm, .catalog-sheet,
+      .checkout-drawer, .np-popup-card, .fsp-billboard, .ac-billboard) {
+    background: var(--ph-card) !important;
+    color: var(--ph-ink) !important;
+    border: 1px solid var(--ph-hi) !important;
+    box-shadow: 0 20px 55px #021b2140, inset 1px 1px 2px var(--ph-hi),
+      inset -2px -3px 6px var(--ph-lo) !important;
+  }
+  :is(.modal, .reviews-lightbox, .vcm, .np-popup-card, .fsp-billboard, .ac-billboard) {
+    border-radius: 26px !important;
+  }
+  :is(.modal-head, .modal-foot, .reviews-viewerHead, .reviews-viewerFoot,
+      .catalog-sheetHead, .catalog-sheetFoot, .vcm-head, .vcm-foot, .pay-confirmModalHeader) {
+    background: var(--ph-card) !important;
+    border-color: var(--ph-line) !important;
+  }
+  :is(.modal-title, .pay-confirmModalTitle, .catalog-sheetTitle, .vcm-title,
+      .reviews-viewerHead h2, .np-popup-title, .fsp-headline, .ac-headline) {
+    font: 800 clamp(19px, 5vw, 23px)/1.18 var(--ph-title) !important;
+    letter-spacing: -.025em !important;
+    color: var(--ph-ink) !important;
+    overflow-wrap: anywhere;
+  }
+  :is(.modal-sub, .pay-confirmModalSub, .pay-confirmDeclarationDesc, .vcm-subtitle,
+      .catalog-sheetSub, .pay-successLead, .np-popup-desc, .fsp-meta, .ac-meta) {
+    color: var(--ph-muted) !important;
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+  }
+  :is(.modal-close, .pay-successClose, .pay-confirmCloseBtn, .pay-zoomClose, .pay-successCopy,
+      .vcm-close, .reviews-iconButton, .catalog-sheetClose, .ac-popup-closeFloat,
+      .fsp-closeFloat, .np-popup-close, .toast-close) {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    flex-shrink: 0 !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    color: var(--ph-ink) !important;
+    background: var(--ph-card) !important;
+    box-shadow: var(--ph-raise) !important;
+    &:active { box-shadow: var(--ph-well) !important; }
+  }
+  :is(.pay-successActions .btn, .pay-confirmPrimaryBtn, .pay-confirmSecondaryBtn,
+      .catalog-sheetFoot .btn, .vcm-dismissBtn, .np-popup-btnPrimary, .ac-shop, .fsp-shop,
+      .confirm-dialog-actions .btn:not(.btn-danger), .sw-update-toast .btn) {
+    min-height: 46px !important;
+    font-size: 15px !important;
+    font-weight: 750 !important;
+    border-radius: 16px !important;
+    border: none !important;
+    color: var(--ph-on) !important;
+    background: var(--ph-primary) !important;
+    box-shadow: var(--ph-raise) !important;
+    &:is(.btn-ghost, .pay-confirmSecondaryBtn, .vcm-dismissBtn) {
+      background: var(--ph-card) !important;
+      color: var(--ph-jade) !important;
+    }
+    &:active { transform: translateY(1px); box-shadow: none !important; }
+  }
+
+  /* Payment */
+  .pay-successModal {
+    width: min(100%, 430px) !important;
+    & .pay-successHead { padding: 18px 16px 14px !important; gap: 8px !important; border: none !important; }
+    & .pay-successTitleRow { align-items: flex-start !important; gap: 10px !important; }
+    & .modal-body { padding: 4px 16px 20px !important; }
+    & .pay-successCodeRow { gap: 10px !important; margin-top: 6px !important; }
+    & .pay-successCode {
+      color: var(--ph-jade) !important;
+      font-size: clamp(17px, 5vw, 23px) !important;
+      letter-spacing: .025em !important;
+      margin: 0 !important;
+    }
+    & .pay-successLead { max-width: none !important; margin: 6px auto 0 !important; }
+    & .pay-successActions { display: grid !important; grid-template-columns: 1fr !important; gap: 12px !important; }
+    & .pay-successActions .btn { width: 100% !important; }
+    & .pay-successKicker { color: var(--ph-muted) !important; letter-spacing: .1em !important; }
+  }
+  :is(.pay-successHero, .pay-confirmTotalCard, .reviews-viewerImage, .vcm-tableWrap) {
+    border: none !important;
+    background: var(--ph-bg) !important;
+    border-radius: 20px !important;
+    box-shadow: var(--ph-well) !important;
+  }
+  .pay-successHero { padding: 14px 10px !important; }
+  .pay-confirmTotalCard { animation: none !important; }
+  :is(.pay-successTick, .pay-confirmModalHeaderIcon, .pay-successCopy.is-copied,
+      .np-popup-badge, .vcm-chip--best) {
+    color: var(--ph-jade) !important;
+    background: var(--ph-mint) !important;
+    box-shadow: none !important;
+  }
+  :is(.pay-confirmTotalAmount, .pay-confirmTotalLabel) { color: var(--ph-jade) !important; }
+  .pay-zoomImg { border-radius: 18px !important; background: white !important; }
+  .pay-zoomTip { color: white !important; background: #142f2d !important; border-radius: 18px; padding: 8px 14px; }
+
+  /* Product announcements and promotions */
+  :is(.ac-popup-stage, .fsp-stage, .np-popup-card:not(.sps-popupSample)) {
+    max-height: calc(100dvh - 40px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    border-radius: 26px !important;
+  }
+  :is(.fsp-closeFloat, .ac-popup-closeFloat, .np-popup-close) {
+    top: 12px !important; right: 12px !important;
+  }
+  .ac-visual { background: linear-gradient(130deg, #b3efe3, #c6ddff) !important; }
+  .fsp-visual { background: linear-gradient(130deg, #ffeab0, #ffc7ae) !important; }
+  :is(.ac-copy, .fsp-copy) { background: var(--ph-card) !important; }
+  :is(.ac-moreChip, .fsp-moreChip, .ac-quiet button, .fsp-quiet button, .np-popup-btnMuted) {
+    min-height: 44px !important;
+    color: var(--ph-jade) !important;
+  }
+  :is(.ac-moreChip, .fsp-moreChip) { background: var(--ph-mint) !important; border: none !important; }
+  .reviews-lightbox .review-textOnly { color: var(--ph-ink) !important; background: transparent !important; }
+
+  /* Notifications share one layout, with a distinct icon for each type. */
+  :is(.toast, .achievement-toast-inner, .sw-update-toast, .abandoned-cart-banner) {
+    background: var(--ph-card) !important;
+    color: var(--ph-ink) !important;
+    border: 1px solid var(--ph-hi) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 9px 26px #001f2430, inset 1px 1px 2px var(--ph-hi), inset -2px -2px 4px var(--ph-lo) !important;
+  }
+  /* Floating latest-order pill: one clean capsule, no nested card or double border. */
+  .floating-order-status {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 5px 6px 5px 14px !important;
+    background: var(--ph-card) !important;
+    color: var(--ph-ink) !important;
+    border: 1px solid var(--ph-line) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 10px 28px rgb(0 31 36 / 18%), inset 0 1px 0 var(--ph-hi) !important;
+  }
+  .floating-order-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 28px !important;
+    padding: 0 4px 0 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--ph-ink) !important;
+    box-shadow: none !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+  }
+  .floating-order-btn:hover {
+    filter: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+    color: var(--ph-jade) !important;
+  }
+  .floating-order-btn:active {
+    transform: scale(0.98) !important;
+  }
+  .floating-order-label {
+    color: var(--ph-muted) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .floating-order-code {
+    color: var(--ph-jade) !important;
+    font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace) !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    white-space: nowrap;
+  }
+  .floating-order-arrow {
+    color: var(--ph-jade) !important;
+    opacity: 0.9 !important;
+  }
+  .floating-order-dismiss {
+    width: 26px !important;
+    height: 26px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: light-dark(rgb(18 46 42 / 8%), rgb(255 255 255 / 12%)) !important;
+    color: var(--ph-muted) !important;
+    box-shadow: none !important;
+  }
+  .floating-order-dismiss svg {
+    color: currentColor !important;
+    stroke: currentColor !important;
+  }
+  .floating-order-dismiss:hover {
+    background: light-dark(#fee2e2, rgb(239 68 68 / 22%)) !important;
+    color: light-dark(#b91c1c, #fca5a5) !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+  .toast {
+    --accent: var(--ph-jade);
+    &.toast-error { --accent: light-dark(#ac2e44, #ffa6b3); }
+    &.toast-info { --accent: light-dark(#245fa0, #a0d5ff); }
+    padding: 10px 12px !important;
+    gap: 12px !important;
+    align-items: center !important;
+    overflow: hidden;
+    & .toast-icon {
+      width: 36px !important;
+      height: 36px !important;
+      border-radius: 14px !important;
+      color: var(--accent) !important;
+      background: color-mix(in srgb, var(--accent) 13%, var(--ph-card)) !important;
+      box-shadow: none !important;
+    }
+    & .toast-body { min-width: 0; overflow-wrap: anywhere; }
+    & .toast-title { font: 800 16px/1.3 var(--ph-title) !important; color: var(--ph-ink) !important; }
+    & .toast-msg { font-size: 14px !important; line-height: 1.45 !important; color: var(--ph-ink) !important; }
+    & .toast-action { min-height: 44px; color: var(--ph-jade) !important; background: var(--ph-mint) !important; }
+    & .toast-progress span { background: var(--accent) !important; }
+  }
+  .vcm-head { border-radius: 25px 25px 0 0 !important; }
+  .vcm .compare-select {
+    min-height: 44px !important;
+    background: var(--ph-mint) !important;
+    color: var(--ph-jade) !important;
+    border-radius: 14px !important;
+    border: none !important;
+  }
+  .achievement-toast-name { color: var(--ph-jade) !important; }
+  .achievement-toast-desc { color: var(--ph-muted) !important; }
+  /* Keep achievement toast stacked above the floating order pill and buy dock. */
+  body.has-floating-order .achievement-toast {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  @media (max-width: 720px) {
+    body.has-pass-dock .achievement-toast {
+      bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    body.has-pass-dock.has-floating-order .achievement-toast {
+      bottom: calc(144px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+  }
+
+  @media (max-width: 720px) {
+    :is(.catalog-sheet, .checkout-drawer, .pay-confirmModal) {
+      border-radius: 26px 26px 0 0 !important;
+    }
+    .pay-confirmModal {
+      max-height: calc(100dvh - 16px) !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .toast-viewport {
+      inset: calc(12px + env(safe-area-inset-top)) 12px auto !important;
+      width: auto !important;
+      padding: 0 !important;
+    }
+    .toast { color-scheme: light; }
+    :root[data-theme="dark"] .toast { color-scheme: dark; }
+  }
+  @media (max-width: 720px) and (max-height: 650px) {
+    .pay-confirmModalHeader, .pay-confirmAside, .pay-confirmMain { padding: 10px 16px !important; }
+    .pay-confirmTotalCard { padding: 10px !important; }
+    .pay-confirmActionsNew { margin-top: 8px !important; padding-top: 6px !important; }
+    .pay-successMascot { display: none !important; }
+    .pay-successHero { padding: 10px !important; }
+  }
+  @media (max-width: 360px) {
+    .pay-successTick, .pay-confirmModalHeaderIcon { display: none !important; }
+    .pay-successModal .modal-body { padding-inline: 12px !important; }
+  }
+}

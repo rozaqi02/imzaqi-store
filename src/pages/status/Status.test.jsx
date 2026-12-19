@@ -63,14 +63,14 @@ describe("statusHelpers", () => {
         { status: "pending", reservation_expires_at: "2026-11-17T10:12:05Z" },
         now
       )
-    ).toEqual({ label: "Batas bayar 12:05", isExpired: false });
+    ).toEqual({ label: "Reservasi 12:05", isExpired: false });
 
     expect(
       formatReservationCountdown(
         { status: "pending", reservation_expires_at: "2026-11-17T09:59:00Z" },
         now
       )
-    ).toEqual({ label: "Batas pembayaran berakhir", isExpired: true });
+    ).toEqual({ label: "Reservasi berakhir", isExpired: true });
 
     expect(
       formatReservationCountdown(
@@ -154,7 +154,9 @@ describe("Status page composition", () => {
     expect(container.querySelector(".st-search.st-search--compact")).not.toBeNull();
 
     // Countdown & single proof WA button
-    expect(screen.getByText(/Batas bayar/i)).toBeTruthy();
+    expect(screen.getByText(/Reservasi \d+:/i)).toBeTruthy();
+    expect(screen.getByText("Pesanan Masuk")).toBeVisible();
+    expect(screen.queryByText(/Menunggu Bayar|Bayar lewat QRIS|Batas bayar/i)).toBeNull();
     expect(screen.getAllByText("Kirim Bukti via WA")).toHaveLength(1);
 
     // Total Tagihan appears only once

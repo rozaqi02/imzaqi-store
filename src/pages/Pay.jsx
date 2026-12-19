@@ -306,7 +306,7 @@ export default function Pay() {
 
       if (!qrisBase) {
         if (!active) return;
-        dispatchQris({ type: "FALLBACK", url: fallbackQrisUrl, notice: "QR statis aktif. Isi QRIS base di admin agar nominal otomatis lagi." });
+        dispatchQris({ type: "FALLBACK", url: fallbackQrisUrl });
         return;
       }
 
@@ -314,9 +314,9 @@ export default function Pay() {
         const { dataUrl } = await buildDynamicQrisImage(qrisBase, total);
         if (!active) return;
         dispatchQris({ type: "DYNAMIC", url: dataUrl });
-      } catch (error) {
+      } catch {
         if (!active) return;
-        dispatchQris({ type: "FALLBACK", url: fallbackQrisUrl, notice: error?.message ? `${error.message} Pakai QR statis.` : "QR statis aktif." });
+        dispatchQris({ type: "FALLBACK", url: fallbackQrisUrl });
       }
     }
 
@@ -362,10 +362,14 @@ export default function Pay() {
   const hasEmailInNotes = STRICT_EMAIL_REGEX.test(String(buyerEmail || "").trim());
   const missingBuyerEmailNote = requiresBuyerEmailNote && !hasEmailInNotes;
   const [contactOpen, setContactOpen] = useState(() => !hasValidWhatsApp || missingBuyerEmailNote);
+  const [showSummary, setShowSummary] = useState(false);
   const [notesOpen, setNotesOpen] = useState(() => Boolean(notes));
 
   useEffect(() => {
-    if (!hasValidWhatsApp || missingBuyerEmailNote) setContactOpen(true);
+    if (!hasValidWhatsApp || missingBuyerEmailNote) {
+      setContactOpen(true);
+      setShowSummary(true);
+    }
   }, [hasValidWhatsApp, missingBuyerEmailNote]);
   const requiredEmailProductsText = useMemo(() => {
     const names = Array.from(
@@ -388,13 +392,15 @@ export default function Pay() {
   const canShowQris = !isFreeOrder && items.length > 0;
 
   const isDynamicQris = qris.mode === "dynamic";
+  const summaryItem = items[0];
+  const summaryIcon = summaryItem && resolveItemIconUrl(summaryItem);
   const qrisFootText = !hasValidWhatsApp
-    ? "Masukkan nomor WhatsApp di formulir sebelah untuk konfirmasi pesanan."
+    ? "Masukkan nomor WhatsApp di formulir kontak untuk konfirmasi pesanan."
     : missingBuyerEmailNote
       ? "Lengkapi email aktivasi untuk paket ini."
       : isDynamicQris
-        ? ""
-        : "QR statis aktif. Bayar sesuai total di ringkasan.";
+        ? "Cocokkan nominal sebelum membayar."
+        : "Masukkan nominal ini saat membayar.";
   const qrisLockTitle = !hasValidWhatsApp
     ? "Masukkan WhatsApp"
     : missingBuyerEmailNote
@@ -606,7 +612,6 @@ export default function Pay() {
         icon_url: iconUrl,
       });
       if (loadingId) toast.remove(loadingId);
-      toast.success("ID order berhasil dibuat.");
       trackFunnelEvent("payment_reported", {
         orderCode: generatedCode,
         metadata: { total: canonicalOrder.total, promoCode: canonicalOrder.promoCode || null },
@@ -689,6 +694,7 @@ export default function Pay() {
       : null;
 
   function focusBlockingField() {
+    setShowSummary(true);
     setContactOpen(true);
     if (contactDetailsRef.current) contactDetailsRef.current.open = true;
     if (!hasValidWhatsApp) {
@@ -784,7 +790,7 @@ export default function Pay() {
   }
 
   return (
-    <div className="page pay-shell pay-page">
+    <div className="page pay-shell pay-page" data-summary={showSummary || !buyerReady ? "open" : "closed"}>
       <section className="section reveal pay-shell-hero">
         <div className="container pay-shell-top">
           <div className="pay-shell-copy hero-anim-wrap">
@@ -804,8 +810,21 @@ export default function Pay() {
           <CheckoutSteps current="pay" />
         </div>
 
+        {items.length > 0 && buyerReady && (
+          <div className="container phone-paySummary">
+            {summaryIcon && <img src={summaryIcon} alt="" width="44" height="44" />}
+            <div>
+              <strong>{summaryItem.product_name} · {itemCount > 1 ? `${itemCount} item` : summaryItem.duration_label || summaryItem.variant_name || "1 item"}</strong>
+              <span>{requiresBuyerEmailNote ? buyerEmail : `WhatsApp ${customerWhatsApp}`}</span>
+            </div>
+            <button type="button" aria-expanded={showSummary} aria-controls="order-summary pay-contact"
+              onClick={() => setShowSummary(!showSummary)}>
+              {showSummary ? "Tutup" : "Rincian"}
+            </button>
+          </div>
+        )}
         {items.length > 0 ? (
-          <div className="container pay-order-mobileWrap">
+          <div id="order-summary" className="container pay-order-mobileWrap">
             <details className="card pad pay-card pay-orderMobileCard">
               <summary className="pay-orderHead">
                 <div>
@@ -823,7 +842,7 @@ export default function Pay() {
 
         <div className="container pay-shell-grid">
           <div className="pay-mainStack">
-            <section ref={contactCardRef} className="card pad pay-card pay-contactCard">
+            <section id="pay-contact" ref={contactCardRef} className="card pad pay-card pay-contactCard">
               <details
                 ref={contactDetailsRef}
                 open={contactOpen}
@@ -930,6 +949,7 @@ export default function Pay() {
               <div className="pay-stageHeading">
                 <div className="pay-stageLabel">Total pembayaran</div>
                 <div className="pay-stageTotal">{isFreeOrder ? "Gratis" : formatIDR(total)}</div>
+                {canShowQris && !qris.failed && <div className="phone-qrHint">{qrisFootText}</div>}
               </div>
               <div className="pay-stageGrid">
                 <div className="pay-stageMeta">
@@ -1038,6 +1058,7 @@ export default function Pay() {
                               <Download size={14} aria-hidden="true" />
                               <span>Simpan QRIS ke Galeri</span>
                             </a>
+                            <p className="phone-qrGuide" role="note" aria-label="Panduan bayar dari HP yang sama">Di HP ini, buka aplikasi pembayaran dan pilih QRIS dari galeri.</p>
                             <div className="pay-qrisMobileGuide" role="note" aria-label="Panduan bayar dari HP yang sama">
                               <span className="pay-qrisGuideStep"><strong>1</strong> Unduh QR</span>
                               <span className="pay-qrisGuideSep" aria-hidden="true">→</span>
@@ -1113,12 +1134,13 @@ export default function Pay() {
 
       <OrderSuccessModal
         open={ok}
+        isFree={isFreeOrder}
         orderCode={orderCode}
         statusUrl={statusUrl}
         adminWaUrl={adminWaUrl}
         isAcademicOrder={isAcademicOrder}
         onClose={() => nav(statusUrl)}
-        onCopied={() => toast.success("ID order disalin")}
+        onCopied={() => toast.success("ID pesanan disalin")}
       />
 
       <QRISZoomModal

@@ -95,7 +95,7 @@ export function QRISZoomModal({ open, qrisUrl, onClose }) {
   );
 }
 
-export function OrderSuccessModal({ open, orderCode, statusUrl, adminWaUrl, onClose, onCopied, isAcademicOrder = false }) {
+export function OrderSuccessModal({ open, orderCode, statusUrl, adminWaUrl, onClose, onCopied, isFree = false, isAcademicOrder = false }) {
   const [copied, setCopied] = useState(false);
   const modalRef = useRef(null);
 
@@ -154,8 +154,8 @@ export function OrderSuccessModal({ open, orderCode, statusUrl, adminWaUrl, onCl
               <CheckCircle2 size={22} strokeWidth={2.4} />
             </span>
             <div>
-              <div className="modal-title">Pembayaran terkirim</div>
-              <div className="modal-sub">Estimasi pemeriksaan pembayaran {ORDER_PROCESSING_ESTIMATE} ({SUPPORT_HOURS}).</div>
+              <div className="modal-title">{isFree ? "Pesanan gratis tercatat" : "Pembayaran terkirim"}</div>
+              <div className="modal-sub">Estimasi {isFree ? "proses" : "verifikasi"} {ORDER_PROCESSING_ESTIMATE} ({SUPPORT_HOURS}).</div>
             </div>
           </div>
           <button className="pay-successClose" type="button" onClick={onClose} aria-label="Tutup">
@@ -171,7 +171,7 @@ export function OrderSuccessModal({ open, orderCode, statusUrl, adminWaUrl, onCl
               height={76}
               className="pay-successMascot"
             />
-            <div className="pay-successKicker">ID order kamu</div>
+            <div className="pay-successKicker">ID pesanan</div>
             <div className="pay-successCodeRow">
               <div className="pay-successCode" style={{ whiteSpace: "nowrap" }}>{orderCode}</div>
               <button
@@ -184,12 +184,16 @@ export function OrderSuccessModal({ open, orderCode, statusUrl, adminWaUrl, onCl
                 {copied ? <Check size={16} strokeWidth={2.6} aria-hidden="true" /> : <Copy size={16} strokeWidth={2.2} aria-hidden="true" />}
               </button>
             </div>
-            <p className="pay-successLead">Simpan ID ini buat lacak pesananmu.</p>
+            <p className="pay-successLead">Simpan ID ini untuk melacak pesananmu.</p>
           </div>
 
           <div className="pay-successActions">
+            <Link className="btn btn-wide btn-primary pay-successBtnPrimary" to={statusUrl}>
+              <PackageSearch size={16} strokeWidth={2.2} aria-hidden="true" style={{ flexShrink: 0 }} />
+              <span>Cek Status</span>
+            </Link>
             <a
-              className="btn btn-wide btn-primary pay-successBtnPrimary"
+              className="btn btn-ghost pay-successBtnGhost"
               href={isAcademicOrder ? academicWaUrl : adminWaUrl}
               target="_blank"
               rel="noreferrer"
@@ -197,10 +201,6 @@ export function OrderSuccessModal({ open, orderCode, statusUrl, adminWaUrl, onCl
               <WhatsAppIcon size={18} />
               <span>Hubungi Admin</span>
             </a>
-            <Link className="btn btn-ghost pay-successBtnGhost" to={statusUrl}>
-              <PackageSearch size={16} strokeWidth={2.2} aria-hidden="true" style={{ flexShrink: 0 }} />
-              <span>Cek Status</span>
-            </Link>
           </div>
         </div>
       </div>
