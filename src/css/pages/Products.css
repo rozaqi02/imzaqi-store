@@ -1941,10 +1941,16 @@ html[data-theme="light"] .catalog-sheetFoot {
   transition: none !important;
 }
 
-.catalog-commandSort option,
-.catalog-filterSelect option {
+.catalog-commandSort option {
   color: #0b1020;
   background: #ffffff;
+}
+
+@supports not ((appearance: base-select) and selector(::picker(select))) {
+  .catalog-filterSelect option {
+    color: #0b1020;
+    background: #ffffff;
+  }
 }
 
 @media (min-width: 721px) {

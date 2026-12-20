@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Products from "./Products";
@@ -23,6 +23,41 @@ vi.mock("../context/ToastContext", () => ({
 describe("Products page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("defaults and resets to bestselling products, while honoring an explicit sort", async () => {
+    api.fetchProducts.mockResolvedValue([
+      {
+        id: "alpha", name: "Alpha", slug: "alpha", sort_order: 0,
+        product_variants: [{ id: "v1", price_idr: 10000, stock: 1, sold_count: 2 }],
+      },
+      {
+        id: "zeta", name: "Zeta", slug: "zeta", sort_order: 1,
+        product_variants: [{ id: "v2", price_idr: 10000, stock: 1, sold_count: 30 }],
+      },
+    ]);
+
+    const catalog = (path) => (
+      <MemoryRouter initialEntries={[path]}><Products /></MemoryRouter>
+    );
+    const sortControl = () => screen.getByRole("combobox", { name: "Urutkan produk" });
+    const firstProduct = () => screen.getAllByRole("listitem", { name: /^Buka detail / })[0];
+
+    const initial = render(catalog("/produk"));
+    await screen.findByRole("listitem", { name: "Buka detail Zeta" });
+    expect(sortControl()).toHaveValue("popular");
+    expect(firstProduct()).toHaveAccessibleName("Buka detail Zeta");
+    initial.unmount();
+
+    render(catalog("/produk?sort=name"));
+    await screen.findByRole("listitem", { name: "Buka detail Alpha" });
+    expect(sortControl()).toHaveValue("name");
+    expect(firstProduct()).toHaveAccessibleName("Buka detail Alpha");
+
+    const summary = screen.getByLabelText("Ringkasan filter aktif");
+    fireEvent.click(within(summary).getByRole("button", { name: "Reset", exact: true }));
+    await waitFor(() => expect(firstProduct()).toHaveAccessibleName("Buka detail Zeta"));
+    expect(sortControl()).toHaveValue("popular");
   });
 
   it("separates study tools and utilities and omits restock filters on older schemas", async () => {

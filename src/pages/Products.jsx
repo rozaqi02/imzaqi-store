@@ -57,16 +57,16 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const NEW_PRODUCT_DAYS = 30;
 const RESTOCK_DAYS = 7;
 const SORT_LABELS = {
+  popular: "Paling laris",
+  reco: "Rekomendasi",
   name: "Nama A-Z",
   name_desc: "Nama Z-A",
-  reco: "Rekomendasi",
-  popular: "Paling laris",
   price_asc: "Termurah",
   price_desc: "Termahal",
   stock_desc: "Stok Terbanyak",
 };
 
-const DEFAULT_SORT = "reco";
+const DEFAULT_SORT = "popular";
 /** Initial catalog batch - keeps mobile DOM/paint light; expand via "Muat lagi". */
 const CATALOG_BATCH = 12;
 
@@ -75,7 +75,7 @@ function CatalogSort({ value, onChange, inSheet = false }) {
     <div className={inSheet ? "catalog-sheetSort" : "catalog-contentSortWrap"}>
       {!inSheet && <ListFilter size={15} className="catalog-contentSortIcon" aria-hidden="true" />}
       <select
-        className={inSheet ? "input catalog-filterSelect" : "input catalog-contentSort"}
+        className={`input catalog-sortSelect ${inSheet ? "catalog-filterSelect" : "catalog-contentSort"}`}
         value={value}
         onChange={event => onChange(event.target.value)}
         aria-label={inSheet ? "Urutkan hasil" : "Urutkan produk"}
@@ -366,7 +366,10 @@ export default function Products() {
   const [inStockOnly, setInStockOnly] = useState(() => params.get("ready") === "1");
   const [newOnly, setNewOnly] = useState(() => params.get("new") === "1");
   const [restockOnly, setRestockOnly] = useState(() => params.get("restock") === "1");
-  const [sort, setSort] = useState(() => params.get("sort") || DEFAULT_SORT);
+  const [sort, setSort] = useState(() => {
+    const requestedSort = params.get("sort");
+    return Object.hasOwn(SORT_LABELS, requestedSort) ? requestedSort : DEFAULT_SORT;
+  });
   const [view, setView] = useState(() => params.get("view") || "grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filtersSheetMounted, setFiltersSheetMounted] = useState(false);
