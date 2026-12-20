@@ -534,6 +534,7 @@ const VariantCard = React.memo(({
   if (isPhone) {
     const unit = pricePerMonth || getPricePerDay(variant, effectivePrice);
     const stockText = out ? "Stok habis" : !Number.isFinite(stock) ? "Tersedia" : `${lowStock ? "Sisa" : "Stok"} ${stock}`;
+    const descSummary = String(descriptionBody || "").replace(/\s+/g, " ").trim();
     return (
       <article className={cardProps.className} id={`paket-${variant.id}`} tabIndex={-1}>
         <button type="button" className="phone-pack" aria-pressed={isSelected} onClick={cardProps.onClick}>
@@ -544,6 +545,9 @@ const VariantCard = React.memo(({
             {durationLabel && variant.name && variant.name !== durationLabel ? `${variant.name} · ` : ""}{stockText}
           </span>
           {unit ? <span className="phone-packUnit">{formatIDR(unit)} / {pricePerMonth ? "bulan" : "hari"}</span> : null}
+          {guaranteeLabel ? <span className="phone-packWarranty">{guaranteeLabel}</span> : null}
+          {variant.requires_buyer_email ? <span className="phone-packEmailHint">Perlu email pembeli</span> : null}
+          {descSummary ? <span className="phone-packDesc">{descSummary}</span> : null}
           {flashDiscount > 0 && <span className="phone-deal"><s>{formatIDR(variant.price_idr)}</s> −{flashDiscount}%</span>}
           {soldCount > 0 && <span className="phone-packSales">{soldCount} terjual{isTopSeller && !out ? " · Terlaris" : ""}</span>}
         </button>
@@ -1692,10 +1696,9 @@ export default function ProductDetail() {
                     );
                   })()}
                 </div>
-                {isPhone && activePass && (
+                {isPhone && activePass && needsEmail && (
                   <div className="phone-packDetails">
-                    {needsEmail && <p>Email aktivasi diisi saat checkout.</p>}
-                    <VariantBenefitList key={activePass.id} rawText={activePass.description} />
+                    <p>Email aktivasi diisi saat checkout.</p>
                   </div>
                 )}
                 {isPhone && <div className="phone-productInfo">{productActions}{productInfo}</div>}
