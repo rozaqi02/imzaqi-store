@@ -3,99 +3,68 @@ import { createPortal } from "react-dom";
 import {
   Box,
   ChevronRight,
-  ClipboardList,
   ExternalLink,
-  LayoutDashboard,
   LogOut,
   Menu,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
-  Settings2,
-  Megaphone,
-  Star,
   Sun,
-  Tags,
   Volume2,
   VolumeX,
   X,
-  Zap,
 } from "lucide-react";
 import { useOptionalTheme } from "../../../context/ThemeContext";
+import {
+  ADMIN_NAV_GROUPS,
+  ADMIN_TAB_ICONS,
+  MOBILE_PRIMARY_TAB_IDS,
+} from "../adminTabs";
 
-export const ADMIN_NAV_GROUPS = [
-  {
-    key: "main",
-    label: "Utama",
-    tabIds: ["overview"],
-  },
-  {
-    key: "ops",
-    label: "Operasional",
-    tabIds: ["orders", "products"],
-  },
-  {
-    key: "growth",
-    label: "Promosi & Konten",
-    tabIds: ["promos", "flashsale", "marketing", "testimonials"],
-  },
-  {
-    key: "system",
-    label: "Sistem",
-    tabIds: ["settings"],
-  },
-];
-
-export const MOBILE_PRIMARY_TAB_IDS = ["overview", "orders", "products", "promos"];
-
-const MOBILE_SHORT_LABELS = {
-  overview: "Ringkasan",
-  orders: "Pesanan",
-  products: "Produk",
-  promos: "Promo",
-};
-
-const TAB_HINTS = {
-  overview: "Metrik & antrean",
-  orders: "Daftar & proses pesanan",
-  products: "Katalog, varian & stok",
-  promos: "Kode diskon",
-  flashsale: "Promo waktu terbatas",
-  marketing: "Poster & brosur",
-  testimonials: "Ulasan pelanggan",
-  settings: "Kontak, QRIS & banner",
-};
+export { ADMIN_NAV_GROUPS, MOBILE_PRIMARY_TAB_IDS };
+export const ADMIN_NAV_ICONS_FALLBACK = ADMIN_TAB_ICONS;
 
 function getTabBadge(tabId, ctx) {
   if (tabId === "orders") {
     const count = ctx.newOrderCount > 0 ? ctx.newOrderCount : ctx.liveOrders;
     if (count > 0) {
       return {
-        tone: ctx.newOrderCount > 0 ? "accent" : "neutral",
+        tone: ctx.newOrderCount > 0 ? "accent" : ctx.latePaymentCount > 0 ? "danger" : "warn",
         value: count > 99 ? "99+" : String(count),
-        label: ctx.newOrderCount > 0 ? `${count} pesanan baru` : `${count} perlu diproses`,
+        label:
+          ctx.newOrderCount > 0
+            ? `${count} pesanan baru`
+            : `${count} pesanan perlu diproses`,
       };
     }
   }
   if (tabId === "products" && ctx.stockAlertCount > 0) {
     return {
-      tone: "neutral",
+      tone: ctx.outOfStockCount > 0 ? "danger" : "warn",
       value: ctx.stockAlertCount > 99 ? "99+" : String(ctx.stockAlertCount),
-      label: `${ctx.stockAlertCount} varian stok menipis`,
+      label: `${ctx.stockAlertCount} varian stok kritis`,
     };
   }
   if (tabId === "flashsale" && ctx.flashSaleEndingSoon) {
     return {
-      tone: "accent",
+      tone: "warn",
       value: "!",
       label: "Flash sale hampir berakhir",
+    };
+  }
+  if (tabId === "testimonials" && ctx.pendingTestimonialsCount > 0) {
+    return {
+      tone: "warn",
+      value: ctx.pendingTestimonialsCount > 99 ? "99+" : String(ctx.pendingTestimonialsCount),
+      label: `${ctx.pendingTestimonialsCount} ulasan menunggu moderasi`,
     };
   }
   return null;
 }
 
-function AdminNavItem({ tab, Icon, active, collapsed, onSelect, badge, hint }) {
+function AdminNavItem({ tab, Icon, active, collapsed, onSelect, badge }) {
+  const hint = tab.hint || "";
   return (
     <button
       type="button"
@@ -126,13 +95,16 @@ export function AdminSidebar({
   tabs,
   activeTabId,
   onSelectTab,
-  icons,
+  icons = ADMIN_TAB_ICONS,
   greetingName = "Admin",
   adminEmail = "",
   todayOrders = 0,
   liveOrders = 0,
   newOrderCount = 0,
+  latePaymentCount = 0,
   stockAlertCount = 0,
+  outOfStockCount = 0,
+  pendingTestimonialsCount = 0,
   flashSaleEndingSoon = false,
   onLogout,
   collapsed = false,
@@ -141,7 +113,15 @@ export function AdminSidebar({
   onCloseMobile,
 }) {
   const tabsById = useMemo(() => Object.fromEntries(tabs.map((t) => [t.id, t])), [tabs]);
-  const alertCtx = { newOrderCount, liveOrders, stockAlertCount, flashSaleEndingSoon };
+  const alertCtx = {
+    newOrderCount,
+    liveOrders,
+    latePaymentCount,
+    stockAlertCount,
+    outOfStockCount,
+    pendingTestimonialsCount,
+    flashSaleEndingSoon,
+  };
   const avatarInitial = String(greetingName || "A").trim().slice(0, 1).toUpperCase() || "A";
 
   useEffect(() => {
@@ -217,18 +197,28 @@ export function AdminSidebar({
 
         {!collapsed ? (
           <div className="adm-sidebarStats" aria-label="Status operasional singkat">
-            <div className="adm-statPill">
+            <button
+              type="button"
+              className="adm-statPill adm-statPill--btn"
+              onClick={() => handleNavClick("orders")}
+              title="Buka pesanan perlu aksi"
+            >
               <span>Perlu Aksi</span>
               <strong>{liveOrders}</strong>
-            </div>
-            <div className="adm-statPill">
-              <span>Order Hari Ini</span>
+            </button>
+            <button
+              type="button"
+              className="adm-statPill adm-statPill--btn"
+              onClick={() => handleNavClick("overview")}
+              title="Lihat ringkasan hari ini"
+            >
+              <span>Hari Ini</span>
               <strong>{todayOrders}</strong>
-            </div>
+            </button>
           </div>
         ) : null}
 
-        <nav className="adm-sidebarNav">
+        <nav className="adm-sidebarNav" aria-label="Menu utama admin">
           {ADMIN_NAV_GROUPS.map((group) => (
             <div key={group.key} className="adm-navGroup">
               {!collapsed ? (
@@ -240,7 +230,7 @@ export function AdminSidebar({
                 {group.tabIds.map((id) => {
                   const tab = tabsById[id];
                   if (!tab) return null;
-                  const Icon = icons[id] || Box;
+                  const Icon = icons[id] || ADMIN_TAB_ICONS[id] || Box;
                   return (
                     <AdminNavItem
                       key={id}
@@ -250,7 +240,6 @@ export function AdminSidebar({
                       collapsed={collapsed}
                       onSelect={handleNavClick}
                       badge={getTabBadge(id, alertCtx)}
-                      hint={TAB_HINTS[id] || tab.hint}
                     />
                   );
                 })}
@@ -307,8 +296,6 @@ export function AdminTopbar({
   soundEnabled = true,
   onToggleSound,
   onRefresh,
-  collapsed = false,
-  onToggleCollapse,
   onOpenMobileMenu,
 }) {
   const themeCtx = useOptionalTheme();
@@ -317,32 +304,22 @@ export function AdminTopbar({
   return (
     <header className="adm-topbar" aria-label="Header panel admin">
       <div className="adm-topbarLeft">
-        <button
-          type="button"
-          className="adm-topbarIconBtn adm-mobileMenuBtn"
-          onClick={onOpenMobileMenu}
-          aria-label="Buka menu navigasi"
-        >
-          <Menu size={18} aria-hidden="true" />
-        </button>
-
-        {onToggleCollapse ? (
+        {onOpenMobileMenu ? (
           <button
             type="button"
-            className="adm-topbarIconBtn adm-desktopMenuBtn"
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"}
-            title={collapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"}
+            className="adm-topbarIconBtn adm-mobileMenuBtn"
+            onClick={onOpenMobileMenu}
+            aria-label="Buka menu navigasi"
           >
-            {collapsed ? <PanelLeftOpen size={17} aria-hidden="true" /> : <PanelLeftClose size={17} aria-hidden="true" />}
+            <Menu size={18} aria-hidden="true" />
           </button>
         ) : null}
 
         <div className="adm-topbarTitleGroup">
           <div className="adm-breadcrumb" aria-label="Breadcrumb">
-            <span>Admin</span>
-            <ChevronRight size={13} aria-hidden="true" />
-            <strong>{activeTab?.label || "Ringkasan"}</strong>
+            <span className="adm-breadcrumbRoot">Admin</span>
+            <ChevronRight size={13} className="adm-breadcrumbSep" aria-hidden="true" />
+            <h1 className="adm-pageTitle">{activeTab?.label || "Ringkasan"}</h1>
           </div>
           {activeTab?.hint ? <span className="adm-topbarSub">{activeTab.hint}</span> : null}
         </div>
@@ -362,7 +339,7 @@ export function AdminTopbar({
           onClick={onRefresh}
           disabled={loading}
           aria-label="Sinkronisasi data"
-          title="Muat ulang semua data"
+          title="Muat ulang data"
         >
           <RefreshCw size={15} className={loading ? "adm-spin" : ""} aria-hidden="true" />
           <span className="adm-topbarBtnLabel">Sinkron</span>
@@ -391,17 +368,6 @@ export function AdminTopbar({
             {isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
           </button>
         ) : null}
-
-        <a
-          className="adm-topbarBtn adm-topbarStoreLink"
-          href="/"
-          target="_blank"
-          rel="noreferrer"
-          title="Buka storefront di tab baru"
-        >
-          <span>Toko</span>
-          <ExternalLink size={14} aria-hidden="true" />
-        </a>
       </div>
     </header>
   );
@@ -411,26 +377,46 @@ export function AdminMobileNav({
   tabs,
   activeTabId,
   onSelectTab,
-  icons,
+  icons = ADMIN_TAB_ICONS,
   liveOrders = 0,
   newOrderCount = 0,
+  latePaymentCount = 0,
   stockAlertCount = 0,
+  outOfStockCount = 0,
+  pendingTestimonialsCount = 0,
   flashSaleEndingSoon = false,
   onOpenDrawer,
 }) {
   const tabsById = useMemo(() => Object.fromEntries(tabs.map((t) => [t.id, t])), [tabs]);
-  const alertCtx = { newOrderCount, liveOrders, stockAlertCount, flashSaleEndingSoon };
+  const alertCtx = {
+    newOrderCount,
+    liveOrders,
+    latePaymentCount,
+    stockAlertCount,
+    outOfStockCount,
+    pendingTestimonialsCount,
+    flashSaleEndingSoon,
+  };
   const primaryTabs = MOBILE_PRIMARY_TAB_IDS.map((id) => tabsById[id]).filter(Boolean);
   const hasSecondaryActive = !MOBILE_PRIMARY_TAB_IDS.includes(activeTabId);
+  const secondaryBadge =
+    pendingTestimonialsCount > 0
+      ? {
+          tone: "warn",
+          value: pendingTestimonialsCount > 99 ? "99+" : String(pendingTestimonialsCount),
+        }
+      : flashSaleEndingSoon
+        ? { tone: "warn", value: "!" }
+        : null;
 
   if (typeof document === "undefined") return null;
 
   return createPortal(
     <nav className="adm-dock" aria-label="Navigasi cepat mobile">
       {primaryTabs.map((tab) => {
-        const Icon = icons[tab.id] || Box;
+        const Icon = icons[tab.id] || ADMIN_TAB_ICONS[tab.id] || Box;
         const badge = getTabBadge(tab.id, alertCtx);
-        const label = MOBILE_SHORT_LABELS[tab.id] || tab.label;
+        const label = tab.shortLabel || tab.label;
         return (
           <button
             key={tab.id}
@@ -455,7 +441,11 @@ export function AdminMobileNav({
       >
         <span className="adm-dockIcon">
           <Menu size={19} strokeWidth={2} />
-          {flashSaleEndingSoon ? <span className="adm-navDot adm-navDot--urgent">!</span> : null}
+          {secondaryBadge ? (
+            <span className={`adm-navDot adm-navDot--${secondaryBadge.tone}`}>
+              {secondaryBadge.value}
+            </span>
+          ) : null}
         </span>
         <span className="adm-dockLabel">Menu</span>
       </button>
@@ -463,14 +453,3 @@ export function AdminMobileNav({
     document.body
   );
 }
-
-export const ADMIN_NAV_ICONS_FALLBACK = {
-  overview: LayoutDashboard,
-  orders: ClipboardList,
-  products: Box,
-  promos: Tags,
-  flashsale: Zap,
-  marketing: Megaphone,
-  testimonials: Star,
-  settings: Settings2,
-};

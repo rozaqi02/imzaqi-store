@@ -47,10 +47,36 @@ export const ORDER_STATUS_CSV_LABELS = {
   expired: "Kedaluwarsa",
 };
 
+export const CANONICAL_ORDER_STATUS_VALUES = [
+  "pending",
+  "paid_reported",
+  "processing",
+  "done",
+  "cancelled",
+];
+
 export const ORDER_STATUS_OPTIONS = ORDER_STATUS_VALUES.map((value) => ({
   value,
   label: ORDER_STATUS_LABELS[value],
 }));
+
+export const CANONICAL_ORDER_STATUS_OPTIONS = CANONICAL_ORDER_STATUS_VALUES.map((value) => ({
+  value,
+  label: ORDER_STATUS_LABELS[value],
+}));
+
+/**
+ * Returns the 5 active canonical statuses for admin dropdowns.
+ * Appends a legacy status only if the existing order currently holds it.
+ */
+export function getOrderStatusOptionsFor(currentStatus) {
+  const cur = String(currentStatus || "pending");
+  if (CANONICAL_ORDER_STATUS_VALUES.includes(cur)) {
+    return CANONICAL_ORDER_STATUS_OPTIONS;
+  }
+  const legacyOpt = ORDER_STATUS_OPTIONS.find((o) => o.value === cur);
+  return legacyOpt ? [legacyOpt, ...CANONICAL_ORDER_STATUS_OPTIONS] : CANONICAL_ORDER_STATUS_OPTIONS;
+}
 
 export const LIVE_ORDER_STATUSES = new Set(["pending", "pending_payment", "paid_reported", "processing"]);
 

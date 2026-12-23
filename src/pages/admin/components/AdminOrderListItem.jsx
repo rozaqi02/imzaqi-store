@@ -1,6 +1,7 @@
-import React, { useState, useRef, useEffect } from "react";
-import { MessageSquare, ChevronDown } from "lucide-react";
-import { ORDER_STATUS_OPTIONS } from "../../../lib/orderStatus";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
+import { AlertTriangle, ChevronDown, Mail, MessageSquare, Tag } from "lucide-react";
+import { getOrderStatusOptionsFor } from "../../../lib/orderStatus";
 import { formatIDR } from "../../../lib/format";
 import {
   StatusBadge,
@@ -12,24 +13,62 @@ import {
 
 function AdminWhatsAppQuickAction({ order }) {
   const [open, setOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState(null);
+  const wrapRef = useRef(null);
   const menuRef = useRef(null);
 
+  const updateMenuPosition = useCallback(() => {
+    const el = wrapRef.current;
+    if (!el || typeof window === "undefined") return;
+    const rect = el.getBoundingClientRect();
+    const menuWidth = 248;
+    const estimatedHeight = 310;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUpward = spaceBelow < estimatedHeight && rect.top > estimatedHeight;
+    const left = Math.max(10, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 10));
+    setMenuPos({
+      left,
+      top: openUpward ? Math.max(10, rect.top - estimatedHeight - 6) : rect.bottom + 6,
+      openUpward,
+    });
+  }, []);
+
   useEffect(() => {
-    if (!open) return;
-    function handleClickOutside(e) {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setOpen(false);
+    if (!open) return undefined;
+    updateMenuPosition();
+
+    function handlePointerDown(e) {
+      if (
+        wrapRef.current?.contains(e.target) ||
+        menuRef.current?.contains(e.target)
+      ) {
+        return;
       }
+      setOpen(false);
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [open]);
+    function handleKeyDown(e) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    function handleViewportChange() {
+      setOpen(false);
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", handleViewportChange, true);
+    window.addEventListener("resize", handleViewportChange);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", handleViewportChange, true);
+      window.removeEventListener("resize", handleViewportChange);
+    };
+  }, [open, updateMenuPosition]);
 
   if (!order.customer_whatsapp) return null;
 
-  // Smart primary action based on current status
   const primaryType = (() => {
-    if (order.status === "pending") return "payment_reminder";
+    if (order.status === "pending" || order.status === "pending_payment") return "payment_reminder";
     if (order.status === "paid_reported" || order.status === "processing") return "processing";
     if (order.status === "done") return "credentials";
     return "chat";
@@ -38,16 +77,15 @@ function AdminWhatsAppQuickAction({ order }) {
   const primaryLink = buildWhatsAppActionLink(order, primaryType);
 
   return (
-    <div className="admin-waActionWrap" ref={menuRef} style={{ position: "relative", display: "inline-flex", verticalAlign: "middle" }}>
+    <div className="admin-waActionWrap" ref={wrapRef}>
       <a
         className="btn btn-ghost btn-sm admin-waActionBtn"
         href={primaryLink}
         target="_blank"
         rel="noreferrer"
         title="Buka template WhatsApp cepat sesuai status"
-        style={{ display: "inline-flex", alignItems: "center", gap: 4, paddingRight: 6 }}
       >
-        <MessageSquare size={13} />
+        <MessageSquare size={14} aria-hidden="true" />
         <span>WA</span>
       </a>
       <button
@@ -55,77 +93,47 @@ function AdminWhatsAppQuickAction({ order }) {
         className="btn btn-ghost btn-sm admin-waActionToggle"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
+        aria-haspopup="menu"
         aria-label="Pilih template WhatsApp"
         title="Pilih template pesan WhatsApp"
-        style={{ padding: "0 4px", minWidth: 20, borderLeft: "1px solid var(--line, rgba(255, 255, 255, 0.1))" }}
       >
-        <ChevronDown size={11} />
+        <ChevronDown size={13} aria-hidden="true" />
       </button>
 
-      {open ? (
-        <div
-          className="admin-waActionMenu"
-          role="menu"
-          style={{
-            position: "absolute",
-            top: "calc(100% + 4px)",
-            right: 0,
-            zIndex: 150,
-            minWidth: 230,
-            background: "var(--card-bg, #1a2230)",
-            border: "1px solid var(--line, rgba(255, 255, 255, 0.14))",
-            borderRadius: 14,
-            boxShadow: "0 14px 36px rgba(0, 0, 0, 0.45)",
-            padding: 6,
-            display: "flex",
-            flexDirection: "column",
-            gap: 2,
-          }}
-        >
-          <div
-            style={{
-              padding: "4px 8px 6px",
-              fontSize: 10,
-              fontWeight: 700,
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
-              color: "var(--muted, #8ea3bf)",
-              borderBottom: "1px solid var(--line, rgba(255, 255, 255, 0.08))",
-              marginBottom: 4,
-            }}
-          >
-            Aksi Cepat Pesan WA
-          </div>
-          {WHATSAPP_ACTION_TEMPLATES.map((tpl) => {
-            const link = buildWhatsAppActionLink(order, tpl.id);
-            return (
-              <a
-                key={tpl.id}
-                href={link}
-                target="_blank"
-                rel="noreferrer"
-                role="menuitem"
-                onClick={() => setOpen(false)}
-                className="admin-waMenuItem"
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "flex-start",
-                  padding: "6px 8px",
-                  borderRadius: 10,
-                  textDecoration: "none",
-                  color: "var(--text, #fff)",
-                  fontSize: 12,
-                  lineHeight: 1.25,
-                }}
-              >
-                <strong style={{ fontSize: 12 }}>{tpl.label}</strong>
-                <span style={{ fontSize: 10, color: "var(--muted, #8ea3bf)", marginTop: 2 }}>{tpl.desc}</span>
-              </a>
-            );
-          })}
-        </div>
-      ) : null}
+      {open && menuPos && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              ref={menuRef}
+              className="admin-waActionMenu"
+              role="menu"
+              style={{
+                position: "fixed",
+                top: menuPos.top,
+                left: menuPos.left,
+              }}
+            >
+              <div className="admin-waActionMenuHead">Aksi Cepat Pesan WA</div>
+              {WHATSAPP_ACTION_TEMPLATES.map((tpl) => {
+                const link = buildWhatsAppActionLink(order, tpl.id);
+                return (
+                  <a
+                    key={tpl.id}
+                    href={link}
+                    target="_blank"
+                    rel="noreferrer"
+                    role="menuitem"
+                    onClick={() => setOpen(false)}
+                    className="admin-waMenuItem"
+                  >
+                    <strong>{tpl.label}</strong>
+                    <span>{tpl.desc}</span>
+                  </a>
+                );
+              })}
+            </div>,
+            document.body
+          )
+        : null}
     </div>
   );
 }
@@ -142,6 +150,7 @@ function AdminOrderListItem({
   onCopyStatusLink,
 }) {
   const itemCount = getOrderItemCount(order);
+  const statusOptions = getOrderStatusOptionsFor(order.status);
 
   const buyerEmail =
     order.buyer_email ||
@@ -157,7 +166,7 @@ function AdminOrderListItem({
           type="checkbox"
           className="admin-orderCheck"
           checked={isSelected}
-          aria-label={`Pilih order ${order.order_code || order.id}`}
+          aria-label={`Pilih pesanan ${order.order_code || order.id}`}
           onChange={(e) => onToggleSelect(order.id, e.target.checked)}
         />
       </label>
@@ -166,15 +175,35 @@ function AdminOrderListItem({
         <div className="admin-orderListTop">
           <div className="admin-order-code">{order.order_code || order.id}</div>
           <StatusBadge status={order.status} />
+          {order.late_payment_report ? (
+            <span className="admin-riskBadge admin-riskBadge--danger" title="Pembeli lapor bayar melewati batas reservasi">
+              <AlertTriangle size={11} aria-hidden="true" />
+              Telat bayar
+            </span>
+          ) : null}
         </div>
         <div className="admin-order-sub">
-          {formatAdminDate(order.created_at)} · {itemCount} item
-          {order.customer_whatsapp ? ` · ${order.customer_whatsapp}` : ""}
-          {buyerEmail ? ` · ✉️ ${buyerEmail}` : ""}
+          <span>{formatAdminDate(order.created_at)}</span>
+          <span>· {itemCount} item</span>
+          {order.customer_whatsapp ? <span>· {order.customer_whatsapp}</span> : null}
+          {buyerEmail ? (
+            <span className="admin-orderSubEmail">
+              <Mail size={11} aria-hidden="true" />
+              {buyerEmail}
+            </span>
+          ) : null}
         </div>
         <div className="admin-orderListBottom">
           <strong className="admin-orderTotal">{formatIDR(order.total_idr)}</strong>
-          {order.promo_code ? <span className="admin-orderTag">{order.promo_code}</span> : null}
+          {order.promo_code ? (
+            <span className="admin-orderTag">
+              <Tag size={10} aria-hidden="true" />
+              {order.promo_code}
+            </span>
+          ) : null}
+          {order.referral_code ? (
+            <span className="admin-orderTag admin-orderTag--muted">Ref: {order.referral_code}</span>
+          ) : null}
         </div>
       </div>
 
@@ -182,10 +211,10 @@ function AdminOrderListItem({
         <select
           className="input admin-select admin-orderInlineSelect"
           value={String(order.status || "pending")}
-          aria-label={`Ubah status order ${order.order_code || order.id}`}
+          aria-label={`Ubah status pesanan ${order.order_code || order.id}`}
           onChange={(e) => onStatusChange(order.id, e.target.value, order.status)}
         >
-          {ORDER_STATUS_OPTIONS.map((option) => (
+          {statusOptions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>

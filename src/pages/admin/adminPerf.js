@@ -11,24 +11,34 @@ export const ORDERS_PAGE_SIZE = 40;
 /** Supabase/PostgREST max single range batch size for full unlimited search pagination. */
 export const ORDER_SEARCH_BATCH_SIZE = 1000;
 
-/** Stok tipis = hampir habis, tapi masih ada (bukan 0 / abis). Ambang: 0 < stock < 2 → hanya 1. */
-export const STOCK_THIN_BELOW = 2;
+/** Ambang stok menipis (selaras dengan storeInsights.js: 1–3 = tipis, 0 = habis). */
+export const STOCK_LOW_MAX = 3;
 
-export function isThinStock(stock) {
-  const n = Number(stock || 0);
-  // Kosong (0) bukan "tipis" - itu abis; tipis = sisa 1
-  return n > 0 && n < STOCK_THIN_BELOW;
+export function isOutOfStock(stock) {
+  if (stock == null || stock === "") return false;
+  const n = Number(stock);
+  return Number.isFinite(n) && n <= 0;
 }
 
-/** List row: includes notes/items for instant search; skips heavy proof/verification blobs. */
+export function isThinStock(stock) {
+  if (stock == null || stock === "") return false;
+  const n = Number(stock);
+  return Number.isFinite(n) && n > 0 && n <= STOCK_LOW_MAX;
+}
+
+export function isCriticalStock(stock) {
+  return isOutOfStock(stock) || isThinStock(stock);
+}
+
+/** List row: includes notes/items + operational risk signals (late payment, referral). */
 export const ORDER_SELECT_LIST =
-  "id,order_code,created_at,status,items,subtotal_idr,discount_percent,total_idr,promo_code,customer_whatsapp,notes,admin_note,buyer_email";
+  "id,order_code,created_at,status,items,subtotal_idr,discount_percent,total_idr,promo_code,customer_whatsapp,notes,admin_note,buyer_email,late_payment_report,verification_status,reservation_expires_at,payment_reported_at,referral_code";
 
-/** Full row for detail drawer / notes / proof. */
+/** Full row for detail drawer / notes / proof / verification metadata. */
 export const ORDER_SELECT_DETAIL =
-  "id,order_code,created_at,status,items,subtotal_idr,discount_percent,total_idr,promo_code,payment_proof_url,customer_whatsapp,notes,admin_note,buyer_email";
+  "id,order_code,created_at,status,items,subtotal_idr,discount_percent,total_idr,promo_code,payment_proof_url,payment_reference,customer_whatsapp,notes,admin_note,buyer_email,late_payment_report,verification_status,reservation_expires_at,payment_reported_at,referral_code";
 
-/** Fallback when notes/admin_note columns missing. */
+/** Fallback when newer columns are missing on older DBs. */
 export const ORDER_SELECT_LIST_FALLBACK =
   "id,order_code,created_at,status,items,subtotal_idr,discount_percent,total_idr,promo_code,customer_whatsapp,buyer_email";
 

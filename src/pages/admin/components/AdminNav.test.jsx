@@ -81,8 +81,10 @@ describe("AdminNav (Laravel/CI Shell)", () => {
     expect(onLogout).toHaveBeenCalledTimes(1);
   });
 
-  it("renders persistent topbar with breadcrumb, refresh, sound toggle, and theme switcher", () => {
-    localStorage.clear();
+  it("renders persistent topbar with h1 heading, breadcrumb, refresh, sound toggle, and theme switcher", () => {
+    try {
+      window.localStorage?.removeItem?.("imzaqi_theme");
+    } catch {}
     window.matchMedia = vi.fn().mockReturnValue({ matches: true });
     const onRefresh = vi.fn();
     const onToggleSound = vi.fn();
@@ -103,7 +105,7 @@ describe("AdminNav (Laravel/CI Shell)", () => {
     );
 
     expect(screen.getByText("Admin")).toBeTruthy();
-    expect(screen.getByText("Pesanan")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Pesanan" })).toBeTruthy();
     expect(screen.getByText("Sinkron 21.50")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Sinkronisasi data" }));

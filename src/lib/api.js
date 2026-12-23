@@ -102,7 +102,7 @@ export function invalidateProductCaches() {
   } catch {}
 }
 
-function buildProductsSelect({ includeCategory = true, includeTimestamps = true, includeRestock = false } = {}) {
+function buildProductsSelect({ includeCategory = true, includeTimestamps = true, includeRestock = false, includeDurationDays = false } = {}) {
   const productFields = [
     "id",
     "slug",
@@ -131,6 +131,7 @@ function buildProductsSelect({ includeCategory = true, includeTimestamps = true,
     "stock",
     "sold_count",
     "requires_buyer_email",
+    includeDurationDays ? "duration_days" : null,
     includeRestock ? "restocked_at" : null,
     includeTimestamps ? "created_at" : null,
     includeTimestamps ? "updated_at" : null,
@@ -189,6 +190,7 @@ export async function fetchProducts({ includeInactive = false, useCache = !inclu
 
   const request = (async () => {
     const attempts = [
+      { includeCategory: true, includeTimestamps: true, includeRestock: true, includeDurationDays: true },
       { includeCategory: true, includeTimestamps: true, includeRestock: true },
       { includeCategory: true, includeTimestamps: true },
       { includeCategory: false, includeTimestamps: true, includeRestock: true },
@@ -220,6 +222,8 @@ export async function fetchProducts({ includeInactive = false, useCache = !inclu
         message.includes("does not exist") ||
         message.includes("could not find") ||
         message.includes("unknown column") ||
+        message.includes("duration_days") ||
+        message.includes("restocked_at") ||
         message.includes("category") ||
         message.includes("created_at") ||
         message.includes("updated_at");
@@ -699,4 +703,287 @@ export async function deleteFlashSale(id) {
 
   if (error) throw error;
   clearPublicCache("flash-sales:active");
+}
+
+// ============================================================================
+// Admin Business Intelligence & Operations APIs (Migrations 0008 & 0014)
+// ============================================================================
+
+/** Profit & HPP summary per day from get_profit_summary(p_days). */
+export async function fetchProfitSummary({ days = 7 } = {}) {
+  try {
+    const { data, error } = await supabase.rpc("get_profit_summary", { p_days: days });
+    if (error) throw error;
+    return (data || []).map((row) => ({
+      date: row.stat_date,
+      doneOrders: Number(row.done_orders || 0),
+      revenueIdr: Number(row.revenue_idr || 0),
+      costIdr: Number(row.cost_idr || 0),
+      profitIdr: Number(row.profit_idr || 0),
+    }));
+  } catch {
+    return null;
+  }
+}
+
+/** Expiring subscriptions (H-N renewal queue) from get_expiring_subscriptions. */
+export async function fetchExpiringSubscriptions({ withinDays = 3 } = {}) {
+  try {
+    const { data, error } = await supabase.rpc("get_expiring_subscriptions", {
+      p_within_days: withinDays,
+    });
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Mark an order_item as renewal-reminded. */
+export async function markRenewalReminded(orderItemId) {
+  if (!orderItemId) return null;
+  try {
+    const { data, error } = await supabase.rpc("mark_renewal_reminded", {
+      p_order_item_id: orderItemId,
+    });
+    if (!error) return data || new Date().toISOString();
+  } catch {}
+  const nowIso = new Date().toISOString();
+  const { error } = await supabase
+    .from("order_items")
+    .update({ renewal_reminded_at: nowIso })
+    .eq("id", orderItemId);
+  if (error) throw error;
+  return nowIso;
+}
+
+/** Fetch variant HPP/costs map { [variantId]: costIdr }. */
+export async function fetchVariantCosts() {
+  try {
+    const { data, error } = await supabase
+      .from("variant_costs")
+      .select("variant_id,cost_idr");
+    if (error) throw error;
+    const map = {};
+    (data || []).forEach((row) => {
+      if (row?.variant_id) map[row.variant_id] = Number(row.cost_idr || 0);
+    });
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+/** Save or update variant HPP/cost in variant_costs table. */
+export async function upsertVariantCost(variantId, costIdr) {
+  if (!variantId) return;
+  const cleanCost = Math.max(0, Math.floor(Number(costIdr || 0)));
+  const { error } = await supabase
+    .from("variant_costs")
+    .upsert(
+      { variant_id: variantId, cost_idr: cleanCost, updated_at: new Date().toISOString() },
+      { onConflict: "variant_id" }
+    );
+  if (error) throw error;
+}
+
+/** Recent admin audit logs from admin_audit_logs table. */
+export async function fetchAdminAuditLogs({ limit = 40 } = {}) {
+  try {
+    const { data, error } = await supabase
+      .from("admin_audit_logs")
+      .select("id,admin_user_id,action,table_name,record_id,old_data,new_data,created_at")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Single-call admin order counts (tries RPC get_admin_order_counts from 0014;
+ * gracefully falls back to parallel head count queries on older DBs).
+ */
+export async function fetchAdminOrderCounts(fallbackStatuses = []) {
+  try {
+    const { data, error } = await supabase.rpc("get_admin_order_counts");
+    if (!error && data && typeof data === "object") {
+      return {
+        total: Number(data.total || 0),
+        live: Number(data.live || 0),
+        done: Number(data.done || 0),
+        cancelled: Number(data.cancelled || 0),
+        paidReported: Number(data.paid_reported || 0),
+        latePayment: Number(data.late_payment || 0),
+        byStatus: data.by_status || {},
+        loaded: true,
+      };
+    }
+  } catch {}
+
+  const statuses = fallbackStatuses.length
+    ? fallbackStatuses
+    : ["pending", "pending_payment", "paid_reported", "processing", "done", "cancelled", "expired"];
+
+  const [pairs, lateRes] = await Promise.all([
+    Promise.all(
+      statuses.map(async (status) => {
+        const { count, error } = await supabase
+          .from("orders")
+          .select("id", { count: "exact", head: true })
+          .eq("status", status);
+        if (error) throw error;
+        return [status, Number(count || 0)];
+      })
+    ),
+    supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("late_payment_report", true)
+      .in("status", ["pending", "pending_payment", "paid_reported", "processing"])
+      .then((res) => (res.error ? 0 : Number(res.count || 0)))
+      .catch(() => 0),
+  ]);
+
+  const byStatus = Object.fromEntries(pairs);
+  const total = pairs.reduce((sum, [, n]) => sum + n, 0);
+  const live =
+    Number(byStatus.pending || 0) +
+    Number(byStatus.pending_payment || 0) +
+    Number(byStatus.paid_reported || 0) +
+    Number(byStatus.processing || 0);
+
+  return {
+    total,
+    live,
+    done: Number(byStatus.done || 0),
+    cancelled: Number(byStatus.cancelled || 0) + Number(byStatus.expired || 0),
+    paidReported: Number(byStatus.paid_reported || 0),
+    latePayment: Number(lateRes || 0),
+    byStatus,
+    loaded: true,
+  };
+}
+
+/**
+ * Time-windowed Top Products, Categories & Promo Usage from order_items + orders.
+ * Uses RPC get_admin_catalog_sales when available; falls back to direct query.
+ */
+export async function fetchAdminCatalogSales({ days = 7 } = {}) {
+  try {
+    const { data, error } = await supabase.rpc("get_admin_catalog_sales", { p_days: days });
+    if (!error && data && typeof data === "object") {
+      return {
+        days: Number(data.days || days),
+        topProducts: Array.isArray(data.top_products) ? data.top_products : [],
+        categories: Array.isArray(data.categories) ? data.categories : [],
+        promoUsage: Array.isArray(data.promo_usage) ? data.promo_usage : [],
+        source: "rpc",
+      };
+    }
+  } catch {}
+
+  try {
+    const startIso = new Date(Date.now() - days * 86400 * 1000).toISOString();
+    const { data: doneOrders, error } = await supabase
+      .from("orders")
+      .select("id,total_idr,promo_code,created_at,order_items(product_id,product_name,price_idr,qty,unit_cost_idr)")
+      .eq("status", "done")
+      .gte("created_at", startIso)
+      .limit(1000);
+    if (error) throw error;
+
+    const prodMap = new Map();
+    const promoMap = new Map();
+    for (const order of doneOrders || []) {
+      if (order.promo_code) {
+        const code = String(order.promo_code).trim().toUpperCase();
+        const entry = promoMap.get(code) || { code, orders: 0, revenue: 0 };
+        entry.orders += 1;
+        entry.revenue += Number(order.total_idr || 0);
+        promoMap.set(code, entry);
+      }
+      for (const it of order.order_items || []) {
+        const name = String(it.product_name || "Produk").trim();
+        const qty = Number(it.qty || 1);
+        const rev = Number(it.price_idr || 0) * qty;
+        const cost = Number(it.unit_cost_idr || 0) * qty;
+        const entry = prodMap.get(name) || {
+          name,
+          product_id: it.product_id || null,
+          quantity: 0,
+          revenue: 0,
+          profit: 0,
+        };
+        entry.quantity += qty;
+        entry.revenue += rev;
+        entry.profit += rev - cost;
+        prodMap.set(name, entry);
+      }
+    }
+
+    return {
+      days,
+      topProducts: Array.from(prodMap.values())
+        .sort((a, b) => b.revenue - a.revenue || b.quantity - a.quantity)
+        .slice(0, 6),
+      categories: [],
+      promoUsage: Array.from(promoMap.values())
+        .sort((a, b) => b.orders - a.orders || b.revenue - a.revenue)
+        .slice(0, 6),
+      source: "direct",
+    };
+  } catch {
+    return { days, topProducts: [], categories: [], promoUsage: [], source: "empty" };
+  }
+}
+
+/** High-intent funnel signals: restock_request & payment_failed counts. */
+export async function fetchFunnelSignals({ days = 7 } = {}) {
+  try {
+    const { data, error } = await supabase.rpc("get_admin_funnel_signals", { p_days: days });
+    if (!error && data && typeof data === "object") {
+      return {
+        days: Number(data.days || days),
+        paymentFailed: Number(data.payment_failed || 0),
+        restockTotal: Number(data.restock_total || 0),
+        restockByVariant: Array.isArray(data.restock_by_variant) ? data.restock_by_variant : [],
+      };
+    }
+  } catch {}
+
+  try {
+    const startIso = new Date(Date.now() - days * 86400 * 1000).toISOString();
+    const { data, error } = await supabase
+      .from("funnel_events")
+      .select("event_name,product_id,variant_id")
+      .in("event_name", ["restock_request", "payment_failed"])
+      .gte("created_at", startIso)
+      .limit(500);
+    if (error) throw error;
+
+    let paymentFailed = 0;
+    let restockTotal = 0;
+    const byVar = new Map();
+    for (const ev of data || []) {
+      if (ev.event_name === "payment_failed") paymentFailed += 1;
+      if (ev.event_name === "restock_request") {
+        restockTotal += 1;
+        const key = `${ev.variant_id || ""}:${ev.product_id || ""}`;
+        const prev = byVar.get(key) || { variant_id: ev.variant_id, product_id: ev.product_id, requests: 0 };
+        prev.requests += 1;
+        byVar.set(key, prev);
+      }
+    }
+    return {
+      days,
+      paymentFailed,
+      restockTotal,
+      restockByVariant: Array.from(byVar.values()).sort((a, b) => b.requests - a.requests).slice(0, 10),
+    };
+  } catch {
+    return { days, paymentFailed: 0, restockTotal: 0, restockByVariant: [] };
+  }
 }

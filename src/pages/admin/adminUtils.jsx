@@ -131,11 +131,12 @@ export function buildWhatsAppLink(number) {
 }
 
 export const WHATSAPP_ACTION_TEMPLATES = [
-  { id: "credentials", label: "🔑 Kirim Akun Ready", desc: "Kirim detail akun & status ke buyer" },
-  { id: "processing", label: "⚡ Sedang Diproses", desc: "Konfirmasi pembayaran diterima" },
-  { id: "payment_reminder", label: "💰 Tagihan Pembayaran", desc: "Follow up order yang belum dibayar" },
-  { id: "review_request", label: "⭐ Minta Review / Rating", desc: "Ajak buyer beri ulasan di status" },
-  { id: "chat", label: "💬 Chat Langsung", desc: "Chat WhatsApp umum dengan ID order" },
+  { id: "credentials", label: "Kirim Akun Ready", desc: "Kirim detail akun & status ke pembeli" },
+  { id: "processing", label: "Sedang Diproses", desc: "Konfirmasi pembayaran diterima" },
+  { id: "payment_reminder", label: "Tagihan Pembayaran", desc: "Follow up pesanan belum dibayar" },
+  { id: "review_request", label: "Minta Ulasan / Rating", desc: "Ajak pembeli beri rating di halaman status" },
+  { id: "warranty", label: "Respon Garansi", desc: "Kirim solusi kendala atau akun pengganti" },
+  { id: "chat", label: "Chat Langsung", desc: "Chat WhatsApp umum dengan ID pesanan" },
 ];
 
 export function buildWhatsAppMessage({ order, type = "chat", customNote = "" }) {
@@ -203,4 +204,29 @@ export function buildWhatsAppActionLink(order, type = "chat", customNote = "") {
   if (!digits) return "";
   const msg = buildWhatsAppMessage({ order, type, customNote });
   return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+}
+
+export function buildRenewalWhatsAppLink(sub) {
+  const digits = normalizeWhatsApp(sub?.customer_whatsapp || "");
+  if (!digits) return "";
+  const product = [sub?.product_name, sub?.variant_name].filter(Boolean).join(" - ") || "paket langganan";
+  const expDate = sub?.expires_at ? formatAdminDate(sub.expires_at) : "segera";
+  const origin =
+    typeof window !== "undefined" && window.location?.origin
+      ? window.location.origin
+      : "https://imzaqistore.com";
+  const msg =
+    `Halo kak! Mengingatkan masa aktif paket *${product}* (ID: ${sub?.order_code || "-"}) akan berakhir pada ${expDate}.\n\n` +
+    `Kalau mau perpanjang supaya layanan tidak terputus, kakak bisa langsung balas chat ini atau pesan ulang di ${origin} ya kak. Terima kasih!`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+}
+
+export function formatRelativeDaysUntil(isoDate) {
+  if (!isoDate) return "-";
+  const target = new Date(isoDate).getTime();
+  if (Number.isNaN(target)) return "-";
+  const diffHours = (target - Date.now()) / (1000 * 60 * 60);
+  if (diffHours < 0) return "Sudah berakhir";
+  if (diffHours < 24) return `${Math.max(1, Math.ceil(diffHours))} jam lagi`;
+  return `${Math.ceil(diffHours / 24)} hari lagi`;
 }
