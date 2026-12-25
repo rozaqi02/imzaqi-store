@@ -1,0 +1,910 @@
+/* ============================================================================
+   Christmas / Nataru Site-Wide Theme Layer
+   Active only when html[data-season="christmas"] is enabled in Admin Settings.
+   Designed to stay calm, legible, and high-contrast in light, dark, and admin.
+   ============================================================================ */
+
+/* Subtle Pine + Berry + Champagne Gold palette tokens */
+html[data-season="christmas"],
+html[data-season="christmas"][data-theme="light"] {
+  --xmas-pine: #0b6043;
+  --xmas-pine-deep: #074330;
+  --xmas-crimson: #b91c3c;
+  --xmas-crimson-bright: #dc2626;
+  --xmas-gold: #d4a017;
+  --xmas-gold-soft: #fde68a;
+
+  --brand-aurora-a: rgba(185, 28, 60, 0.08);
+  --brand-aurora-b: rgba(11, 96, 67, 0.1);
+  --brand-bg-mid: #f3f7f5;
+  --brand-card-spot: rgba(212, 160, 23, 0.09);
+  --accent: #0b6043;
+  --imzaqi-btn-face: linear-gradient(180deg, #0e7a55 0%, #0a5f42 100%);
+  --imzaqi-btn-face-hover: linear-gradient(180deg, #108b60 0%, #0c6f4d 100%);
+  --imzaqi-btn-face-active: linear-gradient(180deg, #084d36 0%, #0a5f42 100%);
+  --imzaqi-btn-border: #0a5f42;
+}
+
+html[data-season="christmas"][data-theme="dark"] {
+  --xmas-pine: #10b981;
+  --xmas-pine-deep: #062b20;
+  --xmas-crimson: #e11d48;
+  --xmas-crimson-bright: #f43f5e;
+  --xmas-gold: #f5c451;
+  --xmas-gold-soft: #fef08a;
+
+  --brand-bg-start: #08120e;
+  --brand-bg-mid: #0c1914;
+  --brand-bg-end: #08120e;
+  --brand-aurora-a: rgba(225, 29, 72, 0.12);
+  --brand-aurora-b: rgba(16, 185, 129, 0.1);
+  --brand-card-spot: rgba(245, 196, 81, 0.08);
+  --brand-surface: #111c17;
+  --brand-header-bg: rgba(8, 18, 14, 0.88);
+  --accent: #10b981;
+  --imzaqi-btn-face: linear-gradient(180deg, #0e8a5f 0%, #096a49 100%);
+  --imzaqi-btn-face-hover: linear-gradient(180deg, #12a06f 0%, #0b7b55 100%);
+  --imzaqi-btn-face-active: linear-gradient(180deg, #075339 0%, #096a49 100%);
+  --imzaqi-btn-border: #12996a;
+}
+
+/* Festive ambient backdrop glow across all storefront routes */
+html[data-season="christmas"] .global-bg {
+  background-image:
+    radial-gradient(620px 380px at 12% 0%, rgba(185, 28, 60, 0.1), transparent 65%),
+    radial-gradient(560px 360px at 88% 8%, rgba(11, 96, 67, 0.13), transparent 65%),
+    radial-gradient(460px 300px at 50% 100%, rgba(212, 160, 23, 0.08), transparent 68%);
+}
+
+html[data-season="christmas"][data-theme="dark"] .global-bg {
+  background-image:
+    radial-gradient(660px 400px at 12% 0%, rgba(225, 29, 72, 0.16), transparent 65%),
+    radial-gradient(600px 380px at 88% 6%, rgba(16, 185, 129, 0.14), transparent 65%),
+    radial-gradient(500px 320px at 50% 100%, rgba(245, 196, 81, 0.08), transparent 68%);
+}
+
+/* Tasteful holiday garland ribbon along top edge of viewport (never slices across floating pill navbar) */
+html[data-season="christmas"] body:not(.is-admin-app)::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 10020;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    #b91c3c 0px,
+    #b91c3c 28px,
+    #d4a017 28px,
+    #d4a017 42px,
+    #0b6043 42px,
+    #0b6043 70px,
+    #f5c451 70px,
+    #f5c451 84px
+  );
+  opacity: 0.92;
+}
+
+/* Subtle festive accent on footer top border & admin topbar */
+html[data-season="christmas"] .site-footerPanel {
+  border-color: rgba(212, 160, 23, 0.28);
+}
+
+html[data-season="christmas"] body.is-admin-app .adm-topbar {
+  border-bottom-color: rgba(212, 160, 23, 0.4);
+  box-shadow: inset 0 -2px 0 rgba(185, 28, 60, 0.22);
+}
+
+html[data-season="christmas"] body.is-admin-app {
+  --adm-accent: #0b6e4c;
+  --adm-accent-hover: #08593d;
+  --adm-accent-text: #08593d;
+  --adm-accent-soft: rgba(11, 110, 76, 0.11);
+  --adm-accent-border: rgba(212, 160, 23, 0.4);
+}
+
+html[data-season="christmas"][data-theme="dark"] body.is-admin-app {
+  --adm-accent: #10b981;
+  --adm-accent-hover: #059669;
+  --adm-accent-text: #6ee7b7;
+  --adm-accent-soft: rgba(16, 185, 129, 0.15);
+  --adm-accent-border: rgba(245, 196, 81, 0.36);
+}
+
+/* ── Nataru Top Announcement Banner — Candy-Cane Tactile Holiday Bar ── */
+/* Inside @layer shadlingo with !important so storefront-chrome.css cannot overwrite it to flat green */
+@layer shadlingo {
+  .promo-ticker.promo-ticker--nataru {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 40px !important;
+    padding: 7px 44px 10px 14px !important;
+    background: #c81e32 !important;
+    color: #fffaf2 !important;
+    border-bottom: 0 !important;
+    overflow: hidden !important;
+    font-family: var(--sl-font, "Nunito Variable", "Nunito", system-ui, sans-serif) !important;
+  }
+
+  /* Crisp 4px Candy-Cane diagonal gift stripe along bottom edge */
+  .promo-ticker.promo-ticker--nataru::after {
+    content: "" !important;
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 4px !important;
+    pointer-events: none !important;
+    background: repeating-linear-gradient(
+      -45deg,
+      #ffca3a 0px,
+      #ffca3a 8px,
+      #fffaf2 8px,
+      #fffaf2 16px,
+      #0fa3ad 16px,
+      #0fa3ad 24px,
+      #fffaf2 24px,
+      #fffaf2 32px
+    ) !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    pointer-events: none !important;
+    background-image:
+      radial-gradient(circle, rgba(255, 250, 242, 0.28) 1.5px, transparent 1.5px),
+      radial-gradient(circle, rgba(255, 202, 58, 0.25) 1.2px, transparent 1.2px) !important;
+    background-size: 38px 26px, 52px 30px !important;
+    background-position: 8px 4px, 24px 12px !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru .promo-tickerItem {
+    position: relative !important;
+    z-index: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 6px 9px !important;
+    margin: 0 !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    color: #fffaf2 !important;
+    text-align: center !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru .promo-tickerGiftIcon {
+    color: #ffca3a !important;
+    flex-shrink: 0 !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru .promo-tickerBadge--nataru {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 3px 9px !important;
+    border-radius: 999px !important;
+    border: 1.5px solid #2b1408 !important;
+    background: #ffca3a !important;
+    color: #2b1408 !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.05em !important;
+    text-transform: uppercase !important;
+    box-shadow: 0px 2px 0px 0px #2b1408 !important;
+    transform: rotate(-1.5deg) !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru .promo-tickerText--nataru {
+    color: #fffaf2 !important;
+    font-weight: 800 !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru .promo-tickerCode--nataru {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 2px 9px !important;
+    border-radius: 8px !important;
+    border: 1.5px dashed #ffca3a !important;
+    background: rgba(43, 20, 8, 0.34) !important;
+    color: #ffdf73 !important;
+    font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace) !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.05em !important;
+    cursor: pointer !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru .promo-tickerCode--nataru:hover {
+    background: rgba(43, 20, 8, 0.52) !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru .promo-tickerLink--nataru {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    border: 1.5px solid #8a1020 !important;
+    background: #fffaf2 !important;
+    color: #9e1322 !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    text-decoration: none !important;
+    box-shadow: 0px 2px 0px 0px #8a1020 !important;
+    transition: transform 0.09s ease, box-shadow 0.09s ease !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru .promo-tickerLink--nataru:hover {
+    background: #ffffff !important;
+    color: #7d0c19 !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru .promo-tickerLink--nataru:active {
+    transform: translateY(1.5px) !important;
+    box-shadow: none !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru .promo-tickerClose--nataru {
+    position: absolute !important;
+    right: 8px !important;
+    top: 50% !important;
+    transform: translateY(calc(-50% - 1px)) !important;
+    color: #fffaf2 !important;
+    background: rgba(43, 20, 8, 0.24) !important;
+    border-radius: 8px !important;
+  }
+
+  .promo-ticker.promo-ticker--nataru .promo-tickerClose--nataru:hover {
+    background: rgba(43, 20, 8, 0.45) !important;
+  }
+
+  /* ── Flash Sale Ticket Card (.fss-ticketPass & .flash-drop) — Nataru Festive Edition ── */
+  html[data-season="christmas"] body:not(.is-admin-app) .fss-strip.fss-ticketPass {
+    position: relative !important;
+    background: #fffaf2 !important;
+    border: 2px solid #e6b882 !important;
+    border-radius: 22px !important;
+    box-shadow: 0px 4px 0px 0px #d49d63 !important;
+    overflow: hidden !important;
+  }
+
+  html[data-season="christmas"][data-theme="dark"] body:not(.is-admin-app) .fss-strip.fss-ticketPass {
+    background: #0f242c !important;
+    border-color: #366473 !important;
+    box-shadow: 0px 4px 0px 0px #040d10 !important;
+  }
+
+  /* Candy-cane holiday gift stripe along top rim of Flash Sale ticket */
+  html[data-season="christmas"] body:not(.is-admin-app) .fss-strip.fss-ticketPass::before,
+  html[data-season="christmas"] body:not(.is-admin-app) .flash-drop::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 6px !important;
+    z-index: 3 !important;
+    pointer-events: none !important;
+    background: repeating-linear-gradient(
+      -45deg,
+      #d62839 0px,
+      #d62839 10px,
+      #fffaf2 10px,
+      #fffaf2 20px,
+      #0fa3ad 20px,
+      #0fa3ad 30px,
+      #fffaf2 30px,
+      #fffaf2 40px
+    ) !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .fss-strip.fss-ticketPass .fss-deal {
+    border-top-color: rgba(214, 40, 57, 0.28) !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .fss-strip.fss-ticketPass .fss-notch {
+    background: var(--sl-canvas, #edf6f7) !important;
+    border: 2px solid #e6b882 !important;
+  }
+
+  html[data-season="christmas"][data-theme="dark"] body:not(.is-admin-app) .fss-strip.fss-ticketPass .fss-notch {
+    background: var(--sl-canvas, #061519) !important;
+    border-color: #366473 !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .fss-strip.fss-ticketPass .fss-label,
+  html[data-season="christmas"] body:not(.is-admin-app) .flash-drop .fsd-eyebrow {
+    background: #d62839 !important;
+    color: #ffdf73 !important;
+    border: 1.5px solid #8a1020 !important;
+    box-shadow: 0px 2px 0px 0px #8a1020 !important;
+    font-weight: 900 !important;
+    transform: rotate(-1.5deg) !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .fss-strip.fss-ticketPass .fss-label svg,
+  html[data-season="christmas"] body:not(.is-admin-app) .flash-drop .fsd-eyebrow svg {
+    color: #ffca3a !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .fss-strip.fss-ticketPass .fss-timer {
+    background: #fff3db !important;
+    border: 1.5px solid #e5b368 !important;
+    color: #7c2d12 !important;
+    font-weight: 800 !important;
+    box-shadow: none !important;
+  }
+
+  html[data-season="christmas"][data-theme="dark"] body:not(.is-admin-app) .fss-strip.fss-ticketPass .fss-timer {
+    background: #17343e !important;
+    border-color: #e5b24e !important;
+    color: #ffdf73 !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .fss-strip.fss-ticketPass .fss-discount,
+  html[data-season="christmas"] body:not(.is-admin-app) .flash-drop .fsd-seal {
+    background: #d62839 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #961421 !important;
+    box-shadow: 0px 2px 0px 0px #961421 !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .fss-strip.fss-ticketPass .fss-cta,
+  html[data-season="christmas"] body:not(.is-admin-app) .flash-drop .fsd-cta {
+    background: #d62839 !important;
+    color: #ffffff !important;
+    border: 2px solid #961421 !important;
+    border-radius: 14px !important;
+    box-shadow: 0px 4px 0px 0px #961421 !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .fss-strip.fss-ticketPass .fss-cta:hover,
+  html[data-season="christmas"] body:not(.is-admin-app) .flash-drop .fsd-cta:hover {
+    background: #e63946 !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .fss-strip.fss-ticketPass .fss-cta:active,
+  html[data-season="christmas"] body:not(.is-admin-app) .flash-drop .fsd-cta:active {
+    transform: translateY(3px) !important;
+    box-shadow: 0px 1px 0px 0px #961421 !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .flash-drop {
+    background: #fffaf2 !important;
+    border: 2px solid #e6b882 !important;
+    box-shadow: 0px 5px 0px 0px #d49d63 !important;
+    padding-top: 28px !important;
+  }
+
+  html[data-season="christmas"][data-theme="dark"] body:not(.is-admin-app) .flash-drop {
+    background: #0d2228 !important;
+    border-color: #366473 !important;
+    box-shadow: 0px 5px 0px 0px #040d10 !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .flash-drop .fsd-headline em {
+    color: #d62839 !important;
+  }
+
+  html[data-season="christmas"][data-theme="dark"] body:not(.is-admin-app) .flash-drop .fsd-headline em {
+    color: #ffca3a !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .flash-drop .fsd-unit {
+    background: #fff3db !important;
+    border: 1.5px solid #e5b368 !important;
+    color: #7c2d12 !important;
+    box-shadow: 0px 2px 0px 0px #e5b368 !important;
+  }
+
+  html[data-season="christmas"][data-theme="dark"] body:not(.is-admin-app) .flash-drop .fsd-unit {
+    background: #142f38 !important;
+    border-color: #e5b24e !important;
+    color: #ffdf73 !important;
+    box-shadow: 0px 2px 0px 0px #040d10 !important;
+  }
+}
+
+/* ── Subtle Pure-CSS Snowfall Overlay ── */
+.christmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body.is-admin-app .christmas-snow {
+  opacity: 0.38;
+}
+
+.christmas-flake {
+  position: absolute;
+  top: -16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 0 1px rgba(11, 96, 67, 0.14),
+    0 0 6px rgba(186, 230, 253, 0.65);
+  animation-name: xmasSnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+html[data-theme="dark"] .christmas-flake {
+  background: rgba(240, 249, 255, 0.92);
+  box-shadow: 0 0 8px rgba(253, 230, 138, 0.32);
+}
+
+@keyframes xmasSnowFall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 16px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 108vh, 0);
+  }
+}
+
+@media (max-width: 720px) {
+  .promo-ticker--nataru {
+    padding: 6px 36px 6px 10px;
+  }
+
+  .promo-ticker--nataru .promo-tickerItem {
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   Christmas Snow Caps — Seamless, Pillowy & Restraint-Driven (Pure CSS, 0 JS)
+   5 distinct full-width organic snow silhouettes (zero tile seams, bottom-only
+   frost stroke, naturally tapered ends) × 2 mirror flips × 3 subtle depths.
+   Applied selectively to focal points (navbars, primary CTAs, cards, selected
+   package, footer) so utility controls stay calm and legible.
+   Active ONLY when html[data-season="christmas"] is enabled in Admin Settings.
+   ============================================================================ */
+@layer shadlingo {
+  html[data-season="christmas"] {
+    /* 5 distinct single-piece tapered snow caps (Light Mode: pillowy white -> soft glacier ice) */
+    --xmas-snow-v1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23f2fcff'/%3E%3Cstop offset='100%25' stop-color='%23cdebf5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,12 C18,3 58,1 106,5 C144,8 176,10 214,4 C258,-1 312,2 356,12 C344,16 332,14 316,14 C298,14 290,22 274,22 C258,22 250,14 226,14 C202,14 192,18 176,18 C160,18 150,13 122,13 C96,13 86,25 68,25 C50,25 42,14 22,14 C12,14 8,15 4,12 Z' fill='url(%23g)'/%3E%3Cpath d='M6,13 C14,15 18,14 22,14 C42,14 50,25 68,25 C86,25 96,13 122,13 C150,13 160,18 176,18 C192,18 202,14 226,14 C250,14 258,22 274,22 C290,22 298,14 316,14 C332,14 342,15 354,13' fill='none' stroke='%236fb6cc' stroke-opacity='0.62' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    --xmas-snow-v2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23f2fcff'/%3E%3Cstop offset='100%25' stop-color='%23cdebf5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,12 C30,6 76,7 124,5 C176,2 224,0 282,2 C320,3 344,7 356,12 C340,15 320,14 294,14 C272,14 260,24 242,24 C224,24 214,14 186,14 C162,14 152,19 136,19 C120,19 112,14 88,14 C68,14 58,21 44,21 C30,21 20,14 4,12 Z' fill='url(%23g)'/%3E%3Cpath d='M6,13 C20,14 30,21 44,21 C58,21 68,14 88,14 C112,14 120,19 136,19 C152,19 162,14 186,14 C214,14 224,24 242,24 C260,24 272,14 294,14 C320,14 338,15 354,13' fill='none' stroke='%236fb6cc' stroke-opacity='0.62' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    --xmas-snow-v3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23f2fcff'/%3E%3Cstop offset='100%25' stop-color='%23cdebf5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,12 C28,2 82,1 132,6 C158,9 180,10 202,8 C242,4 282,0 324,3 C340,4 350,8 356,12 C342,15 330,19 314,19 C298,19 290,14 264,14 C238,14 226,20 208,20 C190,20 182,14 156,14 C136,14 126,24 108,24 C90,24 82,14 54,14 C34,14 18,15 4,12 Z' fill='url(%23g)'/%3E%3Cpath d='M6,13 C18,15 34,14 54,14 C82,14 90,24 108,24 C126,24 136,14 156,14 C182,14 190,20 208,20 C226,20 238,14 264,14 C290,14 298,19 314,19 C330,19 342,15 354,13' fill='none' stroke='%236fb6cc' stroke-opacity='0.62' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    --xmas-snow-v4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23f2fcff'/%3E%3Cstop offset='100%25' stop-color='%23cdebf5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,12 C42,8 96,1 180,1 C264,1 318,8 356,12 C340,15 322,14 298,14 C276,14 266,20 250,20 C234,20 224,14 198,14 C178,14 170,25 152,25 C134,25 126,14 98,14 C72,14 60,18 42,18 C24,18 14,14 4,12 Z' fill='url(%23g)'/%3E%3Cpath d='M6,13 C16,15 24,18 42,18 C60,18 72,14 98,14 C126,14 134,25 152,25 C170,25 178,14 198,14 C224,14 234,20 250,20 C266,20 276,14 298,14 C322,14 340,15 354,13' fill='none' stroke='%236fb6cc' stroke-opacity='0.62' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    --xmas-snow-v5: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23f2fcff'/%3E%3Cstop offset='100%25' stop-color='%23cdebf5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,12 C24,4 58,2 92,6 C126,10 156,3 196,4 C236,5 268,9 306,3 C330,0 346,6 356,12 C344,16 334,21 318,21 C302,21 294,14 270,14 C244,14 234,17 216,17 C198,17 188,14 162,14 C140,14 132,23 114,23 C96,23 88,14 60,14 C40,14 20,16 4,12 Z' fill='url(%23g)'/%3E%3Cpath d='M6,13 C20,16 40,14 60,14 C88,14 96,23 114,23 C132,23 140,14 162,14 C188,14 198,17 216,17 C234,17 244,14 270,14 C294,14 302,21 318,21 C334,21 344,16 354,13' fill='none' stroke='%236fb6cc' stroke-opacity='0.62' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+
+    /* 2 sleek button snow caps (single-piece tapered, no seams) */
+    --xmas-snow-btn-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 20' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='64%25' stop-color='%23f3fcff'/%3E%3Cstop offset='100%25' stop-color='%23d4eff8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,8 C22,1 66,1 104,5 C136,8 168,1 216,8 C204,11 194,16 180,16 C166,16 160,10 138,10 C114,10 104,14 88,14 C72,14 64,10 42,10 C26,10 14,12 4,8 Z' fill='url(%23g)'/%3E%3Cpath d='M6,9 C14,12 26,10 42,10 C64,10 72,14 88,14 C104,14 114,10 138,10 C160,10 166,16 180,16 C194,16 204,11 214,9' fill='none' stroke='%236db4ca' stroke-opacity='0.58' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    --xmas-snow-btn-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 20' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='64%25' stop-color='%23f3fcff'/%3E%3Cstop offset='100%25' stop-color='%23d4eff8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,8 C38,4 78,0.5 124,1.5 C166,2.5 196,5 216,8 C202,11 186,10 166,10 C148,10 140,14 126,14 C112,14 104,10 82,10 C64,10 56,17 42,17 C28,17 20,10 4,8 Z' fill='url(%23g)'/%3E%3Cpath d='M6,9 C20,10 28,17 42,17 C56,17 64,10 82,10 C104,10 112,14 126,14 C140,14 148,10 166,10 C186,10 202,11 214,9' fill='none' stroke='%236db4ca' stroke-opacity='0.58' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+
+    --xmas-cap-img: var(--xmas-snow-v1);
+    --xmas-cap-h: 17px;
+    --xmas-cap-top: -7px;
+    --xmas-cap-flip: none;
+  }
+
+  /* Dark mode: luminous frost crest */
+  html[data-season="christmas"][data-theme="dark"] {
+    --xmas-snow-v1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='58%25' stop-color='%23ebf9fe'/%3E%3Cstop offset='100%25' stop-color='%23b6e0ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,12 C18,3 58,1 106,5 C144,8 176,10 214,4 C258,-1 312,2 356,12 C344,16 332,14 316,14 C298,14 290,22 274,22 C258,22 250,14 226,14 C202,14 192,18 176,18 C160,18 150,13 122,13 C96,13 86,25 68,25 C50,25 42,14 22,14 C12,14 8,15 4,12 Z' fill='url(%23g)'/%3E%3Cpath d='M6,13 C14,15 18,14 22,14 C42,14 50,25 68,25 C86,25 96,13 122,13 C150,13 160,18 176,18 C192,18 202,14 226,14 C250,14 258,22 274,22 C290,22 298,14 316,14 C332,14 342,15 354,13' fill='none' stroke='%2399d8eb' stroke-opacity='0.52' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+    --xmas-snow-v2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='58%25' stop-color='%23ebf9fe'/%3E%3Cstop offset='100%25' stop-color='%23b6e0ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,12 C30,6 76,7 124,5 C176,2 224,0 282,2 C320,3 344,7 356,12 C340,15 320,14 294,14 C272,14 260,24 242,24 C224,24 214,14 186,14 C162,14 152,19 136,19 C120,19 112,14 88,14 C68,14 58,21 44,21 C30,21 20,14 4,12 Z' fill='url(%23g)'/%3E%3Cpath d='M6,13 C20,14 30,21 44,21 C58,21 68,14 88,14 C112,14 120,19 136,19 C152,19 162,14 186,14 C214,14 224,24 242,24 C260,24 272,14 294,14 C320,14 338,15 354,13' fill='none' stroke='%2399d8eb' stroke-opacity='0.52' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+    --xmas-snow-v3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='58%25' stop-color='%23ebf9fe'/%3E%3Cstop offset='100%25' stop-color='%23b6e0ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,12 C28,2 82,1 132,6 C158,9 180,10 202,8 C242,4 282,0 324,3 C340,4 350,8 356,12 C342,15 330,19 314,19 C298,19 290,14 264,14 C238,14 226,20 208,20 C190,20 182,14 156,14 C136,14 126,24 108,24 C90,24 82,14 54,14 C34,14 18,15 4,12 Z' fill='url(%23g)'/%3E%3Cpath d='M6,13 C18,15 34,14 54,14 C82,14 90,24 108,24 C126,24 136,14 156,14 C182,14 190,20 208,20 C226,20 238,14 264,14 C290,14 298,19 314,19 C330,19 342,15 354,13' fill='none' stroke='%2399d8eb' stroke-opacity='0.52' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+    --xmas-snow-v4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='58%25' stop-color='%23ebf9fe'/%3E%3Cstop offset='100%25' stop-color='%23b6e0ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,12 C42,8 96,1 180,1 C264,1 318,8 356,12 C340,15 322,14 298,14 C276,14 266,20 250,20 C234,20 224,14 198,14 C178,14 170,25 152,25 C134,25 126,14 98,14 C72,14 60,18 42,18 C24,18 14,14 4,12 Z' fill='url(%23g)'/%3E%3Cpath d='M6,13 C16,15 24,18 42,18 C60,18 72,14 98,14 C126,14 134,25 152,25 C170,25 178,14 198,14 C224,14 234,20 250,20 C266,20 276,14 298,14 C322,14 340,15 354,13' fill='none' stroke='%2399d8eb' stroke-opacity='0.52' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+    --xmas-snow-v5: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='58%25' stop-color='%23ebf9fe'/%3E%3Cstop offset='100%25' stop-color='%23b6e0ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4,12 C24,4 58,2 92,6 C126,10 156,3 196,4 C236,5 268,9 306,3 C330,0 346,6 356,12 C344,16 334,21 318,21 C302,21 294,14 270,14 C244,14 234,17 216,17 C198,17 188,14 162,14 C140,14 132,23 114,23 C96,23 88,14 60,14 C40,14 20,16 4,12 Z' fill='url(%23g)'/%3E%3Cpath d='M6,13 C20,16 40,14 60,14 C88,14 96,23 114,23 C132,23 140,14 162,14 C188,14 198,17 216,17 C234,17 244,14 270,14 C294,14 302,21 318,21 C334,21 344,16 354,13' fill='none' stroke='%2399d8eb' stroke-opacity='0.52' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  /* ── Pure-CSS Prime Variation Matrix (5 silhouettes × 2 mirrors × 3 depths = 30 seam-free caps) ── */
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .product-tile, .catalog-card, .pdx-packCard.is-selected,
+    .home-howCard, .home-promoCard, .home-flashCard,
+    .home-trustCard, .review-album, .reviews-metrics article,
+    .reviews-card:not(.review-album .reviews-card), .reviews-storyCard,
+    .checkout-item-card, .st-card, .faq-card, .about-card
+  ):nth-child(5n + 1),
+  html[data-season="christmas"] body:not(.is-admin-app) .home-academicList > div:nth-child(5n + 1) > .product-tile { --xmas-cap-img: var(--xmas-snow-v1); }
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .product-tile, .catalog-card, .pdx-packCard.is-selected,
+    .home-howCard, .home-promoCard, .home-flashCard,
+    .home-trustCard, .review-album, .reviews-metrics article,
+    .reviews-card:not(.review-album .reviews-card), .reviews-storyCard,
+    .checkout-item-card, .st-card, .faq-card, .about-card
+  ):nth-child(5n + 2),
+  html[data-season="christmas"] body:not(.is-admin-app) .home-academicList > div:nth-child(5n + 2) > .product-tile { --xmas-cap-img: var(--xmas-snow-v2); }
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .product-tile, .catalog-card, .pdx-packCard.is-selected,
+    .home-howCard, .home-promoCard, .home-flashCard,
+    .home-trustCard, .review-album, .reviews-metrics article,
+    .reviews-card:not(.review-album .reviews-card), .reviews-storyCard,
+    .checkout-item-card, .st-card, .faq-card, .about-card
+  ):nth-child(5n + 3),
+  html[data-season="christmas"] body:not(.is-admin-app) .home-academicList > div:nth-child(5n + 3) > .product-tile { --xmas-cap-img: var(--xmas-snow-v3); }
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .product-tile, .catalog-card, .pdx-packCard.is-selected,
+    .home-howCard, .home-promoCard, .home-flashCard,
+    .home-trustCard, .review-album, .reviews-metrics article,
+    .reviews-card:not(.review-album .reviews-card), .reviews-storyCard,
+    .checkout-item-card, .st-card, .faq-card, .about-card
+  ):nth-child(5n + 4),
+  html[data-season="christmas"] body:not(.is-admin-app) .home-academicList > div:nth-child(5n + 4) > .product-tile { --xmas-cap-img: var(--xmas-snow-v4); }
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .product-tile, .catalog-card, .pdx-packCard.is-selected,
+    .home-howCard, .home-promoCard, .home-flashCard,
+    .home-trustCard, .review-album, .reviews-metrics article,
+    .reviews-card:not(.review-album .reviews-card), .reviews-storyCard,
+    .checkout-item-card, .st-card, .faq-card, .about-card
+  ):nth-child(5n + 5),
+  html[data-season="christmas"] body:not(.is-admin-app) .home-academicList > div:nth-child(5n + 5) > .product-tile { --xmas-cap-img: var(--xmas-snow-v5); }
+
+  /* Mirror flip on every 2nd card (coprime to 5 -> 10 unique silhouettes) */
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .product-tile, .catalog-card, .pdx-packCard.is-selected,
+    .home-howCard, .home-promoCard, .home-flashCard,
+    .home-trustCard, .review-album, .reviews-metrics article,
+    .reviews-card:not(.review-album .reviews-card), .reviews-storyCard,
+    .checkout-item-card, .st-card, .faq-card, .about-card
+  ):nth-child(2n),
+  html[data-season="christmas"] body:not(.is-admin-app) .home-academicList > div:nth-child(2n) > .product-tile { --xmas-cap-flip: scaleX(-1); }
+
+  /* 3 subtle snow-thickness steps (10 × 3 -> 30 distinct combinations) */
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .product-tile, .catalog-card, .review-album, .home-howCard,
+    .home-flashCard, .reviews-storyCard, .faq-card, .about-card
+  ):nth-child(3n + 1),
+  html[data-season="christmas"] body:not(.is-admin-app) .home-academicList > div:nth-child(3n + 1) > .product-tile { --xmas-cap-h: 16px; --xmas-cap-top: -6px; }
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .product-tile, .catalog-card, .review-album, .home-howCard,
+    .home-flashCard, .reviews-storyCard, .faq-card, .about-card
+  ):nth-child(3n + 2),
+  html[data-season="christmas"] body:not(.is-admin-app) .home-academicList > div:nth-child(3n + 2) > .product-tile { --xmas-cap-h: 19px; --xmas-cap-top: -8px; }
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .product-tile, .catalog-card, .review-album, .home-howCard,
+    .home-flashCard, .reviews-storyCard, .faq-card, .about-card
+  ):nth-child(3n + 3),
+  html[data-season="christmas"] body:not(.is-admin-app) .home-academicList > div:nth-child(3n + 3) > .product-tile { --xmas-cap-h: 17px; --xmas-cap-top: -7px; }
+
+  /* Distinct landmark panels */
+  html[data-season="christmas"] body:not(.is-admin-app) .reviews-hero { --xmas-cap-img: var(--xmas-snow-v4); }
+  html[data-season="christmas"] body:not(.is-admin-app) .reviews-support { --xmas-cap-img: var(--xmas-snow-v2); }
+  html[data-season="christmas"] body:not(.is-admin-app) .pdx-billboard { --xmas-cap-img: var(--xmas-snow-v5); }
+  html[data-season="christmas"] body:not(.is-admin-app) .site-footerPanel { --xmas-cap-img: var(--xmas-snow-v3); }
+  html[data-season="christmas"] body:not(.is-admin-app) .st-heroCard { --xmas-cap-img: var(--xmas-snow-v2); }
+  html[data-season="christmas"] body:not(.is-admin-app) .checkout-summary { --xmas-cap-img: var(--xmas-snow-v4); }
+  html[data-season="christmas"] body:not(.is-admin-app) .pay-stageCard { --xmas-cap-img: var(--xmas-snow-v1); }
+  html[data-season="christmas"] body:not(.is-admin-app) .pay-qrisCard { --xmas-cap-img: var(--xmas-snow-v5); --xmas-cap-flip: scaleX(-1); }
+
+  /* 1. Top Floating Header Navbar (.header-inner) & Mobile Bottom Navbar (.bottom-nav) — 100% seamless */
+  html[data-season="christmas"] body:not(.is-admin-app) .header .header-inner {
+    position: relative !important;
+    overflow: visible !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .header .header-inner::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    top: -6px !important;
+    left: 16px !important;
+    right: 16px !important;
+    height: 16px !important;
+    z-index: 6 !important;
+    pointer-events: none !important;
+    background-image: var(--xmas-snow-v3) !important;
+    background-repeat: no-repeat !important;
+    background-position: center top !important;
+    background-size: 100% 100% !important;
+    filter: drop-shadow(0 2px 3px rgba(6, 56, 68, 0.14)) !important;
+  }
+
+  /* Wide desktop navbar: use seamless bottom-stroke-only repeat-x tile so snow puffs never stretch flat */
+  @media (min-width: 721px) {
+    html[data-season="christmas"] body:not(.is-admin-app) .header .header-inner::after {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='22' viewBox='0 0 260 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='62%25' stop-color='%23f2fcff'/%3E%3Cstop offset='100%25' stop-color='%23cdebf5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,9 C24,2 62,1 96,6 C126,10 156,1 196,2 C226,3 244,6 260,9 L260,13 C244,13 236,19 222,19 C208,19 200,13 178,13 C156,13 148,16 134,16 C120,16 112,12 88,12 C68,12 60,20 46,20 C32,20 24,13 0,13 Z' fill='url(%23g)'/%3E%3Cpath d='M0,13 C24,13 32,20 46,20 C60,20 68,12 88,12 C112,12 120,16 134,16 C148,16 156,13 178,13 C200,13 208,19 222,19 C236,19 244,13 260,13' fill='none' stroke='%236fb6cc' stroke-opacity='0.58' stroke-width='1.35' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+      background-repeat: repeat-x !important;
+      background-size: 260px 16px !important;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%) !important;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%) !important;
+    }
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .bottom-nav {
+    overflow: visible !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .bottom-nav::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    top: -7px !important;
+    left: 22px !important;
+    right: 22px !important;
+    height: 16px !important;
+    z-index: 8 !important;
+    pointer-events: none !important;
+    background-image: var(--xmas-snow-v2) !important;
+    background-repeat: no-repeat !important;
+    background-position: center top !important;
+    background-size: 100% 100% !important;
+    transform: scaleX(-1) !important;
+    filter: drop-shadow(0 2px 3px rgba(6, 56, 68, 0.2)) !important;
+  }
+
+  /* 2. Primary CTA Buttons ONLY (keeps secondary/utility controls calm & uncluttered) */
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .btn:not(.btn-ghost):not(.btn-icon):not(.btn-sm),
+    .btn-primary,
+    .hx-btn-primary,
+    .help-button:not(.help-button--secondary),
+    .reviews-button:not(.reviews-button--secondary),
+    .pdx-passDockBuy,
+    .pdx-packCard .pdx-buyNowBtn,
+    .checkout-summaryBtn,
+    .checkout-floating-bar-btn,
+    .pay-confirmBtn,
+    .pay-confirmPrimaryBtn,
+    .st-checkBtn,
+    .np-popup-btnPrimary,
+    .ac-shop,
+    .fsp-shop
+  ) {
+    position: relative !important;
+    overflow: visible !important;
+    --xmas-btn-img: var(--xmas-snow-btn-1);
+    --xmas-btn-flip: none;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) :is(.btn:not(.btn-ghost):not(.btn-icon), .hx-btn-primary, .pdx-passDockBuy):nth-of-type(even) {
+    --xmas-btn-img: var(--xmas-snow-btn-2);
+    --xmas-btn-flip: scaleX(-1);
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .btn:not(.btn-ghost):not(.btn-icon):not(.btn-sm),
+    .btn-primary,
+    .hx-btn-primary,
+    .help-button:not(.help-button--secondary),
+    .reviews-button:not(.reviews-button--secondary),
+    .pdx-passDockBuy,
+    .pdx-packCard .pdx-buyNowBtn,
+    .checkout-summaryBtn,
+    .checkout-floating-bar-btn,
+    .pay-confirmBtn,
+    .pay-confirmPrimaryBtn,
+    .st-checkBtn,
+    .np-popup-btnPrimary,
+    .ac-shop,
+    .fsp-shop
+  )::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    top: -6px !important;
+    left: 10px !important;
+    right: 10px !important;
+    height: 13px !important;
+    z-index: 4 !important;
+    pointer-events: none !important;
+    background-image: var(--xmas-btn-img) !important;
+    background-repeat: no-repeat !important;
+    background-position: center top !important;
+    background-size: 100% 100% !important;
+    transform: var(--xmas-btn-flip) !important;
+    filter: drop-shadow(0 1.5px 2px rgba(4, 48, 60, 0.24)) !important;
+  }
+
+  /* 3. Active Filter Chips ONLY (single focal snow accent on active filter pill) */
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .catalog-quickChip.active,
+    .catalog-chip.active,
+    .reviews-filters button[aria-pressed="true"],
+    .pdx-filterChip.is-active
+  ) {
+    position: relative !important;
+    overflow: visible !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .catalog-quickChip.active,
+    .catalog-chip.active,
+    .reviews-filters button[aria-pressed="true"],
+    .pdx-filterChip.is-active
+  )::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    top: -5px !important;
+    left: 8px !important;
+    right: 8px !important;
+    height: 10px !important;
+    z-index: 3 !important;
+    pointer-events: none !important;
+    background-image: var(--xmas-snow-btn-2) !important;
+    background-repeat: no-repeat !important;
+    background-position: center top !important;
+    background-size: 100% 100% !important;
+    filter: drop-shadow(0 1px 1.5px rgba(4, 48, 60, 0.2)) !important;
+  }
+
+  /* 4. Storefront Cards & Selected Package — Seamless Single-Piece Perched Snow Roof */
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .pdx-passDock,
+    .pdx-passDockInner,
+    .pdx-passDockActions,
+    .pdx-packActions
+  ) {
+    overflow: visible !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .product-tile,
+    .catalog-card,
+    .catalog-card.grid,
+    .catalog-card.list,
+    .pdx-billboard,
+    .pdx-packCard.is-selected,
+    .home-howCard,
+    .home-flashCard,
+    .home-trustCard,
+    .home-sectionCard,
+    .review-album,
+    .reviews-hero,
+    .reviews-metrics article,
+    .reviews-card:not(.review-album .reviews-card),
+    .reviews-storyCard,
+    .reviews-support,
+    .checkout-item-card,
+    .checkout-contactBlock,
+    .checkout-summary,
+    .checkout-promo-card,
+    .pay-stageCard,
+    .pay-contactCard,
+    .pay-qrisCard,
+    .st-heroCard,
+    .st-card,
+    .faq-card,
+    .about-card,
+    .about-slaPanel,
+    .site-footerPanel,
+    .np-popup-card,
+    .fsp-billboard,
+    .ac-billboard
+  ) {
+    position: relative !important;
+    overflow: visible !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .product-tile,
+    .catalog-card,
+    .catalog-card.grid,
+    .catalog-card.list,
+    .pdx-billboard,
+    .pdx-packCard.is-selected,
+    .home-howCard,
+    .home-flashCard,
+    .home-trustCard,
+    .home-sectionCard,
+    .review-album,
+    .reviews-hero,
+    .reviews-metrics article,
+    .reviews-card:not(.review-album .reviews-card),
+    .reviews-storyCard,
+    .reviews-support,
+    .checkout-item-card,
+    .checkout-contactBlock,
+    .checkout-summary,
+    .checkout-promo-card,
+    .pay-stageCard,
+    .pay-contactCard,
+    .pay-qrisCard,
+    .st-heroCard,
+    .st-card,
+    .faq-card,
+    .about-card,
+    .about-slaPanel,
+    .site-footerPanel,
+    .np-popup-card,
+    .fsp-billboard,
+    .ac-billboard
+  )::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    top: var(--xmas-cap-top, -7px) !important;
+    left: 12px !important;
+    right: 12px !important;
+    height: var(--xmas-cap-h, 17px) !important;
+    z-index: 5 !important;
+    pointer-events: none !important;
+    background-image: var(--xmas-cap-img) !important;
+    background-repeat: no-repeat !important;
+    background-position: center top !important;
+    background-size: 100% 100% !important;
+    transform: var(--xmas-cap-flip, none) !important;
+    filter: drop-shadow(0 2px 3px rgba(6, 56, 68, 0.16)) !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) .pdx-billboard::after {
+    grid-column: 1 / -1 !important;
+    z-index: 12 !important;
+    top: -7px !important;
+    bottom: auto !important;
+    left: 16px !important;
+    right: 16px !important;
+    width: auto !important;
+    height: 17px !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    opacity: 1 !important;
+  }
+
+  /* On mobile <=720px, .reviews-hero has no card frame (bare heading), so skip snow cap */
+  @media (max-width: 720px) {
+    html[data-season="christmas"] body:not(.is-admin-app) .reviews-hero::after {
+      display: none !important;
+      content: none !important;
+    }
+  }
+
+  /* Sleeker vertical scale on compact mini cards */
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .pdx-packCard.is-selected,
+    .home-howCard,
+    .home-trustCard,
+    .reviews-metrics article,
+    .checkout-item-card
+  )::after {
+    top: -6px !important;
+    left: 12px !important;
+    right: 12px !important;
+    height: 15px !important;
+  }
+
+  /* 5. Coupon/Collapsible Cards that rely on overflow:hidden (flush inside top rim) */
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .home-promoCard,
+    .checkout-extras-collapsible
+  ) {
+    position: relative !important;
+  }
+
+  html[data-season="christmas"] body:not(.is-admin-app) :is(
+    .home-promoCard,
+    .checkout-extras-collapsible
+  )::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    top: -2px !important;
+    left: 6px !important;
+    right: 6px !important;
+    height: 14px !important;
+    z-index: 5 !important;
+    pointer-events: none !important;
+    background-image: var(--xmas-cap-img) !important;
+    background-repeat: no-repeat !important;
+    background-position: center top !important;
+    background-size: 100% 100% !important;
+    transform: var(--xmas-cap-flip, none) !important;
+    filter: drop-shadow(0 1.5px 2px rgba(6, 56, 68, 0.16)) !important;
+  }
+}

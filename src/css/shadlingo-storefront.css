@@ -1,0 +1,1065 @@
+/* ============================================================================
+   shadlingo-storefront.css — Pure ShadLingo (Option A) for Imzaqi Storefront
+   Applies Nunito typography, cool ice-blue canvas, crisp white cards with 2px
+   borders + solid 3D bottom-ledge shadows (0px 4px 0px), leaf-green (#469a0d)
+   tactile uppercase push-buttons, and accessible Night-Ink dark mode across
+   all storefront pages (while leaving Admin Dashboard to AdminUnified.css).
+   ============================================================================ */
+
+/* ── 1. Unlayered Shared Tokens (Disney+ Tidepool Teal + ShadLingo Tactile Geometry) ── */
+:root,
+html[data-theme="light"] {
+  --sl-font: "Nunito Variable", "Nunito", "Plus Jakarta Sans", system-ui, sans-serif;
+  --sl-canvas: #edf6f7;
+  --sl-surface: #ffffff;
+  --sl-soft: #f1f9fa;
+  --sl-inset: #e4f2f4;
+  --sl-border: #bddbe0;
+  --sl-border-strong: #9cc6ce;
+  --sl-ledge: #bddbe0;
+  --sl-ledge-deep: #a5cdd4;
+  --sl-ink: #0b2830;
+  --sl-ink-2: #244a54;
+  --sl-muted: #456872;
+
+  --sl-accent: #027a82;
+  --sl-accent-hover: #058e97;
+  --sl-accent-lip: #01565c;
+  --sl-accent-soft: #dff5f6;
+  --sl-accent-border: #55c4cb;
+  --sl-accent-ink: #015a61;
+
+  --sl-spark: #0fa3ad;
+  --sl-ring: rgba(15, 163, 173, 0.36);
+  --sl-danger: #d92d4b;
+  --sl-danger-hover: #ea3b5a;
+  --sl-danger-lip: #9e1a32;
+
+  /* Map shared storefront tokens to Pure ShadLingo */
+  --font-sans: var(--sl-font);
+  --font-display: var(--sl-font);
+  --font-headline: var(--sl-font);
+  --font-subhead: var(--sl-font);
+
+  --paper: var(--sl-canvas);
+  --bg0: var(--sl-canvas);
+  --bg1: var(--sl-canvas);
+  --bg2: var(--sl-soft);
+  --card: var(--sl-surface);
+  --card2: var(--sl-soft);
+  --line: var(--sl-border);
+  --text: var(--sl-ink);
+  --ink: var(--sl-ink);
+  --muted: var(--sl-muted);
+  --accent: var(--sl-accent);
+
+  --brand-bg-start: var(--sl-canvas);
+  --brand-bg-mid: var(--sl-canvas);
+  --brand-bg-end: var(--sl-canvas);
+  --brand-surface: var(--sl-surface);
+  --brand-surface-strong: var(--sl-surface);
+  --brand-line: var(--sl-border);
+  --brand-text: var(--sl-ink);
+  --brand-muted: var(--sl-muted);
+  --brand-icon: var(--sl-accent);
+
+  --skeu-panel-bg: var(--sl-surface);
+  --skeu-panel-shadow: 0px 4px 0px 0px var(--sl-ledge);
+  --skeu-control-bg: var(--sl-surface);
+  --skeu-control-shadow: 0px 3px 0px 0px var(--sl-ledge);
+  --skeu-control-shadow-hover: 0px 3px 0px 0px var(--sl-border-strong);
+  --skeu-inset-bg: var(--sl-inset);
+  --skeu-inset-shadow: 0px 3px 0px 0px var(--sl-ledge);
+
+  --imzaqi-btn-face: var(--sl-accent);
+  --imzaqi-btn-face-hover: var(--sl-accent-hover);
+  --imzaqi-btn-face-active: var(--sl-accent);
+  --imzaqi-btn-border: var(--sl-accent-lip);
+  --imzaqi-btn-text: #ffffff;
+  --imzaqi-btn-text-shadow: none;
+  --imzaqi-btn-shadow: 0px 4px 0px 0px var(--sl-accent-lip);
+  --imzaqi-btn-shadow-hover: 0px 4px 0px 0px var(--sl-accent-lip);
+  --imzaqi-btn-shadow-active: 0px 1px 0px 0px var(--sl-accent-lip);
+
+  --ph-bg: var(--sl-canvas);
+  --ph-card: var(--sl-surface);
+  --ph-ink: var(--sl-ink);
+  --ph-muted: var(--sl-muted);
+  --ph-line: var(--sl-border);
+  --ph-jade: var(--sl-accent-ink);
+  --ph-mint: var(--sl-accent-soft);
+  --ph-primary: var(--sl-accent);
+  --ph-on: #ffffff;
+  --ph-hi: var(--sl-border);
+  --ph-lo: var(--sl-ledge);
+  --ph-raise: 0px 4px 0px 0px var(--sl-ledge);
+  --ph-well: 0px 3px 0px 0px var(--sl-ledge);
+  --ph-title: var(--sl-font);
+
+  --depth-accent: var(--sl-accent-ink);
+  --depth-focus: var(--sl-spark);
+  --surface-accent: var(--sl-accent-ink);
+  --shop-action: var(--sl-accent);
+  --shop-accent: var(--sl-accent-ink);
+  --depth-key: var(--sl-accent);
+  --depth-key-shadow: 0px 4px 0px 0px var(--sl-accent-lip);
+  --depth-key-press: 0px 1px 0px 0px var(--sl-accent-lip);
+}
+
+html[data-theme="dark"] {
+  --sl-canvas: #061519;
+  --sl-surface: #0d2228;
+  --sl-soft: #132d35;
+  --sl-inset: #091b20;
+  --sl-border: #1e434e;
+  --sl-border-strong: #2d5d6b;
+  --sl-ledge: #030c0e;
+  --sl-ledge-deep: #02080a;
+  --sl-ink: #eefbfd;
+  --sl-ink-2: #c5e2e8;
+  --sl-muted: #98bec8;
+
+  --sl-accent: #0fa3ad;
+  --sl-accent-hover: #16b7c2;
+  --sl-accent-lip: #086e75;
+  --sl-accent-soft: #0c3238;
+  --sl-accent-border: #1c8b94;
+  --sl-accent-ink: #72eff6;
+
+  --sl-spark: #38d5df;
+  --sl-ring: rgba(56, 213, 223, 0.4);
+  --sl-danger: #f03e5a;
+  --sl-danger-hover: #ff546f;
+  --sl-danger-lip: #a81c35;
+
+  /* Re-bind shared storefront aliases in dark mode so inherited tokens stay WCAG AA+ */
+  --paper: var(--sl-canvas);
+  --bg0: var(--sl-canvas);
+  --bg1: var(--sl-canvas);
+  --bg2: var(--sl-soft);
+  --card: var(--sl-surface);
+  --card2: var(--sl-soft);
+  --line: var(--sl-border);
+  --text: var(--sl-ink);
+  --ink: var(--sl-ink);
+  --muted: var(--sl-muted);
+  --accent: var(--sl-accent);
+
+  --brand-bg-start: var(--sl-canvas);
+  --brand-bg-mid: var(--sl-canvas);
+  --brand-bg-end: var(--sl-canvas);
+  --brand-surface: var(--sl-surface);
+  --brand-surface-strong: var(--sl-surface);
+  --brand-line: var(--sl-border);
+  --brand-text: var(--sl-ink);
+  --brand-muted: var(--sl-muted);
+  --brand-icon: var(--sl-accent-ink);
+
+  --skeu-panel-bg: var(--sl-surface);
+  --skeu-panel-shadow: 0px 4px 0px 0px var(--sl-ledge);
+  --skeu-control-bg: var(--sl-surface);
+  --skeu-control-shadow: 0px 3px 0px 0px var(--sl-ledge);
+  --skeu-control-shadow-hover: 0px 3px 0px 0px var(--sl-border-strong);
+  --skeu-inset-bg: var(--sl-inset);
+  --skeu-inset-shadow: 0px 3px 0px 0px var(--sl-ledge);
+
+  --imzaqi-btn-face: var(--sl-accent);
+  --imzaqi-btn-face-hover: var(--sl-accent-hover);
+  --imzaqi-btn-face-active: var(--sl-accent);
+  --imzaqi-btn-border: var(--sl-accent-lip);
+
+  --ph-bg: var(--sl-canvas);
+  --ph-card: var(--sl-surface);
+  --ph-ink: var(--sl-ink);
+  --ph-muted: var(--sl-muted);
+  --ph-line: var(--sl-border);
+  --ph-jade: var(--sl-accent-ink);
+  --ph-mint: var(--sl-accent-soft);
+  --ph-primary: var(--sl-accent);
+  --ph-on: #ffffff;
+  --ph-hi: var(--sl-border);
+  --ph-lo: var(--sl-ledge);
+  --ph-raise: 0px 4px 0px 0px var(--sl-ledge);
+  --ph-well: 0px 3px 0px 0px var(--sl-ledge);
+
+  --depth-accent: var(--sl-accent-ink);
+  --depth-focus: var(--sl-spark);
+  --surface-accent: var(--sl-accent-ink);
+  --shop-action: var(--sl-accent);
+  --shop-accent: var(--sl-accent-ink);
+  --depth-key: var(--sl-accent);
+}
+
+/* ── 2. Highest-Priority !important Layer (beats overlays, phone-store, storefront & legacy) ── */
+@layer shadlingo {
+  /* Base Canvas & Nunito Typography (storefront only) */
+  body:not(.is-admin-app) {
+    font-family: var(--sl-font) !important;
+    background: var(--sl-canvas) !important;
+    color: var(--sl-ink) !important;
+  }
+
+  body:not(.is-admin-app) :is(h1, h2, h3, h4, h5, p, span, a, button, input, select, textarea, label, small, strong, b, li, summary) {
+    font-family: var(--sl-font) !important;
+  }
+
+  body:not(.is-admin-app) :is(code, pre, .floating-order-code, .pay-successCode, .st-orderCode, .home-promoCard-code) {
+    font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace) !important;
+  }
+
+  body:not(.is-admin-app) :is(.catalog-page, .detail-page, .reviews-page, .checkout-page-full, .checkout-drawer, .pay-page, .status-page, .faq-page, .about-page, .promosi-page) {
+    background: var(--sl-canvas) !important;
+    color: var(--sl-ink) !important;
+  }
+
+  /* Store Vector Logo Harmonized to Disney+ Tidepool Teal (beats @layer storefront) */
+  body:not(.is-admin-app) .store-logo-svg {
+    --logo-grad-start: #1cc3cf !important;
+    --logo-grad-mid: #027a82 !important;
+    --logo-grad-end: #01565c !important;
+    --logo-lip: #013c41 !important;
+    --logo-lip-opacity: 0.68 !important;
+    --logo-text-shadow: rgba(1, 52, 58, 0.28) !important;
+  }
+
+  html[data-theme="dark"] body:not(.is-admin-app) .store-logo-svg,
+  body:not(.is-admin-app) .header.is-over-dark-hero .store-logo-svg {
+    --logo-grad-start: #28d7e3 !important;
+    --logo-grad-mid: #0fa3ad !important;
+    --logo-grad-end: #066d74 !important;
+    --logo-lip: #03454a !important;
+    --logo-lip-opacity: 1 !important;
+    --logo-text-shadow: rgba(2, 34, 38, 0.42) !important;
+  }
+
+  /* Smooth top & bottom viewport edge scrims matched to Disney+ canvas (eliminates dirty grey smudge band) */
+  html[data-theme="light"] body:not(.is-admin-app) .header:not(.is-over-dark-hero)::before {
+    background: linear-gradient(
+      180deg,
+      rgba(237, 246, 247, 0.96) 0%,
+      rgba(237, 246, 247, 0.76) 62%,
+      rgba(237, 246, 247, 0) 100%
+    ) !important;
+  }
+
+  html[data-theme="dark"] body:not(.is-admin-app) .header:not(.is-over-dark-hero)::before {
+    background: linear-gradient(
+      180deg,
+      rgba(6, 21, 25, 0.96) 0%,
+      rgba(6, 21, 25, 0.72) 62%,
+      rgba(6, 21, 25, 0) 100%
+    ) !important;
+  }
+
+  html[data-theme="light"] body:not(.is-admin-app) .viewport-edgeScrim--bottom:not(.is-over-dark-hero) {
+    background: linear-gradient(
+      0deg,
+      rgba(237, 246, 247, 0.96) 0%,
+      rgba(237, 246, 247, 0.72) 55%,
+      rgba(237, 246, 247, 0) 100%
+    ) !important;
+  }
+
+  html[data-theme="dark"] body:not(.is-admin-app) .viewport-edgeScrim--bottom:not(.is-over-dark-hero) {
+    background: linear-gradient(
+      0deg,
+      rgba(6, 21, 25, 0.96) 0%,
+      rgba(6, 21, 25, 0.72) 55%,
+      rgba(6, 21, 25, 0) 100%
+    ) !important;
+  }
+
+  /* ── Desktop & Mobile Navbar: Keep Original Floating Neumorphic Style & Shadows, Tint to Disney+ Teal ── */
+  /* Light mode (outside dark hero) */
+  html[data-theme="light"] body:not(.is-admin-app) .header:not(.is-over-dark-hero) .header-inner {
+    border: 1px solid rgba(2, 122, 130, 0.16) !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f5fbfc 58%, #eaf5f6 100%) !important;
+    box-shadow:
+      0 14px 34px rgba(11, 40, 48, 0.1),
+      0 6px 14px rgba(2, 122, 130, 0.08),
+      inset 0 2px 0 rgba(255, 255, 255, 1),
+      inset 0 -3px 0 rgba(2, 122, 130, 0.1) !important;
+  }
+
+  html[data-theme="light"] body:not(.is-admin-app) .header:not(.is-over-dark-hero) .nav a:hover,
+  html[data-theme="light"] body:not(.is-admin-app) .header:not(.is-over-dark-hero) .nav a:active {
+    background: rgba(2, 122, 130, 0.08) !important;
+    color: var(--sl-accent) !important;
+  }
+
+  html[data-theme="light"] body:not(.is-admin-app) .header:not(.is-over-dark-hero) .nav a.active,
+  html[data-theme="light"] body:not(.is-admin-app) .header:not(.is-over-dark-hero) .nav a.active:hover {
+    color: var(--sl-accent-ink) !important;
+  }
+
+  html[data-theme="light"] body:not(.is-admin-app) .header:not(.is-over-dark-hero) .nav-active-pill,
+  html[data-theme="light"] body:not(.is-admin-app) .header.is-shrunk:not(.is-over-dark-hero) .nav-active-pill,
+  html[data-theme="light"] body:not(.is-admin-app) .bottom-nav:not(.is-over-dark-hero) .bottom-nav-activePill {
+    border: 1px solid rgba(2, 122, 130, 0.24) !important;
+    background: linear-gradient(155deg, #c2e3e6 0%, #daf0f2 54%, #eef9fa 100%) !important;
+    box-shadow:
+      inset 2px 4px 7px rgba(6, 56, 62, 0.22),
+      inset -2px -2px 4px rgba(255, 255, 255, 0.96),
+      0 1px 0 rgba(255, 255, 255, 0.98) !important;
+  }
+
+  html[data-theme="light"] body:not(.is-admin-app) .header:not(.is-over-dark-hero) .theme-toggle {
+    border-color: rgba(2, 122, 130, 0.18) !important;
+    background: rgba(2, 122, 130, 0.08) !important;
+  }
+
+  html[data-theme="light"] body:not(.is-admin-app) .header:not(.is-over-dark-hero) :is(.header-cart, .header-iconAction):hover {
+    border-color: rgba(2, 122, 130, 0.28) !important;
+    box-shadow: 0 3px 10px rgba(2, 122, 130, 0.14), inset 0 1px 0 #ffffff !important;
+  }
+
+  html[data-theme="light"] body:not(.is-admin-app) .bottom-nav.bottom-nav--neumorphic:not(.is-over-dark-hero) {
+    border: 1px solid rgba(2, 122, 130, 0.16) !important;
+    background: linear-gradient(165deg, #ffffff 8%, #f4fafb 62%, #e6f3f4 100%) !important;
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -2px 2px rgba(6, 56, 62, 0.08),
+      0 10px 26px -4px rgba(11, 40, 48, 0.16),
+      0 2px 6px rgba(11, 40, 48, 0.08) !important;
+  }
+
+  html[data-theme="light"] body:not(.is-admin-app) .bottom-nav:not(.is-over-dark-hero) .bottom-nav-item.is-active,
+  html[data-theme="light"] body:not(.is-admin-app) .bottom-nav:not(.is-over-dark-hero) .bottom-nav-item.is-active .bottom-nav-icon,
+  html[data-theme="light"] body:not(.is-admin-app) .bottom-nav:not(.is-over-dark-hero) .bottom-nav-item.is-active .bottom-nav-label {
+    color: var(--sl-accent-ink) !important;
+  }
+
+  /* Dark mode & Over Dark Hero (keeps dark floating neumorphic dock + Disney+ cyan-teal accents) */
+  html[data-theme="dark"] body:not(.is-admin-app) :is(.header .header-inner, .bottom-nav.bottom-nav--neumorphic),
+  body:not(.is-admin-app) .header.is-over-dark-hero .header-inner,
+  body:not(.is-admin-app) .bottom-nav.bottom-nav--neumorphic.is-over-dark-hero {
+    background: linear-gradient(170deg, rgba(255, 255, 255, 0.07), transparent 58%, rgba(0, 0, 0, 0.14)), #122a30 !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -2px 1px rgba(0, 0, 0, 0.4),
+      0 3px 5px rgba(0, 0, 0, 0.34),
+      0 10px 22px rgba(0, 0, 0, 0.38) !important;
+  }
+
+  html[data-theme="dark"] body:not(.is-admin-app) :is(.nav-active-pill, .bottom-nav-activePill),
+  body:not(.is-admin-app) :is(.header.is-over-dark-hero .nav-active-pill, .bottom-nav.is-over-dark-hero .bottom-nav-activePill) {
+    background: linear-gradient(155deg, #07161a 0%, #0f252b 62%, #15323a 100%) !important;
+    border: 1px solid rgba(56, 213, 223, 0.24) !important;
+    box-shadow:
+      inset 2px 4px 8px rgba(0, 0, 0, 0.8),
+      inset -1.5px -1.5px 3px rgba(255, 255, 255, 0.11),
+      0 1px 0 rgba(255, 255, 255, 0.24) !important;
+  }
+
+  html[data-theme="dark"] body:not(.is-admin-app) .header .nav a.active,
+  html[data-theme="dark"] body:not(.is-admin-app) .header .nav a.active:hover,
+  body:not(.is-admin-app) .header.is-over-dark-hero .nav a.active,
+  body:not(.is-admin-app) .header.is-over-dark-hero .nav a.active:hover {
+    color: #5ee7ef !important;
+  }
+
+  html[data-theme="dark"] body:not(.is-admin-app) .header .nav a:hover,
+  body:not(.is-admin-app) .header.is-over-dark-hero .nav a:hover {
+    background: rgba(56, 213, 223, 0.14) !important;
+    color: #5ee7ef !important;
+  }
+
+  body:not(.is-admin-app) .bottom-nav.is-over-dark-hero .bottom-nav-item:not(.is-active) {
+    color: rgba(240, 251, 252, 0.82) !important;
+  }
+
+  html[data-theme="dark"] body:not(.is-admin-app) .bottom-nav .bottom-nav-item.is-active .bottom-nav-label,
+  body:not(.is-admin-app) .bottom-nav.is-over-dark-hero .bottom-nav-item.is-active .bottom-nav-label {
+    color: #f0fbfc !important;
+  }
+
+  html[data-theme="dark"] body:not(.is-admin-app) .bottom-nav .bottom-nav-item.is-active :is(.bottom-nav-icon, svg),
+  body:not(.is-admin-app) .bottom-nav.is-over-dark-hero .bottom-nav-item.is-active :is(.bottom-nav-icon, svg) {
+    color: #5ee7ef !important;
+  }
+
+  /* ── Product Cards & All Storefront Content Cards ── */
+  body:not(.is-admin-app) :is(
+    .product-tile,
+    .catalog-card,
+    .catalog-card.grid,
+    .catalog-card.list,
+    .pdx-billboard,
+    .pdx-packCard:not(.pdx-skeletonPackCard),
+    .pdx-infoCard,
+    .pdx-trustCard,
+    .home-howCard,
+    .home-promoCard,
+    .home-flashCard,
+    .home-trustCard,
+    .home-sectionCard,
+    .review-album,
+    .reviews-card:not(.review-album .reviews-card),
+    .reviews-storyCard,
+    .checkout-item-card,
+    .checkout-contactBlock,
+    .checkout-extras-collapsible,
+    .checkout-summary,
+    .checkout-promo-card,
+    .pay-stageCard,
+    .pay-contactCard,
+    .pay-qrisCard,
+    .st-heroCard,
+    .st-card,
+    .st-tabs,
+    .st-search:not(.st-search--compact),
+    .faq-card,
+    .about-card,
+    .about-slaPanel
+  ) {
+    background: var(--sl-surface) !important;
+    color: var(--sl-ink) !important;
+    border: 2px solid var(--sl-border) !important;
+    border-radius: 20px !important;
+    box-shadow: 0px 4px 0px 0px var(--sl-ledge) !important;
+    background-image: none !important;
+  }
+
+  /* Testimonials Album Card: single outer ShadLingo card with generous inner copy breathing room */
+  body:not(.is-admin-app) .review-album {
+    padding: 14px !important;
+    gap: 10px !important;
+  }
+
+  body:not(.is-admin-app) .review-album .reviews-card {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  body:not(.is-admin-app) .review-album .reviews-image {
+    border: 2px solid var(--sl-border) !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+  }
+
+  body:not(.is-admin-app) .review-album:not(.is-text) .reviews-cardCopy {
+    padding: 12px 6px 4px !important;
+  }
+
+  body:not(.is-admin-app) .review-album:not(.is-text) .reviews-cardCopy strong {
+    margin: 6px 0 4px !important;
+  }
+
+  body:not(.is-admin-app) .reviews-zoom {
+    background: var(--sl-accent) !important;
+    border-color: var(--sl-accent-lip) !important;
+  }
+
+  body:not(.is-admin-app) :is(.product-tile, .catalog-card, .pdx-packCard:not(.pdx-skeletonPackCard), .home-howCard, .home-promoCard, .home-flashCard):hover {
+    border-color: var(--sl-border-strong) !important;
+    box-shadow: 0px 5px 0px 0px var(--sl-border-strong) !important;
+  }
+
+  html body:not(.is-admin-app) .pdx-packCard:not(.pdx-skeletonPackCard).is-selected,
+  html body:not(.is-admin-app) .pdx-packCard:not(.pdx-skeletonPackCard)[aria-pressed="true"],
+  html body:not(.is-admin-app) .pdx-packCard:has(.phone-pack[aria-pressed="true"]) {
+    border: 2px solid var(--sl-accent) !important;
+    background: var(--sl-accent-soft) !important;
+    box-shadow: 0px 4px 0px 0px var(--sl-accent-lip) !important;
+    outline: none !important;
+  }
+
+  /* ProductDetail Senior UI/UX Polish: Consistent Description Box, Badges, Rating, Utility Hierarchy & Dock */
+  body:not(.is-admin-app) .phone-packTitleRow {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  body:not(.is-admin-app) .phone-packBadge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    padding: 2px 8px !important;
+    border-radius: 999px !important;
+    background: var(--sl-accent) !important;
+    color: #ffffff !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.35 !important;
+  }
+
+  body:not(.is-admin-app) .phone-metaPart {
+    white-space: nowrap !important;
+  }
+
+  body:not(.is-admin-app) .pdx-billboard .phone-rating {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: fit-content !important;
+    min-height: 30px !important;
+    padding: 2px 0 !important;
+    color: var(--sl-ink-2) !important;
+    font-size: 13px !important;
+    font-weight: 750 !important;
+  }
+
+  body:not(.is-admin-app) .pdx-billboard .phone-ratingStar {
+    color: #f59e0b !important;
+    flex-shrink: 0 !important;
+  }
+
+  body:not(.is-admin-app) .pdx-guaranteeIcon {
+    color: var(--sl-accent-ink) !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Hero metadata strip: never wrap mid-word ("Streamin/g") or box individual facts */
+  body:not(.is-admin-app) .pdx-billboard .pdx-statsChips {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px 16px !important;
+  }
+
+  body:not(.is-admin-app) .pdx-billboard .pdx-heroStat {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    color: var(--sl-ink-2) !important;
+  }
+
+  /* Category is a fact like "terjual" and "garansi": same weight, same row, no kicker pill */
+  body:not(.is-admin-app) .pdx-billboard .pdx-heroStat--category {
+    color: var(--sl-accent-ink) !important;
+    text-decoration: none !important;
+    font-weight: 800 !important;
+  }
+
+  body:not(.is-admin-app) .pdx-billboard .pdx-heroStat--category:hover {
+    text-decoration: underline !important;
+    text-underline-offset: 3px !important;
+  }
+
+  /* Headings: drop legacy dark text-shadow smudge & mobile highlighter bar behind "Testimoni Pelanggan" */
+  body:not(.is-admin-app) :is(h1, h2, h3, h4, h5, h6, .pdx-title, .pdx-sectionTitle, .phone-packTitle) {
+    text-shadow: none !important;
+  }
+
+  body:not(.is-admin-app) :is(.store-hero--catalog, .reviews-hero) h1 {
+    background: none !important;
+  }
+
+  /* Desktop Billboard visual panel keeps rounded left corners when parent overflow is visible */
+  @media (min-width: 721px) {
+    body:not(.is-admin-app) .pdx-billboard .pdx-visual {
+      border-radius: 18px 0 0 18px !important;
+    }
+  }
+
+  /* Desktop Info Tabs Card: unify to Disney+ Teal & eliminate nested box inside card */
+  body:not(.is-admin-app) .pdx-infoTabsCard {
+    background: var(--sl-surface) !important;
+    border: 2px solid var(--sl-border) !important;
+    border-radius: 20px !important;
+    box-shadow: 0px 4px 0px 0px var(--sl-ledge) !important;
+  }
+
+  body:not(.is-admin-app) .pdx-infoTabBtn.is-active {
+    background: var(--sl-accent-soft) !important;
+    color: var(--sl-accent-ink) !important;
+    border: 1.5px solid var(--sl-accent-border) !important;
+    box-shadow: none !important;
+  }
+
+  body:not(.is-admin-app) .pdx-infoTabContent,
+  body:not(.is-admin-app) .pdx-infoTabsCard .pdx-descBlock,
+  body:not(.is-admin-app) .pdx-infoTabsCard .pdx-descriptionText {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    color: var(--sl-ink-2) !important;
+  }
+
+  /* Unify desktop URUTKAN and JENIS filter groups (remove inconsistent sunken stadium bar on JENIS) */
+  body:not(.is-admin-app) .pdx-variantsSection .pdx-controlGroup,
+  body:not(.is-admin-app) .pdx-variantsSection .pdx-controlGroup[aria-label="Jenis paket"] {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  /* Hide raw scrollbar on horizontal testimonials strip */
+  body:not(.is-admin-app) .detail-page-v3 .pdx-testimoniGrid {
+    scrollbar-width: none !important;
+  }
+
+  body:not(.is-admin-app) .detail-page-v3 .pdx-testimoniGrid::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Ensure mobile sticky purchase dock never covers footer copyright at max scroll */
+  body:not(.is-admin-app):has(.pdx-passDock) .site-footer {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Package description: plain supporting text under a hairline, never a box nested inside the card */
+  body:not(.is-admin-app) .phone-pack .phone-packDesc,
+  body:not(.is-admin-app) .phone-pack[aria-pressed="true"] .phone-packDesc,
+  html[data-theme="dark"] body:not(.is-admin-app) .phone-pack[aria-pressed="true"] .phone-packDesc {
+    background: none !important;
+    border: 0 !important;
+    border-top: 1px solid var(--sl-border) !important;
+    border-radius: 0 !important;
+    padding: 9px 0 0 !important;
+    color: var(--sl-ink-2) !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 3 !important;
+    overflow: hidden !important;
+  }
+
+  /* Loading skeleton follows the live palette instead of the retired emerald panel */
+  body:not(.is-admin-app) .pdx-skeletonVisual,
+  html[data-theme] body:not(.is-admin-app) .detail-page.detail-page-v3 .pdx-billboard .pdx-skeletonVisual {
+    background: var(--sl-inset) !important;
+    border-color: var(--sl-border) !important;
+    box-shadow: none !important;
+  }
+
+  body:not(.is-admin-app) .pdx-skeletonVisualIcon,
+  body:not(.is-admin-app) .pdx-skelHeroIcon {
+    background: var(--sl-soft) !important;
+    border: 2px solid var(--sl-border) !important;
+  }
+
+  /* Billboard utility icons: quiet, flat, so the title and the CTA lead */
+  body:not(.is-admin-app) .pdx-billboard :is(.pdx-iconBtn, .pdx-backLink) {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: var(--sl-ink-2) !important;
+  }
+
+  body:not(.is-admin-app) .pdx-billboard :is(.pdx-iconBtn, .pdx-backLink):hover {
+    background: var(--sl-soft) !important;
+    border-color: var(--sl-border) !important;
+  }
+
+  /* Calm, lightweight visual weight for secondary utility buttons so Title, Price & CTA dominate */
+  body:not(.is-admin-app) :is(
+    .pdx-backLink,
+    .pdx-iconBtn,
+    .phone-sort,
+    .pdx-compareBtn,
+    .pdx-contactAdmin,
+    .pdx-mobileInfoBtn
+  ) {
+    background: var(--sl-soft) !important;
+    color: var(--sl-ink-2) !important;
+    border: 1.5px solid var(--sl-border) !important;
+    border-radius: 12px !important;
+    box-shadow: 0px 2px 0px 0px var(--sl-ledge) !important;
+    font-weight: 750 !important;
+    min-height: 36px !important;
+  }
+
+  body:not(.is-admin-app) .pdx-contactAdmin,
+  body:not(.is-admin-app) .pdx-mobileInfoBtn {
+    padding: 8px 13px !important;
+    min-height: 40px !important;
+  }
+
+  body:not(.is-admin-app) .pdx-soldOutToggle {
+    background: var(--sl-soft) !important;
+    color: var(--sl-muted) !important;
+    border: 1.5px dashed var(--sl-border-strong) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+    min-height: 48px !important;
+    padding: 10px 14px !important;
+  }
+
+  body:not(.is-admin-app) .pdx-soldOutCount {
+    background: var(--sl-surface) !important;
+    border: 1.5px solid var(--sl-border) !important;
+    color: var(--sl-ink-2) !important;
+    font-weight: 800 !important;
+  }
+
+  /* Unmistakable +Cart button in sticky mobile dock */
+  body:not(.is-admin-app) .pdx-passDockCart {
+    background: var(--sl-accent-soft) !important;
+    color: var(--sl-accent-ink) !important;
+    border: 2px solid var(--sl-accent-border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0px 3px 0px 0px var(--sl-accent-border) !important;
+  }
+
+  body:not(.is-admin-app) .pdx-addCartGlyph {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body:not(.is-admin-app) .pdx-addCartPlus {
+    position: absolute !important;
+    top: -6px !important;
+    right: -7px !important;
+    background: var(--sl-accent) !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    padding: 1.5px !important;
+    box-shadow: 0 0 0 1.5px var(--sl-surface) !important;
+  }
+
+  @media (max-width: 720px) {
+    body:not(.is-admin-app) .pdx-contentLoaded {
+      padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    body:not(.is-admin-app) .phone-productInfo {
+      margin-top: 8px !important;
+    }
+
+    body:not(.is-admin-app) .reviews-page {
+      padding-top: calc(var(--site-header-offset, 0px) + 22px) !important;
+    }
+  }
+
+  /* Product Tile Icon & Sub-Surfaces */
+  body:not(.is-admin-app) :is(.product-tile-icon, .catalog-cardIcon, .home-howCard-icon) {
+    border: 2px solid var(--sl-border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0px 3px 0px 0px var(--sl-ledge) !important;
+    background: var(--sl-soft) !important;
+  }
+
+  /* ── Primary Tactile 3D Buttons (ShadLingo Leaf Green Bold Uppercase) ── */
+  body:not(.is-admin-app) :is(
+    .btn:not(.btn-ghost):not(.btn-danger):not(.btn-destructive),
+    .btn-primary,
+    .hx-btn-primary,
+    .help-button:not(.help-button--secondary),
+    .reviews-button:not(.reviews-button--secondary),
+    .pdx-passDockBuy,
+    .pdx-packCard .pdx-buyNowBtn,
+    .checkout-summaryBtn,
+    .checkout-floating-bar-btn,
+    .pay-confirmBtn,
+    .pay-confirmPrimaryBtn,
+    .pay-successActions .btn:not(.btn-ghost),
+    .st-checkBtn,
+    .np-popup-btnPrimary,
+    .ac-shop,
+    .fsp-shop,
+    .catalog-sheetFoot .btn:not(.btn-ghost),
+    .confirm-dialog-actions .btn:not(.btn-danger):not(.btn-ghost),
+    .sw-update-toast .btn
+  ) {
+    background: var(--sl-accent) !important;
+    color: #ffffff !important;
+    border: 2px solid var(--sl-accent-lip) !important;
+    border-radius: 14px !important;
+    box-shadow: 0px 4px 0px 0px var(--sl-accent-lip) !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    text-shadow: none !important;
+    transition: transform 0.09s ease, box-shadow 0.09s ease, background-color 0.14s ease !important;
+  }
+
+  body:not(.is-admin-app) :is(
+    .btn:not(.btn-ghost):not(.btn-danger):not(.btn-destructive),
+    .btn-primary,
+    .hx-btn-primary,
+    .pdx-passDockBuy,
+    .pdx-packCard .pdx-buyNowBtn,
+    .checkout-summaryBtn,
+    .checkout-floating-bar-btn,
+    .pay-confirmBtn,
+    .pay-confirmPrimaryBtn,
+    .st-checkBtn,
+    .np-popup-btnPrimary,
+    .ac-shop,
+    .fsp-shop
+  ):hover:not(:disabled) {
+    background: var(--sl-accent-hover) !important;
+    box-shadow: 0px 4px 0px 0px var(--sl-accent-lip) !important;
+    transform: translateY(0) !important;
+  }
+
+  body:not(.is-admin-app) :is(
+    .btn:not(.btn-ghost):not(.btn-danger):not(.btn-destructive),
+    .btn-primary,
+    .hx-btn-primary,
+    .pdx-passDockBuy,
+    .pdx-packCard .pdx-buyNowBtn,
+    .checkout-summaryBtn,
+    .checkout-floating-bar-btn,
+    .pay-confirmBtn,
+    .pay-confirmPrimaryBtn,
+    .st-checkBtn,
+    .np-popup-btnPrimary,
+    .ac-shop,
+    .fsp-shop
+  ):active:not(:disabled) {
+    background: var(--sl-accent) !important;
+    transform: translateY(3px) !important;
+    box-shadow: 0px 1px 0px 0px var(--sl-accent-lip) !important;
+  }
+
+  /* ── Secondary / Ghost / Chip / Icon Tactile Buttons ── */
+  body:not(.is-admin-app) :is(
+    .btn-ghost,
+    .hx-btn-secondary,
+    .help-button--secondary,
+    .reviews-button--secondary,
+    .pay-confirmSecondaryBtn,
+    .vcm-dismissBtn,
+    .catalog-quickChip,
+    .catalog-chip,
+    .catalog-heroFilterBtn,
+    .reviews-filters button,
+    .pdx-filterChip,
+    .pdx-addBtn:not(.pdx-passDockCart),
+    .checkout-item-remove,
+    .qty-btn,
+    .st-copyCodeBtn,
+    .st-pasteBtn,
+    .pay-qrisDownload,
+    .st-stageActions .btn-ghost,
+    .modal-close,
+    .pay-successClose,
+    .pay-confirmCloseBtn,
+    .vcm-close,
+    .catalog-sheetClose,
+    .np-popup-close,
+    .ac-popup-closeFloat,
+    .fsp-closeFloat,
+    .floating-order-status
+  ) {
+    background: var(--sl-surface) !important;
+    color: var(--sl-ink) !important;
+    border: 2px solid var(--sl-border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0px 3px 0px 0px var(--sl-ledge) !important;
+    font-weight: 800 !important;
+    text-shadow: none !important;
+    transition: transform 0.09s ease, box-shadow 0.09s ease, background-color 0.14s ease, border-color 0.14s ease !important;
+  }
+
+  body:not(.is-admin-app) :is(
+    .btn-ghost,
+    .hx-btn-secondary,
+    .catalog-quickChip,
+    .catalog-chip,
+    .catalog-heroFilterBtn,
+    .reviews-filters button,
+    .pdx-iconBtn,
+    .pdx-backLink,
+    .pdx-contactAdmin,
+    .pdx-filterChip,
+    .pdx-addBtn,
+    .phone-sort,
+    .qty-btn,
+    .st-copyCodeBtn,
+    .st-pasteBtn
+  ):not(.active):not(.is-active):not([aria-pressed="true"]):hover:not(:disabled) {
+    background: var(--sl-soft) !important;
+    border-color: var(--sl-border-strong) !important;
+    box-shadow: 0px 3px 0px 0px var(--sl-border-strong) !important;
+    transform: translateY(0) !important;
+  }
+
+  body:not(.is-admin-app) :is(
+    .btn-ghost,
+    .hx-btn-secondary,
+    .catalog-quickChip,
+    .catalog-chip,
+    .catalog-heroFilterBtn,
+    .reviews-filters button,
+    .pdx-iconBtn,
+    .pdx-backLink,
+    .pdx-contactAdmin,
+    .pdx-filterChip,
+    .pdx-addBtn,
+    .phone-sort,
+    .qty-btn,
+    .st-copyCodeBtn,
+    .st-pasteBtn
+  ):not(.active):not(.is-active):not([aria-pressed="true"]):active:not(:disabled) {
+    transform: translateY(2px) !important;
+    box-shadow: 0px 1px 0px 0px var(--sl-ledge) !important;
+  }
+
+  /* Active Filter Chips / Tabs -> Disney+ Tidepool Teal (keeps contrast on hover & hold) */
+  body:not(.is-admin-app) :is(
+    .catalog-quickChip.active,
+    .catalog-chip.active,
+    .catalog-heroFilterBtn.active,
+    .phone-sort.is-active,
+    .reviews-filters button[aria-pressed="true"],
+    .pdx-filterChip.active,
+    .pdx-filterChip[aria-pressed="true"]
+  ) {
+    background: var(--sl-accent) !important;
+    color: #ffffff !important;
+    border: 2px solid var(--sl-accent-lip) !important;
+    box-shadow: 0px 3px 0px 0px var(--sl-accent-lip) !important;
+  }
+
+  body:not(.is-admin-app) :is(
+    .catalog-quickChip.active,
+    .catalog-chip.active,
+    .catalog-heroFilterBtn.active,
+    .phone-sort.is-active,
+    .reviews-filters button[aria-pressed="true"],
+    .pdx-filterChip.active,
+    .pdx-filterChip[aria-pressed="true"]
+  ):hover:not(:disabled) {
+    background: var(--sl-accent-hover) !important;
+    color: #ffffff !important;
+    border-color: var(--sl-accent-lip) !important;
+    box-shadow: 0px 3px 0px 0px var(--sl-accent-lip) !important;
+    transform: translateY(0) !important;
+  }
+
+  body:not(.is-admin-app) :is(
+    .catalog-quickChip.active,
+    .catalog-chip.active,
+    .catalog-heroFilterBtn.active,
+    .phone-sort.is-active,
+    .reviews-filters button[aria-pressed="true"],
+    .pdx-filterChip.active,
+    .pdx-filterChip[aria-pressed="true"]
+  ):active:not(:disabled) {
+    background: var(--sl-accent) !important;
+    color: #ffffff !important;
+    border-color: var(--sl-accent-lip) !important;
+    transform: translateY(2px) !important;
+    box-shadow: 0px 1px 0px 0px var(--sl-accent-lip) !important;
+  }
+
+  /* Danger Buttons -> ShadLingo Coral Red */
+  body:not(.is-admin-app) :is(.btn-danger, .btn-destructive) {
+    background: var(--sl-danger) !important;
+    color: #ffffff !important;
+    border: 2px solid var(--sl-danger-lip) !important;
+    border-radius: 14px !important;
+    box-shadow: 0px 4px 0px 0px var(--sl-danger-lip) !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    text-shadow: none !important;
+  }
+
+  body:not(.is-admin-app) :is(.btn-danger, .btn-destructive):hover:not(:disabled) {
+    background: var(--sl-danger-hover) !important;
+    transform: translateY(0) !important;
+  }
+
+  body:not(.is-admin-app) :is(.btn-danger, .btn-destructive):active:not(:disabled) {
+    transform: translateY(3px) !important;
+    box-shadow: 0px 1px 0px 0px var(--sl-danger-lip) !important;
+  }
+
+  /* ── Inputs, Search Shells & Textareas (Exact ShadLingo NOTES Style) ── */
+  body:not(.is-admin-app) :is(
+    .catalog-heroSearch,
+    .hero-search-shell,
+    .catalog-commandSearch,
+    .catalog-filterSearch,
+    .reviews-search,
+    .st-inputWrap,
+    .checkout-contactBlock .input,
+    .checkout-promo-controls .input,
+    .pay-contactCard .input,
+    .modal .input,
+    .modal textarea,
+    .modal select
+  ) {
+    background: var(--sl-inset) !important;
+    color: var(--sl-ink) !important;
+    border: 2px solid var(--sl-border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0px 3px 0px 0px var(--sl-ledge) !important;
+    font-weight: 700 !important;
+  }
+
+  body:not(.is-admin-app) :is(
+    .catalog-heroSearch,
+    .hero-search-shell,
+    .catalog-commandSearch,
+    .catalog-filterSearch,
+    .reviews-search,
+    .st-inputWrap
+  ):focus-within,
+  body:not(.is-admin-app) :is(.checkout-contactBlock .input, .checkout-promo-controls .input, .pay-contactCard .input, .modal .input, .modal textarea):focus {
+    background: var(--sl-surface) !important;
+    border-color: var(--sl-spark) !important;
+    box-shadow: 0px 3px 0px 0px var(--sl-spark), 0 0 0 3px var(--sl-ring) !important;
+  }
+
+  /* ── Modals, Drawers, Sheets & Toasts (Storefront) ── */
+  body:not(.is-admin-app) :is(
+    .modal,
+    .pay-confirmModal,
+    .reviews-lightbox,
+    .vcm,
+    .catalog-sheet,
+    .checkout-drawer,
+    .np-popup-card,
+    .fsp-billboard,
+    .ac-billboard
+  ) {
+    background: var(--sl-surface) !important;
+    color: var(--sl-ink) !important;
+    border: 2px solid var(--sl-border) !important;
+    border-radius: 22px !important;
+    box-shadow: 0px 8px 0px 0px var(--sl-ledge-deep), 0 22px 54px rgba(18, 32, 45, 0.28) !important;
+  }
+
+  body:not(.is-admin-app) :is(.toast, .achievement-toast-inner, .sw-update-toast, .abandoned-cart-banner) {
+    background: var(--sl-surface) !important;
+    color: var(--sl-ink) !important;
+    border: 2px solid var(--sl-border) !important;
+    border-radius: 18px !important;
+    box-shadow: 0px 4px 0px 0px var(--sl-ledge), 0 12px 28px rgba(18, 32, 45, 0.16) !important;
+  }
+
+  /* Soft Pill Badges & Sub-containers */
+  body:not(.is-admin-app) :is(.pay-successHero, .pay-confirmTotalCard, .vcm-tableWrap) {
+    background: var(--sl-soft) !important;
+    border: 2px solid var(--sl-border) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+  }
+
+  body:not(.is-admin-app) :is(.product-tile-pill, .home-popularSold, .floating-order-code) {
+    font-weight: 800 !important;
+  }
+
+  /* Respect prefers-reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    body:not(.is-admin-app) :is(button, a, .btn, .product-tile, .catalog-card) {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+}

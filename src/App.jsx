@@ -7,6 +7,7 @@ import PageLoader from "./components/PageLoader";
 import NetworkBridge from "./components/NetworkBridge";
 import Confetti from "./components/Confetti";
 import FloatingOrderStatus from "./components/FloatingOrderStatus";
+import ChristmasThemeLayer from "./components/ChristmasThemeLayer";
 import PageErrorBoundary from "./components/PageErrorBoundary";
 import Home from "./pages/Home";
 import { PresenceProvider } from "./context/PresenceContext";
@@ -38,6 +39,7 @@ const AdminDashboard = lazyPage("adminDashboard");
 const FlashSalePopup = React.lazy(() => import("./components/FlashSalePopup"));
 const AcademicPopup = React.lazy(() => import("./components/AcademicPopup"));
 const NewProductPopup = React.lazy(() => import("./components/NewProductPopup"));
+const NataruPopup = React.lazy(() => import("./components/NataruPopup"));
 const AchievementToast = React.lazy(() => import("./components/AchievementToast"));
 const AbandonedCartBanner = React.lazy(() => import("./components/AbandonedCartBanner"));
 const SwUpdateToast = React.lazy(() => import("./components/SwUpdateToast"));
@@ -85,6 +87,7 @@ function StorefrontOverlays() {
   return (
     <Suspense fallback={null}>
       <FlashSalePopup />
+      <NataruPopup />
       <AcademicPopup />
       <NewProductPopup />
     </Suspense>
@@ -247,6 +250,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <PresenceProvider>
+        <ChristmasThemeLayer />
         <ReferralCapture />
         <NetworkBridge />
         {overlayReady ? (

@@ -1,0 +1,565 @@
+/* ============================================================================
+   Nataru (Natal & Tahun Baru) Popup Modal — Tactile Holiday Gift-Drop Edition
+   Crafted for Gen-Z / Mahasiswa aesthetic: playful candy-cane crimson stage,
+   warm fairy lights, custom 3D teal-and-gold gift box + Santa hat, sticker tag,
+   perforated voucher ticket, and punchy ShadLingo 3D push-button.
+   ============================================================================ */
+
+.nataru-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  background: rgba(6, 21, 25, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: nataruFadeIn 0.24s ease both;
+}
+
+@keyframes nataruFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nataruPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(18px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.015) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.nataru-popup-card {
+  --nataru-paper: #fffdf8;
+  --nataru-ink: #0f2930;
+  --nataru-muted: #45656e;
+  --nataru-border: #e6d8c8;
+  --nataru-ledge: #d4c0aa;
+  --nataru-crimson: #d62839;
+  --nataru-crimson-hover: #e63946;
+  --nataru-crimson-lip: #961421;
+  --nataru-ticket-bg: #fff5e4;
+  --nataru-ticket-border: #eab676;
+
+  position: relative;
+  width: min(420px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  border-radius: 26px;
+  border: 2.5px solid var(--nataru-border);
+  background: var(--nataru-paper);
+  color: var(--nataru-ink);
+  font-family: var(--sl-font, "Nunito Variable", "Nunito", system-ui, sans-serif);
+  box-shadow:
+    0px 8px 0px 0px var(--nataru-ledge),
+    0 26px 64px rgba(6, 21, 25, 0.42);
+  animation: nataruPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-theme="dark"] .nataru-popup-card {
+  --nataru-paper: #0d2228;
+  --nataru-ink: #fffaf2;
+  --nataru-muted: #b7d5dd;
+  --nataru-border: #234955;
+  --nataru-ledge: #040d10;
+  --nataru-ticket-bg: #142f38;
+  --nataru-ticket-border: #e5b24e;
+
+  box-shadow:
+    0px 8px 0px 0px var(--nataru-ledge),
+    0 30px 76px rgba(0, 0, 0, 0.65);
+}
+
+.nataru-popup-close {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  z-index: 6;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 250, 242, 0.38);
+  background: rgba(88, 12, 22, 0.48);
+  color: #fffaf2;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.14s ease;
+}
+
+.nataru-popup-close:hover {
+  background: rgba(88, 12, 22, 0.75);
+  transform: scale(1.06);
+}
+
+.nataru-popup-close:active {
+  transform: translateY(2px);
+}
+
+.nataru-popup-content.is-preview {
+  pointer-events: none;
+}
+
+/* Crisp Candy-Cane Holiday Gift Tape across the very top rim */
+.nataru-candyTop {
+  height: 7px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    #d62839 0px,
+    #d62839 10px,
+    #fffaf2 10px,
+    #fffaf2 20px,
+    #0fa3ad 20px,
+    #0fa3ad 30px,
+    #fffaf2 30px,
+    #fffaf2 40px
+  );
+}
+
+/* Festive Candy-Cane Crimson Illustrated Stage */
+.nataru-popup-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px 20px 30px;
+  background:
+    radial-gradient(circle at 50% 44%, #e63946 0%, #c81e32 62%, #a61425 100%);
+  overflow: hidden;
+}
+
+.nataru-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  pointer-events: none;
+}
+
+.nataru-giftArt {
+  position: relative;
+  z-index: 2;
+  width: 132px;
+  height: 108px;
+  margin-top: 8px;
+  filter: drop-shadow(0 8px 16px rgba(72, 6, 14, 0.32));
+}
+
+/* Playful Tilted Holiday Sticker Tag */
+.nataru-popup-badge {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 4px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2px solid #2b1408;
+  background: #ffca3a;
+  color: #2b1408;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0px 3px 0px 0px #2b1408;
+  transform: rotate(-2deg);
+}
+
+/* Pillowy Scalloped Snow Bank dividing crimson roof from cream paper */
+.nataru-snowWave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 24px;
+  color: var(--nataru-paper);
+  display: block;
+  pointer-events: none;
+}
+
+.nataru-popup-body {
+  padding: 10px 24px 6px;
+  text-align: center;
+}
+
+.nataru-popup-title {
+  margin: 0 0 8px;
+  font-size: clamp(21px, 5vw, 25px);
+  font-weight: 900;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--nataru-ink);
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+
+.nataru-popup-desc {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--nataru-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Active Flash Sale Products Showcase inside Nataru Popup */
+.nataru-flashWrap {
+  margin-top: 14px;
+  text-align: left;
+  display: grid;
+  gap: 8px;
+}
+
+.nataru-flashHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nataru-flashPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #d62839;
+  color: #ffdf73;
+  border: 1.5px solid #8a1020;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.nataru-flashCount {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--nataru-muted);
+}
+
+.nataru-flashList {
+  display: grid;
+  gap: 8px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding-bottom: 3px;
+}
+
+.nataru-flashItem {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 2px solid var(--nataru-border);
+  background: #ffffff;
+  color: var(--nataru-ink);
+  box-shadow: 0px 3px 0px 0px var(--nataru-ledge);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.09s ease, box-shadow 0.09s ease, border-color 0.14s ease;
+}
+
+html[data-theme="dark"] .nataru-flashItem {
+  background: #132d35;
+}
+
+.nataru-flashItem:hover {
+  border-color: #d62839;
+}
+
+.nataru-flashItem:active {
+  transform: translateY(2px);
+  box-shadow: 0px 1px 0px 0px var(--nataru-ledge);
+}
+
+.nataru-flashThumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #eaf5f6;
+  border: 1.5px solid var(--nataru-border);
+  font-weight: 900;
+  font-size: 15px;
+  color: #027a82;
+}
+
+html[data-theme="dark"] .nataru-flashThumb {
+  background: #0a1b20;
+  color: #5ee7ef;
+}
+
+.nataru-flashThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.nataru-flashInfo {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nataru-flashInfo strong {
+  font-size: 12.5px;
+  font-weight: 850;
+  line-height: 1.25;
+  color: var(--nataru-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nataru-flashInfo small {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--nataru-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nataru-flashPricing {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.nataru-flashTopPrice {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nataru-flashTopPrice del {
+  font-size: 10px;
+  color: var(--nataru-muted);
+  font-weight: 700;
+}
+
+.nataru-flashTopPrice em {
+  font-style: normal;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #d62839;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 900;
+}
+
+.nataru-flashPricing strong {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #027a82;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="dark"] .nataru-flashPricing strong {
+  color: #72eff6;
+}
+
+.nataru-flashArrow {
+  color: var(--nataru-muted);
+  flex-shrink: 0;
+}
+
+/* Tactile Perforated Holiday Voucher Ticket */
+.nataru-ticket {
+  position: relative;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2px dashed var(--nataru-ticket-border);
+  background: var(--nataru-ticket-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+
+.nataru-ticket::before,
+.nataru-ticket::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--nataru-paper);
+  border: 2px solid var(--nataru-ticket-border);
+  transform: translateY(-50%);
+}
+
+.nataru-ticket::before {
+  left: -9px;
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.nataru-ticket::after {
+  right: -9px;
+  border-right-color: transparent;
+  border-top-color: transparent;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.nataru-ticketLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nataru-ticketLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #b43214;
+}
+
+html[data-theme="dark"] .nataru-ticketLabel {
+  color: #ffca3a;
+}
+
+.nataru-ticketCode {
+  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--nataru-ink);
+  overflow-wrap: anywhere;
+}
+
+.nataru-ticketCopyBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 11px;
+  border: 2px solid #01565c;
+  background: #027a82;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-shadow: 0px 3px 0px 0px #01565c;
+  cursor: pointer;
+  transition: transform 0.09s ease, box-shadow 0.09s ease, background-color 0.14s ease;
+}
+
+.nataru-ticketCopyBtn:hover {
+  background: #058e97;
+}
+
+.nataru-ticketCopyBtn:active {
+  transform: translateY(2px);
+  box-shadow: 0px 1px 0px 0px #01565c;
+}
+
+.nataru-ticketCopyBtn.is-copied {
+  background: #469a0d;
+  border-color: #327307;
+  box-shadow: 0px 3px 0px 0px #327307;
+}
+
+/* Chunky 3D Candy-Cane Crimson CTA Button */
+.nataru-popup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 24px 20px;
+}
+
+.nataru-popup-btnPrimary {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 15px;
+  border: 2px solid var(--nataru-crimson-lip);
+  background: var(--nataru-crimson);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0px 4px 0px 0px var(--nataru-crimson-lip);
+  transition: transform 0.09s ease, box-shadow 0.09s ease, background-color 0.14s ease;
+}
+
+.nataru-popup-btnPrimary:hover {
+  background: var(--nataru-crimson-hover);
+}
+
+.nataru-popup-btnPrimary:active {
+  transform: translateY(3px);
+  box-shadow: 0px 1px 0px 0px var(--nataru-crimson-lip);
+}
+
+.nataru-popup-btnMuted {
+  width: 100%;
+  min-height: 38px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--nataru-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nataru-popup-btnMuted:hover {
+  color: var(--nataru-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nataru-popup-backdrop,
+  .nataru-popup-card {
+    animation: none;
+  }
+}

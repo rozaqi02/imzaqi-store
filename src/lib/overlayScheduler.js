@@ -32,6 +32,7 @@ export const OVERLAY_TIMING = {
  */
 export const OVERLAY_PRIORITY = {
   flashSalePopup: 40,
+  nataruPopup: 35,
   newProductPopup: 30,
   academicPopup: 20,
 };

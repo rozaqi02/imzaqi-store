@@ -18,6 +18,7 @@ import {
   Images,
   Info,
   LayoutGrid,
+  Plus,
   Star,
   SlidersHorizontal,
   Share2,
@@ -316,7 +317,7 @@ function parseDurationDays(text) {
 function getPricePerDay(variant, price) {
   if (!variant || !price || price <= 0) return null;
   const days = parseDurationDays(`${variant.duration_label || ""} ${variant.name || ""}`);
-  if (!Number.isFinite(days) || days < 7 || days > 3660) return null;
+  if (!Number.isFinite(days) || days < 1 || days > 3660) return null;
   const raw = price / days;
   if (!Number.isFinite(raw) || raw < 50) return null;
   return raw >= 500 ? Math.round(raw / 100) * 100 : Math.round(raw / 50) * 50;
@@ -530,32 +531,41 @@ const VariantCard = React.memo(({
     variant.requires_buyer_email ? "Perlu email" : null,
   ].filter(Boolean);
 
-  const pricePerMonth = getPricePerMonth(variant, effectivePrice, isPhone);
+  const pricePerMonth = getPricePerMonth(variant, effectivePrice, false);
+  const pricePerDay = getPricePerDay(variant, effectivePrice);
   if (isPhone) {
-    const unit = pricePerMonth || getPricePerDay(variant, effectivePrice);
     const stockText = out ? "Stok habis" : !Number.isFinite(stock) ? "Tersedia" : `${lowStock ? "Sisa" : "Stok"} ${stock}`;
     const descSummary = String(descriptionBody || "").replace(/\s+/g, " ").trim();
     return (
       <article className={cardProps.className} id={`paket-${variant.id}`} tabIndex={-1}>
         <button type="button" className="phone-pack" aria-pressed={isSelected} onClick={cardProps.onClick}>
           <span className="phone-packChoice" aria-hidden="true">{isSelected && <Check size={15} />}</span>
-          <strong className="phone-packTitle">{durationLabel || variant.name || "Paket"}</strong>
+          <span className="phone-packTitleRow">
+            <strong className="phone-packTitle">{durationLabel || variant.name || "Paket"}</strong>
+            {isTopSeller && !out ? (
+              <span className="phone-packBadge">
+                <Flame size={11} aria-hidden="true" />
+                Terlaris
+              </span>
+            ) : null}
+          </span>
           <strong className="phone-packAmount">{formatIDR(effectivePrice)}</strong>
           <span className="phone-packMeta">
-            {durationLabel && variant.name && variant.name !== durationLabel ? `${variant.name} · ` : ""}{stockText}
+            {durationLabel && variant.name && variant.name !== durationLabel ? <span className="phone-metaPart">{variant.name}</span> : null}
+            {durationLabel && variant.name && variant.name !== durationLabel ? <span aria-hidden="true"> · </span> : null}
+            <span className="phone-metaPart">{stockText}</span>
+            {soldCount > 0 ? <><span aria-hidden="true"> · </span><span className="phone-metaPart">{soldCount} terjual</span></> : null}
           </span>
-          {unit ? <span className="phone-packUnit">{formatIDR(unit)} / {pricePerMonth ? "bulan" : "hari"}</span> : null}
+          {pricePerDay ? <span className="phone-packUnit">{formatIDR(pricePerDay)} / hari</span> : null}
           {guaranteeLabel ? <span className="phone-packWarranty">{guaranteeLabel}</span> : null}
           {variant.requires_buyer_email ? <span className="phone-packEmailHint">Perlu email pembeli</span> : null}
           {descSummary ? <span className="phone-packDesc">{descSummary}</span> : null}
           {flashDiscount > 0 && <span className="phone-deal"><s>{formatIDR(variant.price_idr)}</s> −{flashDiscount}%</span>}
-          {soldCount > 0 && <span className="phone-packSales">{soldCount} terjual{isTopSeller && !out ? " · Terlaris" : ""}</span>}
         </button>
         {out && <RestockRequest product={product} variant={variant} adminUrl={adminUrl} />}
       </article>
     );
   }
-  const pricePerDay = !pricePerMonth ? getPricePerDay(variant, effectivePrice) : null;
   const packBadge = resolvePackBadge({
     out,
     flashDiscount,
@@ -571,7 +581,7 @@ const VariantCard = React.memo(({
         <div className="pdx-packHeadRow">
           <h3 className="pdx-packName">{packDisplayName(variant, siblingVariants)}</h3>
           <div className="pdx-packHeadControls">
-            {packBadge ? (
+            {packBadge && packBadge.type !== "terlaris" && packBadge.type !== "hemat" ? (
               <span className="pdx-packBadgeAnchor">
                 {showBadgeBubble ? (
                   <span
@@ -640,13 +650,13 @@ const VariantCard = React.memo(({
           ) : (
             <div className="pdx-packPrice">{formatIDR(variant.price_idr)}</div>
           )}
-          {pricePerMonth ? (
+          {pricePerDay ? (
+            <div className="pdx-pricePerDay">
+              ≈ {formatIDR(pricePerDay)}/hr{pricePerMonth ? ` · ${formatIDR(pricePerMonth)}/bln` : ""}
+            </div>
+          ) : pricePerMonth ? (
             <div className="pdx-pricePerMonth">
               ({formatIDR(pricePerMonth)}/bln)
-            </div>
-          ) : pricePerDay ? (
-            <div className="pdx-pricePerDay">
-              ≈ {formatIDR(pricePerDay)}/hr
             </div>
           ) : null}
         </div>
@@ -661,7 +671,10 @@ const VariantCard = React.memo(({
             disabled={out || checkingPrice}
             aria-label={`Tambah ${packDisplayName(variant, siblingVariants)} ke keranjang`}
           >
-            <ShoppingCart size={18} />
+            <span className="pdx-addCartGlyph" aria-hidden="true">
+              <ShoppingCart size={18} />
+              <Plus size={10} strokeWidth={3.2} className="pdx-addCartPlus" />
+            </span>
           </button>
           <button
             className={`btn btn-sm pdx-buyNowBtn ${out ? "btn-disabled" : ""}`}
@@ -1458,15 +1471,6 @@ export default function ProductDetail() {
                       </button>
 
                       <div className="pdx-topActions">
-                        <Link
-                          to={`/produk?cats=${productCategory.key}`}
-                          className="pdx-label pdx-categoryPill"
-                          data-category={productCategory.key}
-                          aria-label={`Lihat produk kategori ${productCategory.label}`}
-                        >
-                          <CategoryIcon size={12} aria-hidden="true" />
-                          <span>{productCategory.label}</span>
-                        </Link>
                         <button
                           type="button"
                           className="pdx-iconBtn pdx-pricelistBtn"
@@ -1492,8 +1496,10 @@ export default function ProductDetail() {
 
                   {productTestimonials.length > 0 && (
                     <Link className="phone-rating" to={reviewLink(product.id, product.name)}>
-                      {averageRating && <><Star size={15} /> {averageRating} / 5 · </>}
-                      {productTestimonials.length} ulasan <ChevronRight size={15} />
+                      <Star size={14} className="phone-ratingStar" fill="currentColor" aria-hidden="true" />
+                      {averageRating ? <span>{averageRating} / 5 · </span> : null}
+                      <span>{productTestimonials.length} testimoni</span>
+                      <ChevronRight size={14} aria-hidden="true" />
                     </Link>
                   )}
                   <div className="pdx-statsStrip">
@@ -1504,17 +1510,30 @@ export default function ProductDetail() {
                       </strong>
                     </div>
                     <div className="pdx-statsChips">
+                      <Link
+                        to={`/produk?cats=${productCategory.key}`}
+                        className="pdx-heroStat pdx-heroStat--category"
+                        data-category={productCategory.key}
+                        aria-label={`Lihat produk kategori ${productCategory.label}`}
+                      >
+                        <CategoryIcon size={13} aria-hidden="true" />
+                        {productCategory.label}
+                      </Link>
                       <span className="pdx-heroStat" hidden={isPhone && !soldTotal}>
                         <ShoppingBag size={13} />
                         {soldTotal} terjual
                       </span>
                       <span className="pdx-heroStat" title={guaranteePreview}>
-                        <BannerGraphic
-                          name={isAcademicProduct(product) ? "academic_grad" : "shield_star"}
-                          alwaysVisible
-                          height={20}
-                          className="pdx-guaranteeMascot"
-                        />
+                        {isAcademicProduct(product) ? (
+                          <BannerGraphic
+                            name="academic_grad"
+                            alwaysVisible
+                            height={20}
+                            className="pdx-guaranteeMascot"
+                          />
+                        ) : (
+                          <ShieldCheck size={15} className="pdx-guaranteeIcon" aria-hidden="true" />
+                        )}
                         {guaranteePreview}
                         {needsEmail && " · Perlu email"}
                       </span>
@@ -1536,7 +1555,7 @@ export default function ProductDetail() {
                 <div className="pdx-variantsHead">
                   <div className="pdx-variantsTitleRow">
                     <h2 className="pdx-sectionTitle">{isPhone ? "Pilih paket" : `Paket ${product.name}`}</h2>
-                    {isPhone && variants.length > 1 && (
+                    {isPhone && variants.length > 3 && (
                       <button type="button" className={`phone-sort${activeTab !== "semua" || variantSort !== "reco" ? " is-active" : ""}`}
                         aria-label="Urutkan dan filter paket" aria-expanded={showPackControls} onClick={() => setShowPackControls(!showPackControls)}>
                         <SlidersHorizontal size={18} />
@@ -1712,8 +1731,8 @@ export default function ProductDetail() {
                 <h2 id="pdx-testimoni-title" className="pdx-sectionTitle">Lihat Testimoni {product.name}</h2>
                 <p className="pdx-testimoniDesc">
                   {productTestimonials.length > 0
-                    ? "Ketuk untuk memperbesar dan membaca ulasan."
-                    : `Belum ada testimoni khusus ${product.name}. Kamu tetap bisa cek ulasan produk lainnya.`}
+                    ? "Ketuk untuk memperbesar dan melihat testimoni."
+                    : `Belum ada testimoni khusus ${product.name}. Kamu tetap bisa cek testimoni produk lainnya.`}
                 </p>
               </div>
             </div>
@@ -1744,7 +1763,7 @@ export default function ProductDetail() {
                         decoding="async"
                       />}
                       <span className="pdx-testimoniThumbDate">
-                        {dateLabel || "Lihat ulasan"} <ZoomIn size={16} aria-hidden="true" />
+                        {dateLabel || "Lihat testimoni"} <ZoomIn size={16} aria-hidden="true" />
                       </span>
                     </button>
                   );
@@ -1825,7 +1844,10 @@ export default function ProductDetail() {
                   disabled={loading}
                   aria-label={`Tambah ${activeName} ke keranjang`}
                 >
-                  <ShoppingCart size={18} aria-hidden="true" />
+                  <span className="pdx-addCartGlyph" aria-hidden="true">
+                    <ShoppingCart size={18} />
+                    <Plus size={10} strokeWidth={3.2} className="pdx-addCartPlus" />
+                  </span>
                 </button>
                 <button
                   type="button"

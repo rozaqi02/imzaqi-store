@@ -5,6 +5,25 @@ import { ORDER_PROCESSING_ESTIMATE } from "./storefrontService";
 const LEGACY_SERVICE_BANNER_TEXT = "Proses 5–30 menit · Garansi replace · Checkout QRIS";
 
 export const PROMOTION_DEFAULTS = {
+  christmas_theme: { enabled: false, snowfall: true },
+  nataru_banner: {
+    enabled: false,
+    badge: "NATARU 2026",
+    text: "Promo Natal & Tahun Baru! Hemat untuk layanan digital pilihan.",
+    cta_label: "Lihat promo",
+    link: "/produk",
+    promo_code: "",
+  },
+  nataru_popup: {
+    enabled: false,
+    badge: "SPESIAL NATARU",
+    title: "Selamat Natal & Tahun Baru!",
+    description: "Rayakan akhir tahun bareng Imzaqi Store. Nikmati harga spesial & promo eksklusif untuk akun premium favoritmu.",
+    button_text: "Belanja promo Nataru",
+    link: "/produk",
+    promo_code: "",
+    show_on: "all",
+  },
   flash_sale_popup: { enabled: false },
   academic_popup: { enabled: false },
   new_product_popup: { enabled: false, product_id: "", title: "", description: "", badge: "PRODUK BARU", button_text: "Lihat produknya", link: "", show_on: "home" },
@@ -75,9 +94,21 @@ export function normalizePromotion(key, value = {}) {
   const defaults = PROMOTION_DEFAULTS[key];
   if (!defaults) return value || {};
   const result = Object.fromEntries(Object.entries(defaults).map(([field, fallback]) =>
-    [field, field === "enabled" ? value?.enabled === true : String(value?.[field] ?? fallback).trim()]
+    [field, typeof fallback === "boolean" ? (value?.[field] === undefined ? fallback : value?.[field] === true) : String(value?.[field] ?? fallback).trim()]
   ));
+  if (key === "christmas_theme") {
+    result.enabled = value?.enabled === true;
+    result.snowfall = value?.snowfall !== false;
+    return result;
+  }
   if (key === "new_product_popup") result.show_on = result.show_on === "all" ? "all" : "home";
+  if (key === "nataru_popup") {
+    result.show_on = result.show_on === "home" ? "home" : "all";
+    if (!result.link) result.link = "/produk";
+  }
+  if (key === "nataru_banner") {
+    if (!result.link) result.link = "/produk";
+  }
   if (key === "new_product_banner" || key === "service_banner") {
     if (!BANNER_COLORS.some(c => c.id === result.color)) result.color = "green";
     if (!BANNER_STYLES.some(s => s.id === result.banner_style)) result.banner_style = "minimal_border";
@@ -180,6 +211,14 @@ export function validatePromotion(key, config, products = []) {
   }
   if (config.enabled && key === "service_banner") {
     if (!config.text?.trim()) errors.text = "Tulis pesan informasi layanan.";
+    if (!isPromotionLinkValid(config.link)) errors.link = "Gunakan alamat seperti /produk atau https://contoh.com.";
+  }
+  if (config.enabled && key === "nataru_banner") {
+    if (!config.text?.trim()) errors.text = "Tulis pesan banner Nataru.";
+    if (!isPromotionLinkValid(config.link)) errors.link = "Gunakan alamat seperti /produk atau https://contoh.com.";
+  }
+  if (config.enabled && key === "nataru_popup") {
+    if (!config.title?.trim()) errors.title = "Tulis judul pop-up Nataru.";
     if (!isPromotionLinkValid(config.link)) errors.link = "Gunakan alamat seperti /produk atau https://contoh.com.";
   }
   return errors;

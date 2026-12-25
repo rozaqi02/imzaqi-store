@@ -1,7 +1,7 @@
 import { flashPackageLink } from "../lib/storefrontPromotions";
 import React, { useEffect, useState } from "react";
 import { Link, useMatch } from "react-router-dom";
-import { Bell, Megaphone, ShieldCheck, Sparkles, Tag, X, Zap } from "lucide-react";
+import { ArrowRight, Bell, Check, Copy, Gift, Megaphone, ShieldCheck, Sparkles, Tag, X, Zap } from "lucide-react";
 import { fetchActiveFlashSales, fetchProducts, fetchPromoCodes, fetchSettings } from "../lib/api";
 import { copyToClipboard } from "../utils/clipboard";
 import { isKnownOutOfStock, isPromoExpired } from "../lib/format";
@@ -34,6 +34,7 @@ const PROMO_DISMISS_KEY = "imzaqi_ticker_promo_dismissed";
 const FLASH_DISMISS_KEY = "imzaqi_ticker_flash_dismissed";
 const NEW_PRODUCT_DISMISS_KEY = "imzaqi_ticker_new_product_dismissed";
 const SERVICE_DISMISS_KEY = "imzaqi_ticker_service_dismissed";
+const NATARU_DISMISS_KEY = "imzaqi_ticker_nataru_dismissed";
 
 function isPromoLive(promo) {
   if (!promo?.is_active) return false;
@@ -92,6 +93,7 @@ export default function PromoTicker() {
   const [promo, setPromo] = useState(null);
   const [bannerConfig, setBannerConfig] = useState(null);
   const [serviceBannerConfig, setServiceBannerConfig] = useState(null);
+  const [nataruBannerConfig, setNataruBannerConfig] = useState(null);
   const [bannerProducts, setBannerProducts] = useState([]);
   const [bannerSales, setBannerSales] = useState([]);
   const [now, setNow] = useState(Date.now());
@@ -123,7 +125,15 @@ export default function PromoTicker() {
       return false;
     }
   });
+  const [nataruDismissed, setNataruDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem(NATARU_DISMISS_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [copied, setCopied] = useState(false);
+  const [nataruCopied, setNataruCopied] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -139,6 +149,7 @@ export default function PromoTicker() {
       setPromo(pickHomePromo(promos, settings?.home_promos?.codes));
       setBannerConfig(normalizePromotion("new_product_banner", settings?.new_product_banner));
       setServiceBannerConfig(normalizePromotion("service_banner", settings?.service_banner));
+      setNataruBannerConfig(normalizePromotion("nataru_banner", settings?.nataru_banner));
       setBannerProducts(products);
       setBannerSales(sales);
     });
@@ -162,15 +173,17 @@ export default function PromoTicker() {
   }, [flashItems.length]);
 
   const flash = flashItems[flashIndex];
+  const nataruBannerActive = Boolean(nataruBannerConfig?.enabled && nataruBannerConfig?.text?.trim());
+  const showNataru = nataruBannerActive && !nataruDismissed;
   const showPromo = Boolean(promo) && !promoDismissed;
   const bannerCopy = bannerConfig ? resolveBannerCopy(bannerConfig, bannerProducts, bannerSales, now) : null;
   const isFlashAnnouncement = bannerConfig?.type === "flash";
   const showBanner = Boolean(bannerConfig?.enabled && bannerCopy?.available) && !newProductDismissed
     && !(isCatalog && isFlashAnnouncement);
-  const showFlash = !isCatalog && Boolean(flash) && !flashDismissed && !(showBanner && isFlashAnnouncement);
+  const showFlash = !isCatalog && !nataruBannerActive && Boolean(flash) && !flashDismissed && !(showBanner && isFlashAnnouncement);
   const showService = Boolean(serviceBannerConfig?.enabled) && !serviceDismissed;
   const bannerLabel = { product: "Produk baru", flash: "Flash sale pilihan", academic: "Jasa akademik", custom: "Pengumuman toko" }[bannerConfig?.type] || "Pengumuman toko";
-  const slotCount = [showBanner, showFlash, showService, showPromo].filter(Boolean).length;
+  const slotCount = [showNataru, showBanner, showFlash, showService, showPromo].filter(Boolean).length;
 
   useEffect(() => {
     if (slotCount < 2) return undefined;
@@ -220,6 +233,27 @@ export default function PromoTicker() {
     setNewProductDismissed(true);
   }
 
+  function dismissNataru(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    try {
+      sessionStorage.setItem(NATARU_DISMISS_KEY, "1");
+    } catch {}
+    setNataruDismissed(true);
+  }
+
+  async function copyNataruPromo() {
+    const code = nataruBannerConfig?.promo_code;
+    if (!code) return;
+    try {
+      await copyToClipboard(code);
+      setNataruCopied(true);
+      window.setTimeout(() => setNataruCopied(false), 1800);
+    } catch {}
+  }
+
   async function copyPromo() {
     if (!promo?.code) return;
     try {
@@ -232,6 +266,61 @@ export default function PromoTicker() {
   const flashLabel = flash ? (flash.duration ? `${flash.name} · ${flash.duration}` : flash.name) : "";
 
   const slots = [];
+
+  if (showNataru) {
+    const nataruLink = nataruBannerConfig.link || "/produk";
+    const nataruCta = nataruBannerConfig.cta_label || "Lihat promo";
+    slots.push(
+      <div
+        key="nataru"
+        className="promo-ticker promo-ticker--nataru"
+        role="region"
+        aria-label="Promo Nataru"
+      >
+        <p className="promo-tickerItem">
+          {nataruBannerConfig.badge ? (
+            <span className="promo-tickerBadge promo-tickerBadge--nataru">
+              <Gift size={11} strokeWidth={2.6} aria-hidden="true" />
+              <span>{nataruBannerConfig.badge}</span>
+            </span>
+          ) : (
+            <Gift size={14} strokeWidth={2.4} className="promo-tickerGiftIcon" aria-hidden="true" />
+          )}
+          <span className="promo-tickerText--nataru">{nataruBannerConfig.text}</span>
+          {nataruBannerConfig.promo_code ? (
+            <button
+              type="button"
+              className="promo-tickerCode--nataru"
+              onClick={copyNataruPromo}
+              aria-label={nataruCopied ? `Kode ${nataruBannerConfig.promo_code} tersalin` : `Salin kode promo ${nataruBannerConfig.promo_code}`}
+            >
+              {nataruCopied ? <Check size={11} strokeWidth={2.8} aria-hidden="true" /> : <Copy size={11} strokeWidth={2.4} aria-hidden="true" />}
+              <span>{nataruCopied ? "Tersalin" : nataruBannerConfig.promo_code}</span>
+            </button>
+          ) : null}
+          {/^https?:\/\//i.test(nataruLink) ? (
+            <a className="promo-tickerLink promo-tickerLink--nataru" href={nataruLink}>
+              <span>{nataruCta}</span>
+              <ArrowRight size={12} strokeWidth={2.8} aria-hidden="true" />
+            </a>
+          ) : (
+            <Link className="promo-tickerLink promo-tickerLink--nataru" to={nataruLink}>
+              <span>{nataruCta}</span>
+              <ArrowRight size={12} strokeWidth={2.8} aria-hidden="true" />
+            </Link>
+          )}
+        </p>
+        <button
+          type="button"
+          className="promo-tickerClose promo-tickerClose--nataru"
+          aria-label="Tutup banner promo Nataru"
+          onClick={dismissNataru}
+        >
+          <X size={15} strokeWidth={2.4} aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }
 
   if (showBanner) {
     slots.push(

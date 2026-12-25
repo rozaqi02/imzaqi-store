@@ -1,13 +1,13 @@
 /* Shared raised surfaces for portalled dialogs and notices. Keep the original
    positioning, swipe handlers, focus traps and enter/exit transitions. */
 @layer overlays {
-  :is(.modal-backdrop, .reviews-backdrop, .pay-zoomOverlay, .checkout-backdrop,
+  body:not(.is-admin-app) :is(.modal-backdrop, .reviews-backdrop, .pay-zoomOverlay, .checkout-backdrop,
       .catalog-sheetBackdrop, .ac-popup-backdrop, .np-popup-backdrop, .fsp-backdrop) {
     background: rgb(5 28 27 / 56%) !important;
     backdrop-filter: blur(5px) !important;
   }
 
-  :is(.modal, .pay-confirmModal, .reviews-lightbox, .vcm, .catalog-sheet,
+  body:not(.is-admin-app) :is(.modal, .pay-confirmModal, .reviews-lightbox, .vcm, .catalog-sheet,
       .checkout-drawer, .np-popup-card, .fsp-billboard, .ac-billboard) {
     background: var(--ph-card) !important;
     color: var(--ph-ink) !important;
@@ -15,28 +15,28 @@
     box-shadow: 0 20px 55px #021b2140, inset 1px 1px 2px var(--ph-hi),
       inset -2px -3px 6px var(--ph-lo) !important;
   }
-  :is(.modal, .reviews-lightbox, .vcm, .np-popup-card, .fsp-billboard, .ac-billboard) {
+  body:not(.is-admin-app) :is(.modal, .reviews-lightbox, .vcm, .np-popup-card, .fsp-billboard, .ac-billboard) {
     border-radius: 26px !important;
   }
-  :is(.modal-head, .modal-foot, .reviews-viewerHead, .reviews-viewerFoot,
+  body:not(.is-admin-app) :is(.modal-head, .modal-foot, .reviews-viewerHead, .reviews-viewerFoot,
       .catalog-sheetHead, .catalog-sheetFoot, .vcm-head, .vcm-foot, .pay-confirmModalHeader) {
     background: var(--ph-card) !important;
     border-color: var(--ph-line) !important;
   }
-  :is(.modal-title, .pay-confirmModalTitle, .catalog-sheetTitle, .vcm-title,
+  body:not(.is-admin-app) :is(.modal-title, .pay-confirmModalTitle, .catalog-sheetTitle, .vcm-title,
       .reviews-viewerHead h2, .np-popup-title, .fsp-headline, .ac-headline) {
     font: 800 clamp(19px, 5vw, 23px)/1.18 var(--ph-title) !important;
     letter-spacing: -.025em !important;
     color: var(--ph-ink) !important;
     overflow-wrap: anywhere;
   }
-  :is(.modal-sub, .pay-confirmModalSub, .pay-confirmDeclarationDesc, .vcm-subtitle,
+  body:not(.is-admin-app) :is(.modal-sub, .pay-confirmModalSub, .pay-confirmDeclarationDesc, .vcm-subtitle,
       .catalog-sheetSub, .pay-successLead, .np-popup-desc, .fsp-meta, .ac-meta) {
     color: var(--ph-muted) !important;
     font-size: 14px !important;
     line-height: 1.45 !important;
   }
-  :is(.modal-close, .pay-successClose, .pay-confirmCloseBtn, .pay-zoomClose, .pay-successCopy,
+  body:not(.is-admin-app) :is(.modal-close, .pay-successClose, .pay-confirmCloseBtn, .pay-zoomClose, .pay-successCopy,
       .vcm-close, .reviews-iconButton, .catalog-sheetClose, .ac-popup-closeFloat,
       .fsp-closeFloat, .np-popup-close, .toast-close) {
     min-width: 44px !important;
@@ -51,7 +51,7 @@
     box-shadow: var(--ph-raise) !important;
     &:active { box-shadow: var(--ph-well) !important; }
   }
-  :is(.pay-successActions .btn, .pay-confirmPrimaryBtn, .pay-confirmSecondaryBtn,
+  body:not(.is-admin-app) :is(.pay-successActions .btn, .pay-confirmPrimaryBtn, .pay-confirmSecondaryBtn,
       .catalog-sheetFoot .btn, .vcm-dismissBtn, .np-popup-btnPrimary, .ac-shop, .fsp-shop,
       .confirm-dialog-actions .btn:not(.btn-danger), .sw-update-toast .btn) {
     min-height: 46px !important;

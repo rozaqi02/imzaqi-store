@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { AlertCircle, KeyRound, LockKeyhole, ShieldCheck } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, KeyRound, LockKeyhole, ShieldCheck } from "lucide-react";
 import "../../css/pages/AdminLogin.css";
-import "../../css/pages/AdminPolish.css";
 import { supabase } from "../../lib/supabaseClient";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { usePageMeta } from "../../hooks/usePageMeta";
@@ -53,6 +52,7 @@ export default function AdminLogin() {
   const toast = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [msg, setMsg] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [lockRemainingSeconds, setLockRemainingSeconds] = useState(0);
@@ -162,6 +162,21 @@ export default function AdminLogin() {
         <div className="container narrow">
           <div className="admin-loginShell">
             <div className="admin-loginAside">
+              <div className="admin-loginBrand">
+                <div className="admin-loginLogo" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true">
+                    <rect x="4" y="6" width="5.5" height="20" rx="2.75" fill="#ffffff" />
+                    <path
+                      d="M13 26V8.5C13 7.12 14.12 6 15.5 6H16.2C17.15 6 18.02 6.54 18.44 7.39L20.5 11.6L22.56 7.39C22.98 6.54 23.85 6 24.8 6H25.5C26.88 6 28 7.12 28 8.5V26H23.2V15.4L21.95 17.95C21.35 19.18 19.65 19.18 19.05 17.95L17.8 15.4V26H13Z"
+                      fill="#ffffff"
+                    />
+                  </svg>
+                </div>
+                <div className="admin-loginBrandText">
+                  <strong>Imzaqi Store</strong>
+                  <span>Admin Panel</span>
+                </div>
+              </div>
               <h1 className="h2">Admin Dashboard.</h1>
               <p className="admin-loginSub">Kelola order, produk, promo, dan QRIS.</p>
 
@@ -184,21 +199,8 @@ export default function AdminLogin() {
             <div className="admin-loginFormWrap">
               <form onSubmit={onLogin} className="form admin-loginForm" noValidate>
                 {isLocked && (
-                  <div
-                    style={{
-                      background: "rgba(239, 68, 68, 0.15)",
-                      border: "1px solid rgba(239, 68, 68, 0.4)",
-                      padding: "10px 12px",
-                      borderRadius: "8px",
-                      marginBottom: "14px",
-                      fontSize: "13px",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      color: "#f87171",
-                    }}
-                  >
-                    <AlertCircle size={16} />
+                  <div className="admin-loginLockAlert" role="alert">
+                    <AlertCircle size={16} aria-hidden="true" />
                     <span>
                       Akses dikunci sementara ({Math.floor(lockRemainingSeconds / 60)}:
                       {String(lockRemainingSeconds % 60).padStart(2, "0")})
@@ -224,25 +226,38 @@ export default function AdminLogin() {
                 <label className="label" htmlFor="admin-login-password">
                   Password
                 </label>
-                <input
-                  id="admin-login-password"
-                  className="input"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Masukkan password"
-                  autoComplete="current-password"
-                  required
-                  disabled={isLocked}
-                />
+                <div className="admin-loginPasswordWrap">
+                  <input
+                    id="admin-login-password"
+                    className="input"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Masukkan password"
+                    autoComplete="current-password"
+                    required
+                    disabled={isLocked}
+                  />
+                  <button
+                    type="button"
+                    className="admin-loginEyeBtn"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
+                    aria-pressed={showPassword}
+                    disabled={isLocked}
+                  >
+                    {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+                  </button>
+                </div>
 
-                <button className="btn btn-wide" type="submit" disabled={submitting || isLocked}>
+                <button className="btn btn-wide admin-loginSubmit" type="submit" disabled={submitting || isLocked}>
                   {submitting ? "Masuk..." : isLocked ? "Terkunci sementara" : "Masuk admin"}
                 </button>
 
                 {msg ? (
-                  <div id="admin-login-error" className="hint" role="alert">
-                    {msg}
+                  <div id="admin-login-error" className="admin-loginError" role="alert">
+                    <AlertCircle size={15} aria-hidden="true" />
+                    <span>{msg}</span>
                   </div>
                 ) : null}
               </form>

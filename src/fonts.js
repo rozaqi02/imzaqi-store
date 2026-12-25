@@ -2,6 +2,8 @@
  * Self-hosted fonts - identical in Vite dev, Netlify build, and offline PWA.
  * Latin subsets only (Indonesian UI); replaces Google Fonts CDN.
  */
+import "@fontsource-variable/nunito";
+import nunitoLatinWght from "@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url";
 import bricolageLatinWght from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url";
 import spaceGroteskLatin500 from "@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2?url";
 import pjsLatin400 from "@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-400-normal.woff2?url";
@@ -25,6 +27,7 @@ function preloadCriticalFont(href) {
   document.head.appendChild(link);
 }
 
+preloadCriticalFont(nunitoLatinWght);
 preloadCriticalFont(bricolageLatinWght);
 preloadCriticalFont(spaceGroteskLatin500);
 preloadCriticalFont(pjsLatin400);

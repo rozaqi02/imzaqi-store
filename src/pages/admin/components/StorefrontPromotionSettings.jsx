@@ -1,13 +1,16 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Bell, BookOpen, Check, CircleHelp, LoaderCircle, Megaphone, Monitor, Save, ShieldCheck, Sparkles, Tag, Undo2, X, Zap } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, Check, CircleHelp, Gift, LoaderCircle, Megaphone, Monitor, Save, ShieldCheck, Snowflake, Sparkles, Tag, Undo2, X, Zap } from "lucide-react";
 import { useToast } from "../../../context/ToastContext";
 import { upsertSetting } from "../../../lib/api";
 import { isAcademicProduct, resolveProductCategory } from "../../../lib/productCategories";
 import { BANNER_COLORS, BANNER_GRAPHICS, BANNER_ICONS, BANNER_LINK_STYLES, BANNER_STYLES, BANNER_TYPES, PROMOTION_DEFAULTS, normalizePromotion, productPromotionCopy, readyFlashPromotions, resolveBannerCopy, resolvePromotionCopy, validatePromotion } from "../../../lib/storefrontPromotions";
+import { buildFlashOffers } from "../../../lib/flashOffers";
 import BannerGraphic from "../../../components/BannerGraphic";
 import { MASCOTS_ENABLED } from "../../../lib/featureFlags";
 import AdminPicker from "./AdminPicker";
 import NewProductPopupContent from "../../../components/NewProductPopupContent";
+import NataruPopupContent from "../../../components/NataruPopupContent";
+import { CHRISTMAS_THEME_EVENT } from "../../../components/ChristmasThemeLayer";
 import "./StorefrontPromotionSettings.css";
 
 function MascotPausedNote() {
@@ -35,7 +38,7 @@ function BannerIcon({ name }) {
   }
 }
 
-function usePromotionDraft(key, settings, onSaved, draftCache) {
+function usePromotionDraft(key, settings, onSaved, draftCache, onAfterSave) {
   const toast = useToast();
   const source = JSON.stringify(normalizePromotion(key, settings[key]));
   const [state, setState] = useState(() => {
@@ -63,6 +66,7 @@ function usePromotionDraft(key, settings, onSaved, draftCache) {
       await upsertSetting(key, payload);
       setState({ draft: snapshot, saved: snapshot });
       onSaved?.(key, payload);
+      onAfterSave?.(payload);
       toast.success("Pengaturan disimpan.");
     } catch {
       setError("Belum berhasil disimpan. Isianmu tetap aman; coba simpan lagi.");
@@ -104,6 +108,17 @@ function previewStatus(editor) {
 }
 
 export default function StorefrontPromotionSettings({ settings = {}, products = [], flashSales = [], onSaved, onManageFlashSales, onManageProducts, draftCache }) {
+  const christmasTheme = usePromotionDraft(
+    "christmas_theme",
+    settings,
+    onSaved,
+    draftCache,
+    (payload) => {
+      window.dispatchEvent(new CustomEvent(CHRISTMAS_THEME_EVENT, { detail: payload }));
+    }
+  );
+  const nataruBanner = usePromotionDraft("nataru_banner", settings, onSaved, draftCache);
+  const nataruPopup = usePromotionDraft("nataru_popup", settings, onSaved, draftCache);
   const flash = usePromotionDraft("flash_sale_popup", settings, onSaved, draftCache);
   const academic = usePromotionDraft("academic_popup", settings, onSaved, draftCache);
   const popup = usePromotionDraft("new_product_popup", settings, onSaved, draftCache);
@@ -118,7 +133,10 @@ export default function StorefrontPromotionSettings({ settings = {}, products = 
   const popupErrors = validatePromotion("new_product_popup", popup.draft, products);
   const serviceErrors = validatePromotion("service_banner", serviceBanner.draft, products);
   const bannerErrors = validatePromotion("new_product_banner", banner.draft, products);
+  const nataruBannerErrors = validatePromotion("nataru_banner", nataruBanner.draft, products);
+  const nataruPopupErrors = validatePromotion("nataru_popup", nataruPopup.draft, products);
   const readySales = readyFlashPromotions(flashSales, products, now);
+  const nataruFlashOffers = buildFlashOffers(flashSales, products, now).slice(0, 4);
   const academicCount = active.filter(isAcademicProduct).length;
   const selectProduct = (editor, productId, kind) => {
     const previous = active.find(p => String(p.id) === editor.draft.product_id);
@@ -134,6 +152,127 @@ export default function StorefrontPromotionSettings({ settings = {}, products = 
     <div className="sps-intro"><span className="sps-eyebrow">Pengumuman toko</span><h2 id="sps-title">Beri kabar yang tepat ke pelanggan.</h2><p>Pop-up muncul sebagai jendela di atas halaman. Banner adalah baris pengumuman di bagian paling atas toko.</p>
       <ol className="sps-guide"><li><b>1</b>Pilih pengumuman</li><li><b>2</b>Atur & lihat pratinjau</li><li><b>3</b>Aktifkan, lalu simpan</li></ol>
       <div className="sps-info"><CircleHelp size={16}/><span>Semua jenis nonaktif secara bawaan. Mengubah sakelar belum mengubah toko sampai kamu menekan Simpan.</span></div>
+    </div>
+
+    <div className="sps-sectionTitle"><h2>Tema Natal & Nataru</h2><p>Aktifkan nuansa Natal & Tahun Baru di seluruh halaman website, lengkap dengan banner dan pop-up khusus Nataru.</p></div>
+
+    <article className="sps-channel sps-channel--nataru">
+      <ChannelHeader icon={Snowflake} title="Tema Natal (Seluruh Halaman)" subtitle="Terapkan palet pine, crimson, emas hangat, pita header, dan efek salju halus di semua halaman web." editor={christmasTheme} label="tema Natal"/>
+      <div className="sps-editorLayout">
+        <div className="sps-editor">
+          <div className="sps-step"><span>1</span><h4>Opsi dekorasi</h4></div>
+          <label className={`sps-targets-inline${christmasTheme.draft.snowfall ? " is-selected" : ""}`}>
+            <input
+              type="checkbox"
+              checked={Boolean(christmasTheme.draft.snowfall)}
+              disabled={christmasTheme.busy}
+              onChange={(e) => christmasTheme.patch({ snowfall: e.target.checked })}
+            />
+            <span>
+              <strong>Efek salju halus</strong>
+              <small>Partikel salju ringan yang otomatis berhenti jika perangkat memakai mode hemat gerak (reduced motion).</small>
+            </span>
+          </label>
+          <p className="sps-help">Berlaku di seluruh halaman storefront dan dashboard admin begitu disimpan, dan bisa dimatikan kapan saja.</p>
+        </div>
+        <aside className="sps-preview" aria-label="Pratinjau tema Natal">
+          <div className="sps-previewLabel">Pratinjau <span>{previewStatus(christmasTheme)}</span></div>
+          <div className={`sps-xmasPreview${christmasTheme.draft.enabled ? " is-on" : ""}`}>
+            <div className="sps-xmasRibbon" aria-hidden="true" />
+            <div className="sps-xmasPreviewBody">
+              <strong>Imzaqi Store · Edisi Nataru</strong>
+              <span>Palet pine, crimson & emas hangat</span>
+              <div className="sps-xmasSwatches" aria-hidden="true">
+                <i style={{ background: "#0b6043" }} />
+                <i style={{ background: "#b91c3c" }} />
+                <i style={{ background: "#d4a017" }} />
+              </div>
+              {christmasTheme.draft.enabled && christmasTheme.draft.snowfall ? (
+                <small>Efek salju aktif</small>
+              ) : (
+                <small>{christmasTheme.draft.enabled ? "Tanpa efek salju" : "Tema normal aktif"}</small>
+              )}
+            </div>
+          </div>
+        </aside>
+      </div>
+      <SaveRow editor={christmasTheme} name="tema Natal"/>
+    </article>
+
+    <div className="sps-autoGrid">
+      <article className="sps-channel sps-channel--nataru">
+        <ChannelHeader icon={Gift} title="Banner Nataru" subtitle="Baris pengumuman Natal & Tahun Baru di paling atas website." editor={nataruBanner} label="banner Nataru"/>
+        <div className="sps-editor">
+          <TextField label="Pesan banner Nataru" field="text" editor={nataruBanner} placeholder={PROMOTION_DEFAULTS.nataru_banner.text} hint="Pesan singkat promo akhir tahun." error={nataruBannerErrors.text} maxLength={160}/>
+          <div className="sps-fieldsPair">
+            <TextField label="Label kecil" field="badge" editor={nataruBanner} placeholder="NATARU 2026" hint="Contoh: NATARU 2026." maxLength={24}/>
+            <TextField label="Kode promo (opsional)" field="promo_code" editor={nataruBanner} placeholder="NATARU26" hint="Bisa langsung disalin pembeli." maxLength={32}/>
+          </div>
+          <div className="sps-fieldsPair">
+            <TextField label="Teks tombol/tautan" field="cta_label" editor={nataruBanner} placeholder="Lihat promo" hint="Label tautan aksi." maxLength={32}/>
+            <TextField label="Tujuan tautan" field="link" editor={nataruBanner} placeholder="/produk" hint="Contoh: /produk atau https://..." error={nataruBannerErrors.link} maxLength={500}/>
+          </div>
+          <div className="sps-bannerStage">
+            <div className="promo-ticker promo-ticker--nataru">
+              <p className="promo-tickerItem">
+                {nataruBanner.draft.badge ? (
+                  <span className="promo-tickerBadge promo-tickerBadge--nataru">
+                    <Gift size={11} strokeWidth={2.6} aria-hidden="true"/>
+                    <span>{nataruBanner.draft.badge}</span>
+                  </span>
+                ) : (
+                  <Gift size={14} strokeWidth={2.4} className="promo-tickerGiftIcon" aria-hidden="true"/>
+                )}
+                <span className="promo-tickerText--nataru">{nataruBanner.draft.text || PROMOTION_DEFAULTS.nataru_banner.text}</span>
+                {nataruBanner.draft.promo_code ? <span className="promo-tickerCode--nataru">{nataruBanner.draft.promo_code}</span> : null}
+                <span className="promo-tickerLink promo-tickerLink--nataru">
+                  <span>{nataruBanner.draft.cta_label || "Lihat promo"}</span>
+                  <ArrowRight size={12} strokeWidth={2.8} aria-hidden="true"/>
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+        <SaveRow editor={nataruBanner} name="banner Nataru" invalid={Object.keys(nataruBannerErrors).length > 0}/>
+      </article>
+
+      <article className="sps-channel sps-channel--nataru">
+        <ChannelHeader icon={Sparkles} title="Pop-up Nataru" subtitle="Jendela ucapan & promo spesial Natal & Tahun Baru." editor={nataruPopup} label="pop-up Nataru"/>
+        <div className="sps-editor">
+          <div className="sps-fieldsPair">
+            <TextField label="Label kecil" field="badge" editor={nataruPopup} placeholder="SPESIAL NATARU" hint="Contoh: SPESIAL NATARU." maxLength={24}/>
+            <TextField label="Kode promo (opsional)" field="promo_code" editor={nataruPopup} placeholder="NATARU26" hint="Muncul kotak salin kode." maxLength={32}/>
+          </div>
+          <TextField label="Judul pop-up" field="title" editor={nataruPopup} placeholder={PROMOTION_DEFAULTS.nataru_popup.title} hint="Ucapan utama di dalam pop-up." error={nataruPopupErrors.title} maxLength={90}/>
+          <TextField label="Deskripsi" field="description" editor={nataruPopup} placeholder={PROMOTION_DEFAULTS.nataru_popup.description} hint="Pesan singkat atau detail promo Nataru." multiline maxLength={240}/>
+          <div className="sps-fieldsPair">
+            <TextField label="Tulisan tombol" field="button_text" editor={nataruPopup} placeholder="Belanja promo Nataru" hint="Teks CTA utama." maxLength={40}/>
+            <TextField label="Tujuan tombol" field="link" editor={nataruPopup} placeholder="/produk" hint="Contoh: /produk atau https://..." error={nataruPopupErrors.link} maxLength={500}/>
+          </div>
+          <fieldset className="sps-targets">
+            <legend className="sps-srOnly">Halaman tayang pop-up Nataru</legend>
+            {[{ value: "all", title: "Semua halaman toko", note: "Admin & pembayaran tetap dikecualikan" }, { value: "home", title: "Beranda saja", note: "Hanya tampil di halaman utama" }].map(item => (
+              <label key={item.value} className={nataruPopup.draft.show_on === item.value ? "is-selected" : ""}>
+                <input
+                  type="radio"
+                  name="sps-nataru-show-on"
+                  value={item.value}
+                  checked={nataruPopup.draft.show_on === item.value}
+                  disabled={nataruPopup.busy}
+                  onChange={() => nataruPopup.patch({ show_on: item.value })}
+                />
+                <span><strong>{item.title}</strong><small>{item.note}</small></span>
+              </label>
+            ))}
+          </fieldset>
+          <div className="sps-popupStage">
+            <div className="nataru-popup-card sps-nataruPopupSample">
+              <NataruPopupContent config={nataruPopup.draft} flashOffers={nataruFlashOffers} preview titleId="sps-nataru-preview-title"/>
+            </div>
+          </div>
+        </div>
+        <SaveRow editor={nataruPopup} name="pop-up Nataru" invalid={Object.keys(nataruPopupErrors).length > 0}/>
+      </article>
     </div>
 
     <div className="sps-sectionTitle"><h2>Pop-up otomatis</h2><p>Cukup aktifkan. Isi mengikuti promo dan katalog yang tersedia.</p></div>

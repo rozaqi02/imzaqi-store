@@ -143,7 +143,7 @@ export function AdminSidebar({
     onCloseMobile?.();
   }
 
-  return (
+  const drawerMarkup = (
     <>
       {mobileOpen ? (
         <button
@@ -161,7 +161,13 @@ export function AdminSidebar({
         <header className="adm-sidebarHead">
           <div className="adm-sidebarBrandWrap">
             <div className="adm-sidebarLogo" aria-hidden="true">
-              IM
+              <svg viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true">
+                <rect x="4" y="6" width="5.5" height="20" rx="2.75" fill="#ffffff" />
+                <path
+                  d="M13 26V8.5C13 7.12 14.12 6 15.5 6H16.2C17.15 6 18.02 6.54 18.44 7.39L20.5 11.6L22.56 7.39C22.98 6.54 23.85 6 24.8 6H25.5C26.88 6 28 7.12 28 8.5V26H23.2V15.4L21.95 17.95C21.35 19.18 19.65 19.18 19.05 17.95L17.8 15.4V26H13Z"
+                  fill="#ffffff"
+                />
+              </svg>
             </div>
             {!collapsed ? (
               <div className="adm-sidebarBrand">
@@ -287,6 +293,14 @@ export function AdminSidebar({
       </aside>
     </>
   );
+
+  // Portal mobile drawer directly into document.body so fixed 100dvh positioning
+  // is never clipped or shifted by ancestor scroll/layout containers.
+  if (mobileOpen && typeof document !== "undefined") {
+    return createPortal(drawerMarkup, document.body);
+  }
+
+  return drawerMarkup;
 }
 
 export function AdminTopbar({

@@ -2,8 +2,9 @@
 html[data-theme="light"] :is(.admin-picker, .ap-popover) { --ap-bg: var(--skeu-panel-bg, #fff); --ap-control: var(--skeu-control-bg, #f4fafc); --ap-inset: var(--skeu-inset-bg, #e7f0f3); --ap-ink: #0d2d39; --ap-muted: #617a85; --ap-line: var(--brand-line, #d6e5e8); --ap-accent: #008e63; --ap-selected: #edf8f3; }
 .admin-picker { min-width: 0; display: grid; gap: 7px; }
 .admin-picker .ap-label { font-size: 12px; font-weight: 700; color: var(--adm-text-3, var(--ap-muted)); }
-.admin-picker .ap-trigger { box-sizing: border-box; width: 100%; min-width: 0; min-height: 54px; padding: 9px 12px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--ap-line); border-radius: 12px; background: var(--ap-control); color: var(--ap-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: var(--adm-shadow-soft, var(--skeu-control-shadow)); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: border-color .16s ease, box-shadow .16s ease, transform .14s ease; }
-.admin-picker .ap-trigger.is-open { border-color: var(--ap-accent); box-shadow: var(--adm-shadow-inset, var(--skeu-inset-shadow)); }
+.admin-picker .ap-trigger { box-sizing: border-box; width: 100%; min-width: 0; min-height: 54px; padding: 9px 13px; display: flex; align-items: center; gap: 10px; border: 2px solid var(--ap-line); border-radius: 14px; background: var(--ap-inset); color: var(--ap-ink); font: inherit; font-weight: 700; text-align: left; cursor: pointer; box-shadow: var(--adm-shadow-soft, var(--skeu-control-shadow)); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: border-color .14s ease, box-shadow .1s ease, transform .1s ease; }
+.admin-picker .ap-trigger:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.admin-picker .ap-trigger.is-open { border-color: var(--adm-spark, var(--ap-accent)); background: var(--ap-bg); box-shadow: 0 3px 0 var(--adm-spark, var(--ap-accent)); }
 .admin-picker .ap-trigger:disabled { opacity: .5; cursor: default; }
 .ap-triggerCopy { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .ap-triggerCopy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; }

@@ -330,56 +330,75 @@ export default function OrdersPane({
                 </label>
               </div>
 
-              <VirtualList
-                className="admin-ordersList admin-ordersList--dense admin-ordersList--virtual"
-                items={filteredOrders}
-                estimateHeight={96}
-                overscan={6}
-                style={{ maxHeight: "min(70vh, 720px)" }}
-                getKey={(o) => o.id}
-                renderItem={(o) => (
-                  <AdminOrderListItem
-                    order={o}
-                    isSelected={selectedOrderIds.has(o.id)}
-                    onToggleSelect={(id, checked) => {
-                      setSelectedOrderIds((prev) => {
-                        const next = new Set(prev);
-                        if (checked) next.add(id);
-                        else next.delete(id);
-                        return next;
-                      });
-                    }}
-                    onStatusChange={onRequestOrderStatusChange}
-                    onOpenDetail={setActiveOrderId}
-                    onCopyStatusLink={onCopyStatusLink}
-                  />
-                )}
-              />
-
-              {isSearchingOrders ? (
-                <div className="admin-capBanner" role="status">
-                  {orderSearchingServer
-                    ? `Sedang mencari di seluruh database pesanan (${allKnownOrders.length} diperiksa)...`
-                    : `Menampilkan ${filteredOrders.length} hasil pencarian dari seluruh database (${allKnownOrders.length} pesanan).`}
+              {filteredOrders.length > 200 ? (
+                <VirtualList
+                  className="admin-ordersList admin-ordersList--dense admin-ordersList--virtual"
+                  items={filteredOrders}
+                  estimateHeight={108}
+                  overscan={6}
+                  getKey={(o) => o.id}
+                  renderItem={(o) => (
+                    <AdminOrderListItem
+                      order={o}
+                      isSelected={selectedOrderIds.has(o.id)}
+                      onToggleSelect={(id, checked) => {
+                        setSelectedOrderIds((prev) => {
+                          const next = new Set(prev);
+                          if (checked) next.add(id);
+                          else next.delete(id);
+                          return next;
+                        });
+                      }}
+                      onStatusChange={onRequestOrderStatusChange}
+                      onOpenDetail={setActiveOrderId}
+                      onCopyStatusLink={onCopyStatusLink}
+                    />
+                  )}
+                />
+              ) : (
+                <div className="admin-ordersList admin-ordersList--dense">
+                  {filteredOrders.map((o) => (
+                    <AdminOrderListItem
+                      key={o.id}
+                      order={o}
+                      isSelected={selectedOrderIds.has(o.id)}
+                      onToggleSelect={(id, checked) => {
+                        setSelectedOrderIds((prev) => {
+                          const next = new Set(prev);
+                          if (checked) next.add(id);
+                          else next.delete(id);
+                          return next;
+                        });
+                      }}
+                      onStatusChange={onRequestOrderStatusChange}
+                      onOpenDetail={setActiveOrderId}
+                      onCopyStatusLink={onCopyStatusLink}
+                    />
+                  ))}
                 </div>
-              ) : ordersHasMore ? (
-                <div className="admin-capBanner" role="status">
-                  Menampilkan {orders.length} pesanan terbaru. Masih ada pesanan lebih lama di database.
+              )}
+
+              {(isSearchingOrders || ordersHasMore) ? (
+                <div className="admin-ordersFooter">
+                  <div className="admin-capBanner" role="status">
+                    {isSearchingOrders
+                      ? orderSearchingServer
+                        ? `Sedang mencari di seluruh database pesanan (${allKnownOrders.length} diperiksa)...`
+                        : `Menampilkan ${filteredOrders.length} hasil pencarian dari seluruh database (${allKnownOrders.length} pesanan).`
+                      : `Menampilkan ${orders.length} pesanan terbaru. Masih ada pesanan lebih lama di database.`}
+                  </div>
+                  {!isSearchingOrders && ordersHasMore ? (
+                    <button
+                      className="btn btn-ghost btn-sm admin-ordersLoadMoreBtn"
+                      type="button"
+                      disabled={ordersLoadingMore}
+                      onClick={onLoadMoreOrders}
+                    >
+                      {ordersLoadingMore ? "Memuat..." : `Muat ${ORDERS_PAGE_SIZE} pesanan lama`}
+                    </button>
+                  ) : null}
                 </div>
               ) : null}
-
-              <div className="admin-loadMore">
-                {!isSearchingOrders && ordersHasMore ? (
-                  <button
-                    className="btn btn-ghost"
-                    type="button"
-                    disabled={ordersLoadingMore}
-                    onClick={onLoadMoreOrders}
-                  >
-                    {ordersLoadingMore ? "Memuat..." : `Muat ${ORDERS_PAGE_SIZE} pesanan lama`}
-                  </button>
-                ) : null}
-              </div>
             </>
           )}
         </div>
