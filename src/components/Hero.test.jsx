@@ -4,17 +4,34 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import Hero from "./Hero";
+import { PresenceProvider } from "../context/PresenceContext";
+
+let presenceSyncHandler = null;
+let mockPresenceState = {
+  "shopper-1": [{ online_at: "2026-12-26T06:00:00Z" }],
+  "shopper-2": [{ online_at: "2026-12-26T06:01:00Z" }],
+  "shopper-3": [{ online_at: "2026-12-26T06:02:00Z" }],
+};
 
 // Mock supabase client
 vi.mock("../lib/supabaseClient", () => ({
   supabase: {
-    channel: () => ({
-      on: () => ({
-        subscribe: () => ({}),
-      }),
-      presenceState: () => ({}),
-      track: () => Promise.resolve(),
-    }),
+    channel: () => {
+      const ch = {
+        on: (_event, _filter, cb) => {
+          presenceSyncHandler = cb;
+          return ch;
+        },
+        subscribe: (cb) => {
+          if (typeof cb === "function") cb("SUBSCRIBED");
+          return ch;
+        },
+        presenceState: () => mockPresenceState,
+        track: () => Promise.resolve(),
+        untrack: () => Promise.resolve(),
+      };
+      return ch;
+    },
     removeChannel: () => {},
   },
 }));
@@ -139,6 +156,29 @@ describe("Hero Component & Headline Entrance", () => {
     expect(screen.getByText("Bayar QRIS")).toBeInTheDocument();
   });
 
+  it("renders real-time online user count with blinking eye icon from PresenceProvider", () => {
+    presenceSyncHandler = null;
+    const { container } = render(
+      <MemoryRouter>
+        <PresenceProvider>
+          <Hero products={[]} />
+        </PresenceProvider>
+      </MemoryRouter>
+    );
+
+    const liveBadge = screen.getByRole("status");
+    expect(liveBadge).toHaveClass("hx-live-badge");
+    expect(liveBadge).toHaveTextContent("1 sedang online");
+    expect(container.querySelector(".hx-live-eye-icon")).toBeInTheDocument();
+
+    act(() => {
+      presenceSyncHandler?.();
+    });
+
+    expect(liveBadge).toHaveTextContent("3 sedang online");
+    expect(liveBadge).toHaveAttribute("aria-label", "3 user sedang online");
+  });
+
   it("shows a price anchor (floored at Rp5.000) and best-selling names from real product data", () => {
     const products = [
       { id: "a", name: "Netflix Premium", is_active: true, product_variants: [{ id: "v1", is_active: true, price_idr: 6000, sold_count: 40 }] },
@@ -257,5 +297,15 @@ describe("Hero Animation CSS Guardrails", () => {
   it("keeps blur out of the home entrance even when animation pauses", () => {
     expect(heroAnimCss.slice(heroAnimCss.indexOf("@keyframes heroWordReveal"))).not.toContain("blur(");
     expect(homeCss).not.toContain("hxHeadlineWordIn");
+  });
+
+  it("styles hero backdrop with Disney+ Tidepool Teal and enables blinking eye animation", () => {
+    const shadlingoCss = readFileSync(
+      resolve(process.cwd(), "src/css/shadlingo-storefront.css"),
+      "utf8"
+    );
+    expect(shadlingoCss).toMatch(/\.home-page\s+\.hx-heroZone\s*\{[^}]*#0d6372[^}]*#061519/s);
+    expect(shadlingoCss).toMatch(/\.hx-live-eye-icon\s*\{[^}]*animation:\s*hxEyeBlink/s);
+    expect(homeCss).toMatch(/@keyframes\s+hxEyeBlink/);
   });
 });

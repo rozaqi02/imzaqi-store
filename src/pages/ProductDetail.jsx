@@ -1,5 +1,5 @@
 import { enrichTestimonial, matchesReview, reviewLink } from "../lib/testimonials";
-import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { productStructuredData } from "../lib/productStructuredData.mjs";
@@ -80,7 +80,7 @@ import { fireConfetti } from "../components/Confetti";
 import { spawnCartFlyParticle } from "../lib/cartFlyParticle";
 import { getCatalogReturnPath } from "../hooks/useScrollMemory";
 import { buildCatalogAdminWhatsAppUrl, buildSupportWhatsAppUrl, resolveCatalogLine, resolveProductCategory } from "../lib/productCategories";
-import { runViewTransition } from "../lib/viewTransition";
+import { commitViewTransition, runViewTransition } from "../lib/viewTransition";
 import { trackFunnelEvent } from "../lib/funnelAnalytics";
 import { ORDER_PROCESSING_NOTE } from "../lib/storefrontService";
 
@@ -752,9 +752,14 @@ function ProductInfoTabs({ productDescriptionText }) {
   );
 }
 
-function ProductDetailSkeleton() {
+function ProductDetailSkeleton({ isPhone = false }) {
   return (
-    <div className="page detail-page detail-page-v3 pdx-skeletonPage" aria-busy="true" aria-live="polite" aria-label="Memuat detail produk">
+    <div
+      className={`page detail-page detail-page-v3 pdx-skeletonPage${isPhone ? " is-phone" : ""}`}
+      aria-busy="true"
+      aria-live="polite"
+      aria-label="Memuat detail produk"
+    >
       <section className="section">
         <div className="container">
           <div className="pdx-layout">
@@ -770,18 +775,28 @@ function ProductDetailSkeleton() {
                   <div className="pdx-copy pdx-skeletonCopy">
                     <div className="pdx-toolbar">
                       <div className="pdx-skel pdx-skelToolbarBtn" />
-                      <div className="pdx-skel pdx-skelToolbarIcon" />
+                      <div className="pdx-topActions">
+                        <div className="pdx-skel pdx-skelToolbarIcon" />
+                        <div className="pdx-skel pdx-skelToolbarIcon" />
+                      </div>
                     </div>
 
-                    <div className="pdx-skel pdx-skelBadge" />
                     <div className="pdx-skel pdx-skelTitle" />
+                    <div className="pdx-skel pdx-skelRating" />
 
                     <div className="pdx-statsStrip pdx-skeletonStats">
-                      <div className="pdx-skel pdx-skelPriceBox" />
-                      <div className="pdx-skeletonChipsRow">
-                        <div className="pdx-skel pdx-skelStatChip" />
-                        <div className="pdx-skel pdx-skelStatChip" />
+                      <div className="pdx-skelHeroPriceRow">
+                        <div className="pdx-skel pdx-skelPriceLabel" />
+                        <div className="pdx-skel pdx-skelPriceBox" />
                       </div>
+                      <div className="pdx-skeletonFacts">
+                        <div className="pdx-skeletonFactsRow">
+                          <div className="pdx-skel pdx-skelFact is-sm" />
+                          <div className="pdx-skel pdx-skelFact is-md" />
+                        </div>
+                        <div className="pdx-skel pdx-skelFact is-lg" />
+                      </div>
+                      <div className="pdx-skel pdx-skelAdminBtn" />
                     </div>
                   </div>
                 </header>
@@ -790,52 +805,95 @@ function ProductDetailSkeleton() {
                   <div className="pdx-skeletonTabNav">
                     <div className="pdx-skel pdx-skelTabBtn is-active" />
                     <div className="pdx-skel pdx-skelTabBtn" />
-                    <div className="pdx-skel pdx-skelTabBtn" />
                   </div>
                   <div className="pdx-skeletonTabBody">
-                    <div className="pdx-skel pdx-skelLine" style={{ width: "92%", height: 16, borderRadius: 6 }} />
-                    <div className="pdx-skel pdx-skelLine" style={{ width: "84%", height: 16, borderRadius: 6, marginTop: 10 }} />
-                    <div className="pdx-skel pdx-skelLine" style={{ width: "68%", height: 16, borderRadius: 6, marginTop: 10 }} />
+                    <div className="pdx-skel pdx-skelLine" style={{ width: "92%", height: 14 }} />
+                    <div className="pdx-skel pdx-skelLine" style={{ width: "78%", height: 14, marginTop: 10 }} />
+                    <div className="pdx-skel pdx-skelLine" style={{ width: "86%", height: 14, marginTop: 22 }} />
+                    <div className="pdx-skel pdx-skelLine" style={{ width: "64%", height: 14, marginTop: 10 }} />
                   </div>
                 </div>
               </div>
 
               <div className="pdx-rightCol">
-                <section className="pdx-variantsSection pdx-skeletonVariants">
+                <section id="paket-tersedia" className="pdx-variantsSection pdx-skeletonVariants">
                   <div className="pdx-variantsHead">
                     <div className="pdx-variantsTitleRow">
-                      <div className="pdx-skel pdx-skelLine" style={{ width: 80, height: 26, borderRadius: 8 }} />
-                      <div className="pdx-skel pdx-skelLine" style={{ width: 140, height: 26, borderRadius: 8 }} />
+                      <div className="pdx-skel pdx-skelSectionTitle" />
+                      <div className="pdx-skeletonHeadActions">
+                        <div className="pdx-skel pdx-skelSortBtn" />
+                        <div className="pdx-skel pdx-skelCompareBtn" />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="pdx-skeletonFilterRow">
-                    <div className="pdx-skel pdx-skelChip" style={{ width: 110, height: 36 }} />
-                    <div className="pdx-skel pdx-skelChip" style={{ width: 90, height: 36 }} />
-                    <div className="pdx-skel pdx-skelChip" style={{ width: 90, height: 36 }} />
+                  <div className="pdx-skeletonControls">
+                    <div className="pdx-skeletonFilterRow">
+                      <div className="pdx-skel pdx-skelFilterLabel" />
+                      <div className="pdx-skel pdx-skelChip is-active" style={{ width: 108 }} />
+                      <div className="pdx-skel pdx-skelChip" style={{ width: 82 }} />
+                      <div className="pdx-skel pdx-skelChip" style={{ width: 74 }} />
+                    </div>
+                    <div className="pdx-skeletonFilterRow">
+                      <div className="pdx-skel pdx-skelFilterLabel" />
+                      <div className="pdx-skel pdx-skelChip is-active" style={{ width: 78 }} />
+                      <div className="pdx-skel pdx-skelChip" style={{ width: 78 }} />
+                      <div className="pdx-skel pdx-skelChip" style={{ width: 74 }} />
+                    </div>
                   </div>
 
                   <div className="pdx-packList">
-                    {[1, 2].map((idx) => (
-                      <div key={idx} className="pdx-packCard pdx-skeletonPackCard">
-                        <div className="pdx-packHead">
-                          <div className="pdx-packTitleRow">
-                            <div className="pdx-skel pdx-skelLine" style={{ width: "55%", height: 22, borderRadius: 6 }} />
-                            <div className="pdx-skel pdx-skelLine" style={{ width: 85, height: 24, borderRadius: 6 }} />
+                    {[0, 1].map((idx) => (
+                      <div
+                        key={idx}
+                        className={`pdx-packCard pdx-skeletonPackCard${idx === 0 ? " is-selected-skel" : ""}`}
+                      >
+                        <div className="pdx-skelPackDesktop">
+                          <div className="pdx-skelPackHeadRow">
+                            <div className="pdx-skel pdx-skelLine" style={{ width: idx === 0 ? "62%" : "50%", height: 20 }} />
+                            <div className="pdx-skelPackHeadRight">
+                              {idx === 0 ? <div className="pdx-skel pdx-skelPillBadge" /> : null}
+                              <div className="pdx-skel pdx-skelRadio" />
+                            </div>
                           </div>
-                          <div className="pdx-skel pdx-skelLine" style={{ width: "38%", height: 14, marginTop: 8, borderRadius: 4 }} />
+                          <div className="pdx-skel pdx-skelLine" style={{ width: "36%", height: 13, marginTop: 8 }} />
+                          <div className="pdx-skelPackMetaRow">
+                            <div className="pdx-skel pdx-skelLine" style={{ width: 104, height: 13 }} />
+                            {idx === 0 ? <div className="pdx-skel pdx-skelPillSm" /> : null}
+                          </div>
+                          <div className="pdx-skel pdx-skelLine" style={{ width: "90%", height: 13, marginTop: 12 }} />
+                          <div className="pdx-skel pdx-skelLine" style={{ width: "44%", height: 13, marginTop: 7 }} />
+
+                          <div className="pdx-skelPackFooter">
+                            <div className="pdx-skelPackPriceCol">
+                              <div className="pdx-skel pdx-skelLine" style={{ width: 108, height: 22 }} />
+                              <div className="pdx-skel pdx-skelLine" style={{ width: 88, height: 13, marginTop: 6 }} />
+                            </div>
+                            <div className="pdx-skelPackBtns">
+                              <div className="pdx-skel pdx-skelActionBtn pdx-skelActionBtn--cart" />
+                              <div className="pdx-skel pdx-skelActionBtn pdx-skelActionBtn--buy" />
+                            </div>
+                          </div>
                         </div>
 
-                        <div className="pdx-packCommerce" style={{ marginTop: 12 }}>
-                          <div className="pdx-skel pdx-skelLine" style={{ width: 68, height: 20, borderRadius: 999 }} />
-                          <div className="pdx-skel pdx-skelLine" style={{ width: 78, height: 20, borderRadius: 999 }} />
-                        </div>
-
-                        <div className="pdx-skel pdx-skelLine" style={{ width: "85%", height: 14, marginTop: 14, borderRadius: 4 }} />
-
-                        <div className="pdx-packActions" style={{ marginTop: 16 }}>
-                          <div className="pdx-skel pdx-skelActionBtn pdx-skelActionBtn--cart" />
-                          <div className="pdx-skel pdx-skelActionBtn pdx-skelActionBtn--buy" />
+                        <div className="pdx-skelPackPhone">
+                          <div className="pdx-skelPhoneTop">
+                            <div className="pdx-skelPhoneTitleGroup">
+                              <div className="pdx-skel pdx-skelPhoneRadio" />
+                              <div className="pdx-skel pdx-skelLine" style={{ width: idx === 0 ? 74 : 92, height: 19 }} />
+                              {idx === 0 ? <div className="pdx-skel pdx-skelPillSm" /> : null}
+                            </div>
+                            <div className="pdx-skel pdx-skelLine" style={{ width: 92, height: 21 }} />
+                          </div>
+                          <div className="pdx-skelPhoneMeta">
+                            <div className="pdx-skel pdx-skelLine" style={{ width: "58%", height: 13 }} />
+                            <div className="pdx-skel pdx-skelLine" style={{ width: 76, height: 13 }} />
+                          </div>
+                          <div className="pdx-skel pdx-skelLine" style={{ width: "34%", height: 13, marginTop: 8 }} />
+                          <div className="pdx-skelPhoneDesc">
+                            <div className="pdx-skel pdx-skelLine" style={{ width: "94%", height: 13 }} />
+                            <div className="pdx-skel pdx-skelLine" style={{ width: "68%", height: 13, marginTop: 6 }} />
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -846,6 +904,19 @@ function ProductDetailSkeleton() {
           </div>
         </div>
       </section>
+
+      <div className="pdx-passDock pdx-skeletonDock" aria-hidden="true">
+        <div className="pdx-passDockInner">
+          <div className="pdx-skelDockInfo">
+            <div className="pdx-skel pdx-skelLine" style={{ width: 84, height: 12 }} />
+            <div className="pdx-skel pdx-skelLine" style={{ width: 102, height: 22, marginTop: 6 }} />
+          </div>
+          <div className="pdx-skelDockActions">
+            <div className="pdx-skel pdx-skelDockCart" />
+            <div className="pdx-skel pdx-skelDockBuy" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -858,8 +929,13 @@ export default function ProductDetail() {
   const goBackToCatalog = useCallback(() => {
     const canPop = location.state?.fromCatalog && window.history.length > 1;
     runViewTransition(() => canPop ? nav(-1) : nav(catalogBackTo), {
-      path: "/produk", slug, host: document,
-      iconSelector: ".pdx-visualIcon", titleSelector: ".pdx-title",
+      path: "/produk",
+      slug,
+      host: document,
+      cardSelector: ".pdx-billboard",
+      iconSelector: ".pdx-visualIcon",
+      titleSelector: ".pdx-title",
+      priceSelector: ".pdx-priceValue",
     });
   }, [catalogBackTo, location.state, nav, slug]);
   const toast = useToast();
@@ -878,10 +954,15 @@ export default function ProductDetail() {
   const [initial] = useState(() => {
     const { products, flashSales } = peekStorefrontCatalog();
     // Keep the selected card visible even after a long browsing session.
-    // Expired snapshots can only be used for display while prices refresh.
-    const preview = location.state?.fromCatalog ? getCatalogProductsCache() : null;
+    // Expired snapshots or route preview state can be used immediately while prices refresh.
+    const previewList = location.state?.fromCatalog ? getCatalogProductsCache() : null;
+    const statePreview =
+      location.state?.productPreview?.slug === slug ? location.state.productPreview : null;
+    const found =
+      (products || previewList)?.find(item => item.slug === slug && item.is_active !== false) ||
+      statePreview;
     return {
-      product: (products || preview)?.find(item => item.slug === slug && item.is_active !== false),
+      product: found ? normalizeProductRecord(found) : undefined,
       fresh: Boolean(products && flashSales),
       discounts: saleDiscounts(flashSales),
     };
@@ -911,6 +992,14 @@ export default function ProductDetail() {
   const [downloadingPricelist, setDownloadingPricelist] = useState(false);
   const billboardRef = useRef(null);
   const isPhone = usePhoneViewport();
+
+  useLayoutEffect(() => {
+    if (product && billboardRef.current) {
+      commitViewTransition(location.pathname);
+    } else if (!loading && (error || !product)) {
+      commitViewTransition(location.pathname, { force: true });
+    }
+  }, [product, loading, error, location.pathname]);
   const [testimonials, setTestimonials] = useState([]);
   const [previewTestimonialIdx, setPreviewTestimonialIdx] = useState(-1);
   const testimonialDialogRef = useRef(null);
@@ -1380,7 +1469,7 @@ export default function ProductDetail() {
   }
 
   if (loading && !product) {
-    return <ProductDetailSkeleton />;
+    return <ProductDetailSkeleton isPhone={isPhone} />;
   }
 
   if (error || !product) {

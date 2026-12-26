@@ -45,7 +45,7 @@ export default function NataruPopup() {
       if (!alive) return;
       const next = normalizePromotion("nataru_popup", settings?.nataru_popup);
       if (next.enabled) setConfig(next);
-      setFlashOffers(buildFlashOffers(sales, products, Date.now()).slice(0, 4));
+      setFlashOffers(buildFlashOffers(sales, products, Date.now()));
     });
     return () => {
       alive = false;

@@ -1,10 +1,33 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, Eye, ShoppingBag } from "lucide-react";
 import { useDeviceCapability } from "../hooks/useIsMobile";
+import { usePresence } from "../context/PresenceContext";
 import HeroCatalogBackdrop from "./HeroCatalogBackdrop";
 import { formatIDR } from "../lib/format";
 import { SUPPORT_HOURS } from "../lib/storefrontService";
+
+/* Info user online real-time (Supabase Realtime Presence) dengan ikon mata berkedip */
+function HeroOnlineBadge({ activeShoppers }) {
+  const count = Math.max(1, Number(activeShoppers) || 1);
+  return (
+    <div className="hx-eyebrow-row">
+      <span
+        className="hx-live-badge"
+        role="status"
+        aria-live="polite"
+        aria-label={`${count.toLocaleString("id-ID")} user sedang online`}
+      >
+        <span className="hx-live-eye" aria-hidden="true">
+          <Eye size={15} strokeWidth={2.35} className="hx-live-eye-icon" />
+        </span>
+        <span className="hx-live-copy">
+          <strong>{count.toLocaleString("id-ID")}</strong> sedang online
+        </span>
+      </span>
+    </div>
+  );
+}
 
 /* Satu baris bukti sosial (menggantikan tiga chip kecil) */
 function HeroTrustBar({ totalOrderCount }) {
@@ -133,6 +156,7 @@ export default function Hero({ products = [], totalOrderCount = null }) {
   const isMotionReduced = caps.isReducedMotion;
   const heroRef = useRef(null);
   const entranceActive = useHeroVisibility(heroRef);
+  const { activeShoppers } = usePresence();
 
   const offer = useMemo(() => buildHeroOffer(products), [products]);
 
@@ -143,6 +167,7 @@ export default function Hero({ products = [], totalOrderCount = null }) {
       <div className="container">
         <div className="hx-stage">
           <div className="hx-main">
+            <HeroOnlineBadge activeShoppers={activeShoppers} />
             <HeroHeadline reduced={isMotionReduced} />
 
             {offer ? (

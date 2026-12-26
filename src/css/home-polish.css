@@ -7,12 +7,12 @@
 
 /* 1. Rapatkan jarak hero → section pertama & kunci hero ke dark mode */
 .home-page .hx-heroZone {
-  background: radial-gradient(ellipse 78% 88% at 50% 88%, #146661 0%, #104e47 45%, #0f3832 78%, #0c2c27 100%) !important;
+  background: radial-gradient(ellipse 80% 90% at 50% 88%, #0d6372 0%, #0a4452 44%, #072834 76%, #061519 100%) !important;
   color: #f8fafc;
   --text: #f8fafc;
   --text-secondary: rgba(248, 250, 252, 0.72);
   --muted: rgba(248, 250, 252, 0.72);
-  --accent: #00e694;
+  --accent: #38d5df;
   --brand-surface: #131916;
   --brand-line: rgba(255, 255, 255, 0.07);
   --brand-text: #f8fafc;
@@ -1234,7 +1234,7 @@ html[data-theme="dark"] body .catalog-page :is(
 /* -- Hero beranda: lebih terang & jelas untuk mahasiswa --------------------- */
 html[data-theme] body .home-page .hx-hero .hx-hero-scrim {
   /* Keep the moving catalog visible around a quieter area behind the copy. */
-  background: radial-gradient(ellipse 68% 45% at 50% 48%, #082f2bd9, #08332e99 52%, transparent 100%) !important;
+  background: radial-gradient(ellipse 68% 45% at 50% 48%, rgba(5, 22, 28, 0.9), rgba(7, 29, 36, 0.68) 52%, transparent 100%) !important;
 }
 html[data-theme] body .home-page .hx-hero .hx-offer {
   margin: 14px auto 0;
@@ -1242,10 +1242,10 @@ html[data-theme] body .home-page .hx-hero .hx-offer {
   text-align: center;
   font-size: 14px;
   line-height: 1.5;
-  color: rgba(248, 250, 252, 0.88);
+  color: rgba(238, 251, 253, 0.88);
 }
 html[data-theme] body .home-page .hx-hero .hx-offer strong {
-  color: #34d399;
+  color: #72eff6;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }

@@ -136,7 +136,7 @@ export default function StorefrontPromotionSettings({ settings = {}, products = 
   const nataruBannerErrors = validatePromotion("nataru_banner", nataruBanner.draft, products);
   const nataruPopupErrors = validatePromotion("nataru_popup", nataruPopup.draft, products);
   const readySales = readyFlashPromotions(flashSales, products, now);
-  const nataruFlashOffers = buildFlashOffers(flashSales, products, now).slice(0, 4);
+  const nataruFlashOffers = buildFlashOffers(flashSales, products, now);
   const academicCount = active.filter(isAcademicProduct).length;
   const selectProduct = (editor, productId, kind) => {
     const previous = active.find(p => String(p.id) === editor.draft.product_id);

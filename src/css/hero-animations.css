@@ -139,7 +139,7 @@ html[data-motion="lite"] .hero-anim-sub {
 
   html[data-theme] .home-page .hx-hero .hx-headline-word.hx-headline-gradient {
     background: none !important;
-    color: #00ea99 !important;
+    color: #ffffff !important;
     -webkit-text-fill-color: currentColor !important;
   }
 }
@@ -151,6 +151,9 @@ html[data-motion="lite"] .hero-anim-sub {
   }
   .hx-hero--choreographed[data-hero-active="true"] { --hero-entry-play: running; }
 
+  .hx-hero--choreographed .hx-eyebrow-row {
+    animation: heroEntranceFadeUp .46s var(--hero-entry-ease) .04s backwards;
+  }
   .hx-hero--choreographed .hx-headline--enter .hx-headline-word {
     animation: heroWordReveal .64s var(--hero-entry-ease) calc(.08s + var(--w) * .085s) backwards;
   }
@@ -170,11 +173,11 @@ html[data-motion="lite"] .hero-anim-sub {
   .hx-hero--choreographed .hx-trust-line {
     animation: heroEntranceFadeUp .46s var(--hero-entry-ease) .72s backwards;
   }
-  .hx-hero--choreographed[data-hero-reduced="false"] :is(.hx-headline-word, .hx-catalog-stage, .hx-offer, .hx-ctas-row, .hx-trust-line) {
+  .hx-hero--choreographed[data-hero-reduced="false"] :is(.hx-eyebrow-row, .hx-headline-word, .hx-catalog-stage, .hx-offer, .hx-ctas-row, .hx-trust-line) {
     animation-play-state: var(--hero-entry-play);
   }
   .hx-hero--choreographed .hx-ctas-row:focus-within,
-  .hx-hero--choreographed[data-hero-reduced="true"] :is(.hx-catalog-stage, .hx-offer, .hx-ctas-row, .hx-trust-line) {
+  .hx-hero--choreographed[data-hero-reduced="true"] :is(.hx-eyebrow-row, .hx-catalog-stage, .hx-offer, .hx-ctas-row, .hx-trust-line) {
     animation: none;
   }
 }

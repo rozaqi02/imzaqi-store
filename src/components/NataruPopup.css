@@ -258,8 +258,6 @@ html[data-theme="dark"] .nataru-popup-card {
 .nataru-flashList {
   display: grid;
   gap: 8px;
-  max-height: 210px;
-  overflow-y: auto;
   padding-bottom: 3px;
 }
 
@@ -561,5 +559,331 @@ html[data-theme="dark"] .nataru-ticketLabel {
   .nataru-popup-backdrop,
   .nataru-popup-card {
     animation: none;
+  }
+}
+
+/* ============================================================================
+   Auto-Adaptive Flash Sale Layout (1–3 stack, 4–6 grid, 7–10 dense)
+   Expands modal width & optimizes vertical rhythm so all active flash sale
+   items (up to 10) appear cleanly without a cramped inner scroll box.
+   ============================================================================ */
+
+/* 4–6 items (grid) & 7–10 items (dense): Desktop multi-column expansion */
+@media (min-width: 560px) {
+  .nataru-popup-card:has(.nataru-popup-content[data-flash-layout="grid"]) {
+    width: min(650px, calc(100vw - 32px));
+  }
+
+  .nataru-popup-card:has(.nataru-popup-content[data-flash-layout="dense"]) {
+    width: min(760px, calc(100vw - 32px));
+  }
+
+  /* Sleeker hero when 4–6 items are shown */
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-popup-hero {
+    padding: 18px 20px 22px;
+  }
+
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-giftArt {
+    width: 102px;
+    height: 84px;
+    margin-top: 4px;
+  }
+
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-popup-body {
+    padding: 8px 22px 6px;
+  }
+
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-popup-title {
+    font-size: 22px;
+    margin-bottom: 5px;
+  }
+
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-popup-desc {
+    font-size: 13px;
+  }
+
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-flashList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-flashItem {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 8px 10px;
+  }
+
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-flashThumb {
+    width: 36px;
+    height: 36px;
+  }
+
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-flashArrow {
+    display: none;
+  }
+
+  /* Odd item (e.g., 5 items) spans cleanly across both columns */
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-flashItem:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    grid-template-columns: 36px minmax(0, 1fr) auto auto;
+  }
+
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-flashItem:last-child:nth-child(odd) .nataru-flashArrow {
+    display: block;
+  }
+
+  .nataru-popup-content[data-flash-layout="grid"] .nataru-popup-actions {
+    padding: 14px 22px 16px;
+  }
+
+  /* Compact horizontal hero + dense 2-column grid for 7–10 items */
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-popup-hero {
+    flex-direction: row;
+    justify-content: center;
+    gap: 14px;
+    padding: 16px 24px 22px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-giftArt {
+    width: 74px;
+    height: 60px;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-popup-badge {
+    margin-top: 0;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-popup-body {
+    padding: 6px 22px 4px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-popup-title {
+    font-size: 20px;
+    margin-bottom: 3px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-popup-desc {
+    font-size: 12.5px;
+    line-height: 1.42;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-flashWrap {
+    margin-top: 10px;
+    gap: 6px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-flashList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 9px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-flashItem {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 12px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-flashThumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-flashInfo strong {
+    font-size: 12px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-flashInfo small {
+    font-size: 10.5px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-flashPricing strong {
+    font-size: 12.5px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-flashArrow {
+    display: none;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-flashItem:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    grid-template-columns: 34px minmax(0, 1fr) auto auto;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-flashItem:last-child:nth-child(odd) .nataru-flashArrow {
+    display: block;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-ticket {
+    margin-top: 10px;
+    padding: 9px 12px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-popup-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 22px 16px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-popup-btnPrimary {
+    flex: 1;
+    min-height: 44px;
+    font-size: 13.5px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-popup-btnMuted {
+    width: auto;
+    white-space: nowrap;
+    padding: 0 10px;
+  }
+}
+
+/* Mobile (< 560px): compact hero + 2-column mini-card grid for 4–10 items */
+@media (max-width: 559px) {
+  .nataru-popup-backdrop {
+    padding: 12px 10px;
+  }
+
+  .nataru-popup-card {
+    max-height: calc(100dvh - 24px);
+    border-radius: 22px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-popup-hero {
+    padding: 14px 16px 20px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-giftArt {
+    width: 82px;
+    height: 67px;
+    margin-top: 4px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-popup-hero {
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 44px 20px 16px;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-giftArt {
+    width: 62px;
+    height: 50px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .nataru-popup-content[data-flash-layout="dense"] .nataru-popup-badge {
+    margin-top: 0;
+    font-size: 10px;
+    padding: 4px 10px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-popup-body {
+    padding: 8px 14px 4px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-popup-title {
+    font-size: 19px;
+    margin-bottom: 4px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-popup-desc {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashWrap {
+    margin-top: 10px;
+    gap: 7px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashItem {
+    grid-template-columns: 30px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 6px 7px;
+    padding: 7px 8px;
+    border-radius: 12px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashThumb {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashInfo strong {
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashInfo small {
+    font-size: 10px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashPricing {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+    padding-top: 5px;
+    border-top: 1px dashed var(--nataru-border);
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashPricing strong {
+    font-size: 12.5px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashTopPrice del {
+    display: none;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashArrow {
+    display: none;
+  }
+
+  /* Odd item on mobile spans full width as a neat horizontal row */
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashItem:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashItem:last-child:nth-child(odd) .nataru-flashPricing {
+    grid-column: auto;
+    display: grid;
+    justify-items: end;
+    width: auto;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-flashItem:last-child:nth-child(odd) .nataru-flashTopPrice del {
+    display: inline;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-popup-actions {
+    padding: 12px 14px 14px;
+    gap: 6px;
+  }
+
+  .nataru-popup-content:is([data-flash-layout="grid"], [data-flash-layout="dense"]) .nataru-popup-btnPrimary {
+    min-height: 44px;
+    font-size: 13px;
   }
 }

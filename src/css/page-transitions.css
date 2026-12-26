@@ -81,9 +81,9 @@
 }
 
 /* Keep both shared elements paintable in the first native snapshot. A fully
-   transparent ancestor makes Chromium omit the incoming logo and title. */
+   transparent ancestor makes Chromium omit the incoming card, logo, and title. */
 @keyframes productArrival {
-  from { opacity: .78; transform: translateY(6px); }
+  from { opacity: .86; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -92,33 +92,126 @@
     animation-name: productArrival;
   }
 
+  /* During a native shared-element transition, disable competing CSS route/entry
+     animations so the incoming snapshot paints at full opacity without flicker. */
+  html[data-product-transition] .app-main > .route-transition,
+  html[data-product-transition] .pdx-contentLoaded,
+  html[data-product-transition] .catalog-grid--animate .catalog-card {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  html[data-product-transition]::view-transition {
+    background: var(--sl-canvas, var(--bg0, #edf6f7));
+  }
+
+  html[data-product-transition]::view-transition-old(root) {
+    animation: uxRouteFadeOut 200ms cubic-bezier(.4, 0, 1, 1) both;
+  }
+
+  html[data-product-transition]::view-transition-new(root) {
+    animation: uxRouteFadeOnly 280ms 70ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  /* Lockstep shared-element morph: card shell + logo + title + price share
+     the exact same timing curve so inner elements glide cohesively inside the card. */
+  html[data-product-transition="open"]::view-transition-group(product-card),
+  html[data-product-transition="open"]::view-transition-group(product-icon),
+  html[data-product-transition="open"]::view-transition-group(product-title),
+  html[data-product-transition="open"]::view-transition-group(product-price) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  html[data-product-transition="back"]::view-transition-group(product-card),
+  html[data-product-transition="back"]::view-transition-group(product-icon),
+  html[data-product-transition="back"]::view-transition-group(product-title),
+  html[data-product-transition="back"]::view-transition-group(product-price) {
+    animation-duration: 360ms;
+    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  html[data-product-transition]::view-transition-group(product-card) {
+    z-index: 10;
+    border-radius: 20px;
+    background: var(--sl-surface, #ffffff);
+    overflow: clip;
+  }
+
+  html[data-product-transition]::view-transition-image-pair(product-card) {
+    isolation: auto;
+    border-radius: 20px;
+    overflow: clip;
+  }
+
+  html[data-product-transition]::view-transition-old(product-card),
+  html[data-product-transition]::view-transition-new(product-card) {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    mix-blend-mode: normal;
+  }
+
+  html[data-product-transition]::view-transition-old(product-card) {
+    animation: uxRouteFadeOut 180ms cubic-bezier(.4, 0, 1, 1) both;
+  }
+
+  html[data-product-transition]::view-transition-new(product-card) {
+    animation: uxRouteFadeOnly 240ms 50ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
   html[data-product-transition]::view-transition-group(product-icon),
-  html[data-product-transition]::view-transition-group(product-title) {
-    animation-duration: 480ms;
-    animation-timing-function: cubic-bezier(.22,.8,.18,1);
-    z-index: 1;
+  html[data-product-transition]::view-transition-group(product-title),
+  html[data-product-transition]::view-transition-group(product-price) {
+    z-index: 15;
   }
 
   html[data-product-transition]::view-transition-group(site-header),
   html[data-product-transition]::view-transition-group(site-bottom-nav) {
-    z-index: 2;
+    z-index: 20;
+  }
+
+  html[data-product-transition]::view-transition-image-pair(product-icon) {
+    isolation: auto;
   }
 
   html[data-product-transition]::view-transition-old(product-icon),
   html[data-product-transition]::view-transition-new(product-icon) {
+    width: 100%;
     height: 100%;
     object-fit: cover;
     border-radius: 22%;
-  }
-
-  html[data-product-transition]::view-transition-old(product-title) {
-    animation: uxRouteFadeOut 280ms cubic-bezier(.1,.85,.25,1) both;
     mix-blend-mode: normal;
   }
 
-  html[data-product-transition]::view-transition-new(product-title) {
-    animation: uxRouteFadeOnly 300ms 180ms ease-in-out both;
+  html[data-product-transition]::view-transition-old(product-icon) {
+    animation: uxRouteFadeOut 190ms ease-out both;
+  }
+
+  html[data-product-transition]::view-transition-new(product-icon) {
+    animation: uxRouteFadeOnly 190ms ease-out both;
+  }
+
+  html[data-product-transition]::view-transition-old(product-title),
+  html[data-product-transition]::view-transition-new(product-title),
+  html[data-product-transition]::view-transition-old(product-price),
+  html[data-product-transition]::view-transition-new(product-price) {
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+    object-position: left center;
     mix-blend-mode: normal;
+  }
+
+  html[data-product-transition]::view-transition-old(product-title),
+  html[data-product-transition]::view-transition-old(product-price) {
+    animation: uxRouteFadeOut 180ms cubic-bezier(.4, 0, 1, 1) both;
+  }
+
+  html[data-product-transition]::view-transition-new(product-title),
+  html[data-product-transition]::view-transition-new(product-price) {
+    animation: uxRouteFadeOnly 240ms 80ms cubic-bezier(.22, 1, .36, 1) both;
   }
 }
 

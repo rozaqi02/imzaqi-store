@@ -116,6 +116,15 @@ function NataruGiftIllustration() {
   );
 }
 
+export const MAX_NATARU_FLASH_OFFERS = 10;
+
+export function getNataruFlashLayout(count) {
+  const n = Math.max(0, Number(count) || 0);
+  if (n >= 7) return "dense";
+  if (n >= 4) return "grid";
+  return "stack";
+}
+
 export default function NataruPopupContent({
   config = {},
   flashOffers = [],
@@ -132,7 +141,9 @@ export default function NataruPopupContent({
   const description = String(config.description || defaults.description).trim();
   const buttonText = String(config.button_text || defaults.button_text).trim();
   const promoCode = String(config.promo_code || "").trim();
-  const visibleOffers = Array.isArray(flashOffers) ? flashOffers.slice(0, 4) : [];
+  const allOffers = Array.isArray(flashOffers) ? flashOffers : [];
+  const visibleOffers = allOffers.slice(0, MAX_NATARU_FLASH_OFFERS);
+  const flashLayout = getNataruFlashLayout(visibleOffers.length);
 
   async function handleCopy() {
     if (!promoCode || preview) return;
@@ -144,7 +155,11 @@ export default function NataruPopupContent({
   }
 
   return (
-    <div className={`nataru-popup-content${preview ? " is-preview" : ""}`}>
+    <div
+      className={`nataru-popup-content nataru-popup-content--${flashLayout}${preview ? " is-preview" : ""}`}
+      data-flash-layout={flashLayout}
+      data-flash-count={visibleOffers.length}
+    >
       <div className="nataru-candyTop" aria-hidden="true" />
 
       <div className="nataru-popup-hero">
@@ -175,7 +190,11 @@ export default function NataruPopupContent({
                 <Zap size={11} fill="currentColor" aria-hidden="true" />
                 Flash Sale Aktif
               </span>
-              <span className="nataru-flashCount">{visibleOffers.length} promo</span>
+              <span className="nataru-flashCount">
+                {allOffers.length > MAX_NATARU_FLASH_OFFERS
+                  ? `${visibleOffers.length} dari ${allOffers.length} promo`
+                  : `${visibleOffers.length} promo`}
+              </span>
             </div>
             <div className="nataru-flashList">
               {visibleOffers.map((offer) => {

@@ -631,19 +631,19 @@ html[data-theme="light"] .hx-live-eye {
 .hx-live-eye-icon {
   display: block;
   transform-origin: 50% 50%;
-  /* Open most of the time, quick double-blink */
-  animation: hxEyeBlink 1.6s ease-in-out infinite;
+  /* Open most of the time, crisp natural double-blink */
+  animation: hxEyeBlink 2.4s ease-in-out infinite;
 }
 
 @keyframes hxEyeBlink {
-  0%, 28%, 38%, 48%, 100% {
+  0%, 42%, 52%, 62%, 100% {
     transform: scaleY(1);
   }
-  31%, 34% {
-    transform: scaleY(0.1);
+  46%, 48% {
+    transform: scaleY(0.08);
   }
-  41%, 44% {
-    transform: scaleY(0.1);
+  56%, 58% {
+    transform: scaleY(0.08);
   }
 }
 

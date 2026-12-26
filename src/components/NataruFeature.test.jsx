@@ -7,7 +7,10 @@ import {
   validatePromotion,
 } from "../lib/storefrontPromotions";
 import ChristmasThemeLayer, { CHRISTMAS_THEME_EVENT } from "./ChristmasThemeLayer";
-import NataruPopupContent from "./NataruPopupContent";
+import NataruPopupContent, {
+  MAX_NATARU_FLASH_OFFERS,
+  getNataruFlashLayout,
+} from "./NataruPopupContent";
 import StorefrontPromotionSettings from "../pages/admin/components/StorefrontPromotionSettings";
 
 const mocks = vi.hoisted(() => ({
@@ -144,6 +147,39 @@ describe("Christmas theme & Nataru banner/popup", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Jangan tampilkan hari ini/i }));
     expect(onSuppress).toHaveBeenCalledTimes(1);
+  });
+
+  it("adapts NataruPopupContent layout by item count and caps flash sale offers at 10", () => {
+    expect(MAX_NATARU_FLASH_OFFERS).toBe(10);
+    expect(getNataruFlashLayout(0)).toBe("stack");
+    expect(getNataruFlashLayout(3)).toBe("stack");
+    expect(getNataruFlashLayout(4)).toBe("grid");
+    expect(getNataruFlashLayout(6)).toBe("grid");
+    expect(getNataruFlashLayout(7)).toBe("dense");
+    expect(getNataruFlashLayout(10)).toBe("dense");
+
+    const makeOffers = (count) =>
+      Array.from({ length: count }, (_, idx) => ({
+        id: `fs-${idx + 1}`,
+        product: { id: `p-${idx + 1}`, name: `Produk ${idx + 1}`, slug: `produk-${idx + 1}`, icon_url: "" },
+        variant: { id: `v-${idx + 1}`, name: "Private", duration_label: "1 bulan" },
+        originalPrice: 20000,
+        discountedPrice: 15000,
+        discountPercent: 25,
+      }));
+
+    const { container, rerender } = render(
+      <NataruPopupContent config={{ title: "Promo Nataru" }} flashOffers={makeOffers(4)} />
+    );
+    expect(container.querySelector(".nataru-popup-content")?.getAttribute("data-flash-layout")).toBe("grid");
+    expect(container.querySelectorAll(".nataru-flashItem")).toHaveLength(4);
+    expect(screen.getByText("4 promo")).toBeTruthy();
+
+    rerender(<NataruPopupContent config={{ title: "Promo Nataru" }} flashOffers={makeOffers(12)} />);
+    expect(container.querySelector(".nataru-popup-content")?.getAttribute("data-flash-layout")).toBe("dense");
+    expect(container.querySelector(".nataru-popup-content")?.getAttribute("data-flash-count")).toBe("10");
+    expect(container.querySelectorAll(".nataru-flashItem")).toHaveLength(10);
+    expect(screen.getByText("10 dari 12 promo")).toBeTruthy();
   });
 
   it("lets admin toggle and save christmas_theme, nataru_banner, and nataru_popup in Settings", async () => {

@@ -42,7 +42,7 @@ import { useDialogA11y } from "../hooks/useDialogA11y";
 import { useDebounce } from "../hooks/useDebounce";
 import { useSwipeToDismiss } from "../hooks/useSwipeToDismiss";
 import { loadPage, prefetchRoute } from "../lib/routePrefetch";
-import { handleViewTransitionLinkClick } from "../lib/viewTransition";
+import { commitViewTransition, handleViewTransitionLinkClick } from "../lib/viewTransition";
 import {
   peekSavedScroll,
   clearSavedScroll,
@@ -799,11 +799,15 @@ export default function Products() {
 
   useLayoutEffect(() => {
     const saved = pendingScrollRef.current;
-    if (!saved || loading) return;
+    if (!saved || loading) {
+      if (!loading && !saved) commitViewTransition("/produk", { force: true });
+      return;
+    }
     if (!error && !priceReady && priceBounds.max > 0) return;
     if (error || !filtered.length) {
       pendingScrollRef.current = null;
       clearSavedScroll();
+      commitViewTransition("/produk", { force: true });
       return;
     }
     const index = filtered.findIndex(item => item.slug === saved.slug);
@@ -813,6 +817,7 @@ export default function Products() {
     }
     pendingScrollRef.current = null;
     restoreCatalogScroll(saved);
+    commitViewTransition("/produk", { force: true });
   }, [loading, error, filtered, visibleCount, priceReady, priceBounds.max]);
 
   const activeFiltersCount =
@@ -1358,7 +1363,7 @@ const ProductCardMemo = memo(function ProductCard({ product, view, location, nav
   return (
     <Link
       to={`/produk/${product.slug}`}
-      state={{ fromCatalog: true, catalogSearch: location.search }}
+      state={{ fromCatalog: true, catalogSearch: location.search, productPreview: product }}
       id={`catalog-card-${product.slug}`}
       data-catalog-slug={product.slug}
       data-category={category.key}
@@ -1371,9 +1376,11 @@ const ProductCardMemo = memo(function ProductCard({ product, view, location, nav
       onClick={(e) => {
         handleViewTransitionLinkClick(e, navigate, `/produk/${product.slug}`, {
           slug: product.slug,
-          state: { fromCatalog: true, catalogSearch: location.search },
-          iconSelector: ".catalog-cardIcon",
+          state: { fromCatalog: true, catalogSearch: location.search, productPreview: product },
+          cardSelector: ":self",
+          iconSelector: view === "list" ? ".catalog-cardIcon" : ".catalog-cardIcon img, .catalog-cardIcon span",
           titleSelector: ".catalog-cardTitle",
+          priceSelector: ".catalog-cardPriceValue",
         });
       }}
     >
@@ -1411,7 +1418,10 @@ const ProductCardMemo = memo(function ProductCard({ product, view, location, nav
         </div>
 
           <div className="catalog-cardPriceWrap">
-          <div className="catalog-cardPrice"><span className="catalog-cardPriceLabel">Mulai</span> {displayPrice}</div>
+          <div className="catalog-cardPrice">
+            <span className="catalog-cardPriceLabel">Mulai</span>{" "}
+            <span className="catalog-cardPriceValue">{displayPrice}</span>
+          </div>
         </div>
       </div>
 

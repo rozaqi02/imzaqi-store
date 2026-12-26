@@ -263,6 +263,14 @@
     0 12px 28px rgba(15, 38, 48, 0.14);
 }
 
+.sps-settings .sps-nataruPopupSample:has(.nataru-popup-content[data-flash-layout="grid"]) {
+  max-width: 560px;
+}
+
+.sps-settings .sps-nataruPopupSample:has(.nataru-popup-content[data-flash-layout="dense"]) {
+  max-width: 640px;
+}
+
 .sps-nataruPopupSample .nataru-popup-hero {
   padding: 20px 16px 24px;
 }
